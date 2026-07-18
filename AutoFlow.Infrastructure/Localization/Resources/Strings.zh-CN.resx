@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppSubtitle" xml:space="preserve"><value>桌面自动化工具</value></data>
+  <data name="HomeTitle" xml:space="preserve"><value>首页</value></data>
+  <data name="HomeDescription" xml:space="preserve"><value>查看 AutoFlow 的开发状态和常用入口。</value></data>
+  <data name="PresetsTitle" xml:space="preserve"><value>预设</value></data>
+  <data name="PresetsDescription" xml:space="preserve"><value>管理、创建和导入自动化预设。此功能将在后续步骤实现。</value></data>
+  <data name="SchedulesTitle" xml:space="preserve"><value>定时任务</value></data>
+  <data name="SchedulesDescription" xml:space="preserve"><value>安排预设在指定时间运行。此功能将在后续步骤实现。</value></data>
+  <data name="SettingsTitle" xml:space="preserve"><value>设置</value></data>
+  <data name="SettingsDescription" xml:space="preserve"><value>调整快捷键、录制、日志和启动选项。此功能将在后续步骤实现。</value></data>
+  <data name="FoundationReadyTitle" xml:space="preserve"><value>基础工程已就绪</value></data>
+  <data name="FoundationReadyDescription" xml:space="preserve"><value>当前版本用于验证主窗口、浅色视觉基础和 MVVM 导航。具体功能将在手动验收后逐步开放。</value></data>
+  <data name="DevelopmentStatus" xml:space="preserve"><value>开发中</value></data>
+  <data name="NewPresetButton" xml:space="preserve"><value>新建预设</value></data>
+  <data name="ImportPresetButton" xml:space="preserve"><value>导入预设</value></data>
+  <data name="PendingFeatureTooltip" xml:space="preserve"><value>将在后续功能切片中实现</value></data>
+  <data name="TaskStatusIdle" xml:space="preserve"><value>当前任务：无任务运行</value></data>
+  <data name="StartupFailureTitle" xml:space="preserve"><value>AutoFlow 启动失败</value></data>
+  <data name="StartupFailureMessage" xml:space="preserve"><value>AutoFlow 初始化失败，无法读取或创建本地数据。请检查程序目录权限后重试。</value></data>
+  <data name="InputTestWindowTitle" xml:space="preserve"><value>AutoFlow 输入注入测试</value></data>
+  <data name="InputTestHeading" xml:space="preserve"><value>键鼠输入安全测试</value></data>
+  <data name="InputTestWarning" xml:space="preserve"><value>此窗口会真实调用 Windows SendInput。测试只以本窗口中的按钮和文本框为目标；倒计时期间请勿移动或遮挡窗口。</value></data>
+  <data name="MouseTestHeading" xml:space="preserve"><value>鼠标移动与左键测试</value></data>
+  <data name="MouseTestDescription" xml:space="preserve"><value>开始后等待 2 秒，鼠标将移动到右侧目标，并自动注入一次左键单击。</value></data>
+  <data name="RunMouseTestButton" xml:space="preserve"><value>运行鼠标测试</value></data>
+  <data name="MouseTargetButton" xml:space="preserve"><value>安全点击目标</value></data>
+  <data name="MouseTestIdle" xml:space="preserve"><value>尚未运行鼠标测试。</value></data>
+  <data name="MouseTestCountdownFormat" xml:space="preserve"><value>{0} 秒后注入鼠标输入…</value></data>
+  <data name="MouseTestCompleted" xml:space="preserve"><value>通过：鼠标已移动，目标按钮已收到注入点击。</value></data>
+  <data name="MouseTestFailedFormat" xml:space="preserve"><value>失败：{0}</value></data>
+  <data name="MouseClickCountFormat" xml:space="preserve"><value>目标收到点击：{0} 次</value></data>
+  <data name="MouseTargetNotClickedError" xml:space="preserve"><value>目标按钮未收到注入点击。</value></data>
+  <data name="KeyboardTestHeading" xml:space="preserve"><value>左右 Shift 与键盘顺序测试</value></data>
+  <data name="KeyboardTestDescription" xml:space="preserve"><value>请先关闭 Caps Lock 并切换到英文输入模式。测试会聚焦下方文本框，然后依次注入 Left Shift + A 和 Right Shift + B。</value></data>
+  <data name="RunKeyboardTestButton" xml:space="preserve"><value>运行键盘测试</value></data>
+  <data name="KeyboardTestPlaceholder" xml:space="preserve"><value>预期文本：AB</value></data>
+  <data name="KeyboardTestIdle" xml:space="preserve"><value>尚未运行键盘测试。</value></data>
+  <data name="KeyboardTestCompletedFormat" xml:space="preserve"><value>测试完成，文本框实际内容：{0}</value></data>
+  <data name="KeyboardTestFailedFormat" xml:space="preserve"><value>失败：{0}</value></data>
+  <data name="ExecutionTestWindowTitle" xml:space="preserve"><value>AutoFlow 执行引擎测试</value></data>
+  <data name="ExecutionTestHeading" xml:space="preserve"><value>执行引擎安全诊断</value></data>
+  <data name="ExecutionTestWarning" xml:space="preserve"><value>此窗口会通过执行引擎真实注入鼠标和文本输入。所有目标都限制在本窗口；执行期间请勿移动、遮挡或最小化窗口。</value></data>
+  <data name="ExecutionTestInstructions" xml:space="preserve"><value>“开始”会依次点击左侧目标、聚焦右侧文本框、输入中文文本并等待。“暂停启动”可配合“单步”逐个执行动作；暂停、继续和停止可在运行过程中使用。</value></data>
+  <data name="ExecutionTestStartButton" xml:space="preserve"><value>开始安全预设</value></data>
+  <data name="ExecutionTestStartPausedButton" xml:space="preserve"><value>暂停状态启动</value></data>
+  <data name="ExecutionTestPauseButton" xml:space="preserve"><value>暂停</value></data>
+  <data name="ExecutionTestResumeButton" xml:space="preserve"><value>继续</value></data>
+  <data name="ExecutionTestStepButton" xml:space="preserve"><value>单步</value></data>
+  <data name="ExecutionTestStopButton" xml:space="preserve"><value>停止</value></data>
+  <data name="ExecutionTestMouseTargetButton" xml:space="preserve"><value>执行引擎点击目标</value></data>
+  <data name="ExecutionTestTextTargetHeading" xml:space="preserve"><value>执行引擎文本目标</value></data>
+  <data name="ExecutionTestInjectedText" xml:space="preserve"><value>AutoFlow 执行测试&#xD;&#xA;通过</value></data>
+  <data name="ExecutionTestExpectedTextFormat" xml:space="preserve"><value>预期文本：{0}</value></data>
+  <data name="ExecutionTestClickCountFormat" xml:space="preserve"><value>目标收到点击：{0} 次</value></data>
+  <data name="ExecutionTestStateFormat" xml:space="preserve"><value>当前状态：{0}</value></data>
+  <data name="ExecutionTestProgressFormat" xml:space="preserve"><value>进度：{0}/{1}；当前动作：{2}</value></data>
+  <data name="ExecutionTestResultIdle" xml:space="preserve"><value>尚未运行执行测试。</value></data>
+  <data name="ExecutionTestResultRunning" xml:space="preserve"><value>执行测试已启动。</value></data>
+  <data name="ExecutionTestResultStopped" xml:space="preserve"><value>已停止：引擎已响应取消并完成清理。</value></data>
+  <data name="ExecutionTestResultSucceeded" xml:space="preserve"><value>通过：目标收到点击，Unicode 文本正确，任务正常完成。</value></data>
+  <data name="ExecutionTestResultMismatchFormat" xml:space="preserve"><value>执行完成但结果不匹配。实际文本：{0}；点击次数：{1}。</value></data>
+  <data name="ExecutionTestResultFailedFormat" xml:space="preserve"><value>执行失败：{0}</value></data>
+  <data name="ExecutionTestControlErrorFormat" xml:space="preserve"><value>控制操作无效或失败：{0}</value></data>
+  <data name="ExecutionTestPresetName" xml:space="preserve"><value>安全执行诊断预设</value></data>
+  <data name="ExecutionTestClickActionName" xml:space="preserve"><value>点击安全目标</value></data>
+  <data name="ExecutionTestFocusActionName" xml:space="preserve"><value>聚焦诊断文本框</value></data>
+  <data name="ExecutionTestTextActionName" xml:space="preserve"><value>输入诊断文本</value></data>
+  <data name="ExecutionTestDelayActionName" xml:space="preserve"><value>完成前等待</value></data>
+  <data name="ExecutionStateIdle" xml:space="preserve"><value>空闲</value></data>
+  <data name="ExecutionStateStarting" xml:space="preserve"><value>正在启动</value></data>
+  <data name="ExecutionStateRunning" xml:space="preserve"><value>正在运行</value></data>
+  <data name="ExecutionStatePaused" xml:space="preserve"><value>已暂停</value></data>
+  <data name="ExecutionStateWaitingForTarget" xml:space="preserve"><value>正在等待目标</value></data>
+  <data name="ExecutionStateStopping" xml:space="preserve"><value>正在停止</value></data>
+  <data name="ExecutionStateCompleted" xml:space="preserve"><value>已完成</value></data>
+  <data name="ExecutionStateFailed" xml:space="preserve"><value>失败</value></data>
+  <data name="EditorWindowTitle" xml:space="preserve"><value>AutoFlow 动作编辑器测试</value></data>
+  <data name="EditorHeading" xml:space="preserve"><value>动作编辑器</value></data>
+  <data name="EditorDescription" xml:space="preserve"><value>在内存预设中添加、排序和修改动作。本测试窗口不会保存文件，也不会执行键鼠输入。</value></data>
+  <data name="EditorPaletteHeading" xml:space="preserve"><value>添加动作</value></data>
+  <data name="EditorActionListHeading" xml:space="preserve"><value>动作列表</value></data>
+  <data name="EditorPropertiesHeading" xml:space="preserve"><value>动作属性</value></data>
+  <data name="EditorNoSelectionText" xml:space="preserve"><value>选择一个动作后可在此编辑属性。</value></data>
+  <data name="EditorDeleteButton" xml:space="preserve"><value>删除</value></data>
+  <data name="EditorMoveUpButton" xml:space="preserve"><value>上移</value></data>
+  <data name="EditorMoveDownButton" xml:space="preserve"><value>下移</value></data>
+  <data name="EditorDragHint" xml:space="preserve"><value>拖到分组可放入；拖到动作可插到其前面；拖到列表空白处可移到根列表末尾。</value></data>
+  <data name="EditorCommonPropertiesHeading" xml:space="preserve"><value>通用属性</value></data>
+  <data name="EditorNameLabel" xml:space="preserve"><value>名称</value></data>
+  <data name="EditorEnabledLabel" xml:space="preserve"><value>启用此动作</value></data>
+  <data name="EditorBeforeWaitHeading" xml:space="preserve"><value>执行前等待</value></data>
+  <data name="EditorAfterWaitHeading" xml:space="preserve"><value>执行后等待</value></data>
+  <data name="EditorWaitModeLabel" xml:space="preserve"><value>等待模式</value></data>
+  <data name="EditorDurationLabel" xml:space="preserve"><value>时长（毫秒）</value></data>
+  <data name="EditorMinimumLabel" xml:space="preserve"><value>最小值（毫秒）</value></data>
+  <data name="EditorMaximumLabel" xml:space="preserve"><value>最大值（毫秒）</value></data>
+  <data name="EditorFailureHeading" xml:space="preserve"><value>失败处理</value></data>
+  <data name="EditorFailureModeLabel" xml:space="preserve"><value>处理方式</value></data>
+  <data name="EditorRetryCountLabel" xml:space="preserve"><value>最大重试次数</value></data>
+  <data name="EditorRetryIntervalLabel" xml:space="preserve"><value>重试间隔（毫秒）</value></data>
+  <data name="EditorRetryFinalLabel" xml:space="preserve"><value>重试全部失败后</value></data>
+  <data name="EditorTypePropertiesHeading" xml:space="preserve"><value>类型属性</value></data>
+  <data name="EditorTypeMouse" xml:space="preserve"><value>鼠标动作</value></data>
+  <data name="EditorTypeKeyboard" xml:space="preserve"><value>键盘动作</value></data>
+  <data name="EditorTypeTextInput" xml:space="preserve"><value>文本输入</value></data>
+  <data name="EditorTypeDelay" xml:space="preserve"><value>等待动作</value></data>
+  <data name="EditorTypeGroup" xml:space="preserve"><value>动作分组</value></data>
+  <data name="EditorPaletteMouseDescription" xml:space="preserve"><value>移动、点击、拖拽或滚轮</value></data>
+  <data name="EditorPaletteKeyboardDescription" xml:space="preserve"><value>按下或释放指定按键</value></data>
+  <data name="EditorPaletteTextDescription" xml:space="preserve"><value>输入中文、英文或多行文本</value></data>
+  <data name="EditorPaletteDelayDescription" xml:space="preserve"><value>等待指定毫秒数</value></data>
+  <data name="EditorPaletteGroupDescription" xml:space="preserve"><value>组织并循环一组动作</value></data>
+  <data name="EditorDefaultMouseActionName" xml:space="preserve"><value>鼠标动作</value></data>
+  <data name="EditorDefaultKeyboardActionName" xml:space="preserve"><value>键盘动作</value></data>
+  <data name="EditorDefaultTextActionName" xml:space="preserve"><value>文本输入</value></data>
+  <data name="EditorDefaultDelayActionName" xml:space="preserve"><value>等待</value></data>
+  <data name="EditorDefaultGroupName" xml:space="preserve"><value>动作分组</value></data>
+  <data name="EditorDefaultTextContent" xml:space="preserve"><value>示例文本</value></data>
+  <data name="EditorValidationValid" xml:space="preserve"><value>当前预设配置有效</value></data>
+  <data name="EditorValidationIssueCountFormat" xml:space="preserve"><value>发现 {0} 个配置问题</value></data>
+  <data name="EditorMouseOperationMove" xml:space="preserve"><value>移动</value></data>
+  <data name="EditorMouseOperationClick" xml:space="preserve"><value>点击</value></data>
+  <data name="EditorMouseOperationButtonDown" xml:space="preserve"><value>按下按钮</value></data>
+  <data name="EditorMouseOperationButtonUp" xml:space="preserve"><value>释放按钮</value></data>
+  <data name="EditorMouseOperationDrag" xml:space="preserve"><value>拖拽</value></data>
+  <data name="EditorMouseOperationWheel" xml:space="preserve"><value>滚轮</value></data>
+  <data name="EditorMouseButtonLeft" xml:space="preserve"><value>左键</value></data>
+  <data name="EditorMouseButtonRight" xml:space="preserve"><value>右键</value></data>
+  <data name="EditorMouseButtonMiddle" xml:space="preserve"><value>中键</value></data>
+  <data name="EditorMouseButtonXButton1" xml:space="preserve"><value>侧键 1</value></data>
+  <data name="EditorMouseButtonXButton2" xml:space="preserve"><value>侧键 2</value></data>
+  <data name="EditorKeyboardOperationKeyDown" xml:space="preserve"><value>按下</value></data>
+  <data name="EditorKeyboardOperationKeyUp" xml:space="preserve"><value>释放</value></data>
+  <data name="EditorWaitModeNone" xml:space="preserve"><value>无等待</value></data>
+  <data name="EditorWaitModeFixed" xml:space="preserve"><value>固定时间</value></data>
+  <data name="EditorWaitModeRandom" xml:space="preserve"><value>随机范围</value></data>
+  <data name="EditorFailureModeStopTask" xml:space="preserve"><value>停止任务</value></data>
+  <data name="EditorFailureModeSkipAction" xml:space="preserve"><value>跳过动作</value></data>
+  <data name="EditorFailureModeRetry" xml:space="preserve"><value>自动重试</value></data>
+  <data name="EditorRetryFailureStopTask" xml:space="preserve"><value>停止任务</value></data>
+  <data name="EditorRetryFailureSkipAction" xml:space="preserve"><value>跳过动作</value></data>
+  <data name="EditorLoopModeOnce" xml:space="preserve"><value>执行一次</value></data>
+  <data name="EditorLoopModeFixedCount" xml:space="preserve"><value>指定次数</value></data>
+  <data name="EditorLoopModeInfinite" xml:space="preserve"><value>无限循环</value></data>
+  <data name="EditorLoopModeDuration" xml:space="preserve"><value>持续时间</value></data>
+  <data name="EditorActionCountUnit" xml:space="preserve"><value>个动作</value></data>
+  <data name="EditorOperationLabel" xml:space="preserve"><value>操作类型</value></data>
+  <data name="EditorMouseButtonLabel" xml:space="preserve"><value>鼠标按钮</value></data>
+  <data name="EditorClickCountLabel" xml:space="preserve"><value>点击次数</value></data>
+  <data name="EditorWheelDeltaLabel" xml:space="preserve"><value>滚轮增量</value></data>
+  <data name="EditorDragDurationLabel" xml:space="preserve"><value>拖拽时长（毫秒）</value></data>
+  <data name="EditorMonitorLabel" xml:space="preserve"><value>显示器标识</value></data>
+  <data name="EditorXLabel" xml:space="preserve"><value>目标 X</value></data>
+  <data name="EditorYLabel" xml:space="preserve"><value>目标 Y</value></data>
+  <data name="EditorRecordedWidthLabel" xml:space="preserve"><value>录制宽度</value></data>
+  <data name="EditorRecordedHeightLabel" xml:space="preserve"><value>录制高度</value></data>
+  <data name="EditorDpiXLabel" xml:space="preserve"><value>DPI X</value></data>
+  <data name="EditorDpiYLabel" xml:space="preserve"><value>DPI Y</value></data>
+  <data name="EditorEndXLabel" xml:space="preserve"><value>拖拽终点 X</value></data>
+  <data name="EditorEndYLabel" xml:space="preserve"><value>拖拽终点 Y</value></data>
+  <data name="EditorKeyLabel" xml:space="preserve"><value>按键</value></data>
+  <data name="EditorTextLabel" xml:space="preserve"><value>文本内容</value></data>
+  <data name="EditorLoopModeLabel" xml:space="preserve"><value>循环模式</value></data>
+  <data name="EditorLoopCountLabel" xml:space="preserve"><value>循环次数</value></data>
+  <data name="EditorLoopDurationLabel" xml:space="preserve"><value>持续时间（毫秒）</value></data>
+  <data name="EditorValidationHeading" xml:space="preserve"><value>配置检查</value></data>
+  <data name="EditorDiagnosticPresetName" xml:space="preserve"><value>动作编辑器诊断预设</value></data>
+  <data name="EditorDiagnosticPresetDescription" xml:space="preserve"><value>仅用于验证内存编辑行为。</value></data>
+  <data name="EditorKeyCapturePrompt" xml:space="preserve"><value>请直接按下要使用的键…</value></data>
+  <data name="EditorUnsupportedKeyMessage" xml:space="preserve"><value>该按键暂不支持，请按其他键。</value></data>
+  <data name="EditorPickTargetButton" xml:space="preserve"><value>选择位置</value></data>
+  <data name="EditorPickDragEndButton" xml:space="preserve"><value>选择终点</value></data>
+  <data name="EditorCoordinatePickerTargetPrompt" xml:space="preserve"><value>单击选择鼠标目标位置，按 Esc 取消。</value></data>
+  <data name="EditorCoordinatePickerDragEndPrompt" xml:space="preserve"><value>单击选择拖拽终点，按 Esc 取消。</value></data>
+  <data name="EditorCoordinatePickerFailedFormat" xml:space="preserve"><value>坐标拾取失败：{0}</value></data>
+  <data name="EditorCoordinatePickerAlreadyRunning" xml:space="preserve"><value>已有坐标拾取操作正在进行。</value></data>
+  <data name="EditorCoordinatePickerNoMonitor" xml:space="preserve"><value>未检测到可用显示器。</value></data>
+  <data name="EditorCoordinatePickerMonitorFormat" xml:space="preserve"><value>{0} · {1}×{2} · DPI {3}×{4}</value></data>
+  <data name="PresetLibraryHeading" xml:space="preserve"><value>全部预设</value></data>
+  <data name="PresetLibraryDescription" xml:space="preserve"><value>创建、打开或导入本地自动化预设。</value></data>
+  <data name="PresetNewButton" xml:space="preserve"><value>新建预设</value></data>
+  <data name="PresetImportButton" xml:space="preserve"><value>导入预设</value></data>
+  <data name="PresetLibraryEmpty" xml:space="preserve"><value>还没有预设。可以新建一个空白预设，或导入 .autoflow 文件。</value></data>
+  <data name="PresetLibraryEmptyTitle" xml:space="preserve"><value>创建第一个预设</value></data>
+  <data name="PresetNoDescription" xml:space="preserve"><value>暂无说明</value></data>
+  <data name="PresetUpdatedFormat" xml:space="preserve"><value>最近修改 {0:g}</value></data>
+  <data name="PresetCreatedFormat" xml:space="preserve"><value>创建于 {0:g}</value></data>
+  <data name="PresetBackButton" xml:space="preserve"><value>返回预设列表</value></data>
+  <data name="PresetSaveButton" xml:space="preserve"><value>保存</value></data>
+  <data name="PresetExportButton" xml:space="preserve"><value>导出</value></data>
+  <data name="PresetNameLabel" xml:space="preserve"><value>预设名称</value></data>
+  <data name="PresetDescriptionLabel" xml:space="preserve"><value>说明（可选）</value></data>
+  <data name="PresetUnsavedIndicator" xml:space="preserve"><value>有未保存修改</value></data>
+  <data name="PresetCatalogIssueFormat" xml:space="preserve"><value>{0}：{1}</value></data>
+  <data name="PresetListFailedFormat" xml:space="preserve"><value>加载预设列表失败：{0}</value></data>
+  <data name="PresetNameRequired" xml:space="preserve"><value>预设名称不能为空。</value></data>
+  <data name="PresetOpenFailedFormat" xml:space="preserve"><value>打开预设失败：{0}</value></data>
+  <data name="PresetCannotSaveInvalid" xml:space="preserve"><value>当前预设存在配置错误，请修正后再保存。</value></data>
+  <data name="PresetSavedStatus" xml:space="preserve"><value>预设已保存。</value></data>
+  <data name="PresetSaveFailedFormat" xml:space="preserve"><value>保存预设失败：{0}</value></data>
+  <data name="PresetImportedStatus" xml:space="preserve"><value>预设已导入。</value></data>
+  <data name="PresetImportFailedFormat" xml:space="preserve"><value>导入预设失败：{0}</value></data>
+  <data name="PresetExportedStatus" xml:space="preserve"><value>预设已导出。</value></data>
+  <data name="PresetExportFailedFormat" xml:space="preserve"><value>导出预设失败：{0}</value></data>
+  <data name="PresetNewDialogTitle" xml:space="preserve"><value>新建预设</value></data>
+  <data name="PresetCreateButton" xml:space="preserve"><value>创建</value></data>
+  <data name="PresetCancelButton" xml:space="preserve"><value>取消</value></data>
+  <data name="PresetUnsavedDialogTitle" xml:space="preserve"><value>未保存的修改</value></data>
+  <data name="PresetUnsavedDialogMessageFormat" xml:space="preserve"><value>预设“{0}”存在未保存的修改。要保存后继续吗？</value></data>
+  <data name="PresetSaveAndContinueButton" xml:space="preserve"><value>保存并继续</value></data>
+  <data name="PresetDiscardButton" xml:space="preserve"><value>不保存</value></data>
+  <data name="PresetImportDialogTitle" xml:space="preserve"><value>导入 AutoFlow 预设</value></data>
+  <data name="PresetExportDialogTitle" xml:space="preserve"><value>导出 AutoFlow 预设</value></data>
+  <data name="PresetFileDialogFilter" xml:space="preserve"><value>AutoFlow 预设 (*.autoflow)|*.autoflow</value></data>
+  <data name="PresetImportConflictTitle" xml:space="preserve"><value>预设已存在</value></data>
+  <data name="PresetImportConflictMessageFormat" xml:space="preserve"><value>本地已存在与“{0}”ID 相同的预设。请选择处理方式。</value></data>
+  <data name="PresetReplaceButton" xml:space="preserve"><value>替换现有</value></data>
+  <data name="PresetImportCopyButton" xml:space="preserve"><value>作为副本导入</value></data>
+  <data name="PresetErrorTitle" xml:space="preserve"><value>预设操作失败</value></data>
+  <data name="PresetInformationTitle" xml:space="preserve"><value>AutoFlow</value></data>
+</root>

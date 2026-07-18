@@ -1,0 +1,12 @@
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+
+Config/*.local.json
+**/Config/appsettings.json
+**/Config/*.invalid-*.json
+**/Logs/
+**/Screenshots/
+**/Temp/

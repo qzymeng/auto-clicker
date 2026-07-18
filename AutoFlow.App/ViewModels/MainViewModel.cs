@@ -1,0 +1,154 @@
+using System.ComponentModel;
+using AutoFlow.App.Presets;
+using AutoFlow.Core.Localization;
+
+namespace AutoFlow.App.ViewModels;
+
+public sealed class MainViewModel : ObservableObject
+{
+    private NavigationItem _selectedNavigationItem;
+
+    public MainViewModel(
+        ILocalizationService localizationService,
+        PresetWorkspaceViewModel? presetWorkspace = null)
+    {
+        ArgumentNullException.ThrowIfNull(localizationService);
+
+        NavigationItems =
+        [
+            new(
+                localizationService.GetString("HomeTitle"),
+                localizationService.GetString("HomeDescription"),
+                "\uE80F"),
+            new(
+                localizationService.GetString("PresetsTitle"),
+                localizationService.GetString("PresetsDescription"),
+                "\uE8F1"),
+            new(
+                localizationService.GetString("SchedulesTitle"),
+                localizationService.GetString("SchedulesDescription"),
+                "\uE823"),
+            new(
+                localizationService.GetString("SettingsTitle"),
+                localizationService.GetString("SettingsDescription"),
+                "\uE713")
+        ];
+
+        _selectedNavigationItem = NavigationItems[0];
+        PresetWorkspace = presetWorkspace;
+
+        if (PresetWorkspace is not null)
+        {
+            PresetWorkspace.PropertyChanged += OnPresetWorkspacePropertyChanged;
+        }
+
+        AppSubtitle = localizationService.GetString("AppSubtitle");
+        FoundationReadyTitle = localizationService.GetString("FoundationReadyTitle");
+        FoundationReadyDescription = localizationService.GetString("FoundationReadyDescription");
+        DevelopmentStatus = localizationService.GetString("DevelopmentStatus");
+        NewPresetButton = localizationService.GetString("NewPresetButton");
+        ImportPresetButton = localizationService.GetString("ImportPresetButton");
+        PendingFeatureTooltip = localizationService.GetString("PendingFeatureTooltip");
+        TaskStatus = localizationService.GetString("TaskStatusIdle");
+    }
+
+    public IReadOnlyList<NavigationItem> NavigationItems { get; }
+
+    public PresetWorkspaceViewModel? PresetWorkspace { get; }
+
+    public NavigationItem SelectedNavigationItem
+    {
+        get => _selectedNavigationItem;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+
+            if (!SetProperty(ref _selectedNavigationItem, value))
+            {
+                return;
+            }
+
+            OnPropertyChanged(nameof(CurrentTitle));
+            OnPropertyChanged(nameof(CurrentDescription));
+            NotifyPageVisibilityChanged();
+        }
+    }
+
+    public bool IsOverviewVisible =>
+        !IsPresetLibraryVisible && !IsPresetEditorVisible;
+
+    public bool IsPresetLibraryVisible =>
+        PresetWorkspace is not null &&
+        ReferenceEquals(SelectedNavigationItem, NavigationItems[1]) &&
+        !PresetWorkspace.IsEditing;
+
+    public bool IsPresetEditorVisible =>
+        PresetWorkspace is not null &&
+        ReferenceEquals(SelectedNavigationItem, NavigationItems[1]) &&
+        PresetWorkspace.IsEditing;
+
+    public string AppSubtitle { get; }
+
+    public string CurrentTitle => SelectedNavigationItem.Title;
+
+    public string CurrentDescription => SelectedNavigationItem.Description;
+
+    public string FoundationReadyTitle { get; }
+
+    public string FoundationReadyDescription { get; }
+
+    public string DevelopmentStatus { get; }
+
+    public string NewPresetButton { get; }
+
+    public string ImportPresetButton { get; }
+
+    public string PendingFeatureTooltip { get; }
+
+    public string TaskStatus { get; }
+
+    public async Task<bool> NavigateAsync(NavigationItem navigationItem)
+    {
+        ArgumentNullException.ThrowIfNull(navigationItem);
+
+        if (!NavigationItems.Contains(navigationItem))
+        {
+            throw new ArgumentException("导航项不属于当前主窗口。", nameof(navigationItem));
+        }
+
+        if (PresetWorkspace?.IsEditing == true &&
+            (!ReferenceEquals(navigationItem, NavigationItems[1]) ||
+             ReferenceEquals(navigationItem, SelectedNavigationItem)))
+        {
+            if (!await PresetWorkspace.TryLeaveEditorAsync())
+            {
+                return false;
+            }
+        }
+
+        SelectedNavigationItem = navigationItem;
+
+        if (PresetWorkspace is not null &&
+            ReferenceEquals(navigationItem, NavigationItems[1]))
+        {
+            await PresetWorkspace.RefreshAsync();
+        }
+
+        return true;
+    }
+
+    private void OnPresetWorkspacePropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(PresetWorkspaceViewModel.IsEditing))
+        {
+            NotifyPageVisibilityChanged();
+        }
+    }
+
+    private void NotifyPageVisibilityChanged()
+    {
+        OnPropertyChanged(nameof(IsOverviewVisible));
+        OnPropertyChanged(nameof(IsPresetLibraryVisible));
+        OnPropertyChanged(nameof(IsPresetEditorVisible));
+    }
+}

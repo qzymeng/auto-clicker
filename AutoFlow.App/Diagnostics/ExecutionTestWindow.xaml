@@ -1,0 +1,111 @@
+<Window x:Class="AutoFlow.App.Diagnostics.ExecutionTestWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{Binding WindowTitle}"
+        Width="920"
+        Height="760"
+        MinWidth="780"
+        MinHeight="650"
+        WindowStartupLocation="CenterScreen">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="42,34">
+            <TextBlock FontSize="28" FontWeight="SemiBold" Text="{Binding Heading}" />
+            <Border Margin="0,16,0,20"
+                    Padding="16"
+                    Background="#FFF4CE"
+                    BorderBrush="#E6C65C"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                <TextBlock Foreground="#6A4B00"
+                           LineHeight="21"
+                           Text="{Binding Warning}"
+                           TextWrapping="Wrap" />
+            </Border>
+            <TextBlock Margin="0,0,0,18"
+                       Foreground="{StaticResource SecondaryTextBrush}"
+                       LineHeight="21"
+                       Text="{Binding Instructions}"
+                       TextWrapping="Wrap" />
+
+            <WrapPanel Margin="0,0,0,20">
+                <Button Margin="0,0,8,8" Click="OnStartClick" Content="{Binding StartButton}" />
+                <Button Margin="0,0,8,8" Click="OnStartPausedClick" Content="{Binding StartPausedButton}" />
+                <Button Margin="0,0,8,8" Click="OnPauseClick" Content="{Binding PauseButton}" />
+                <Button Margin="0,0,8,8" Click="OnResumeClick" Content="{Binding ResumeButton}" />
+                <Button Margin="0,0,8,8"
+                        Click="OnStepClick"
+                        Content="{Binding StepButton}"
+                        Focusable="{Binding IsStepButtonFocusable}" />
+                <Button Margin="0,0,8,8" Click="OnStopClick" Content="{Binding StopButton}" />
+            </WrapPanel>
+
+            <Border Padding="18"
+                    Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource DividerBrush}"
+                    BorderThickness="1"
+                    CornerRadius="10">
+                <StackPanel>
+                    <TextBlock FontWeight="SemiBold" Text="{Binding StateText}" />
+                    <TextBlock Margin="0,8,0,0"
+                               Foreground="{StaticResource SecondaryTextBrush}"
+                               Text="{Binding ProgressText}"
+                               TextWrapping="Wrap" />
+                    <TextBlock Margin="0,8,0,0"
+                               Foreground="{StaticResource AccentBrush}"
+                               FontWeight="SemiBold"
+                               Text="{Binding ResultText}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Grid Margin="0,20,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="260" />
+                    <ColumnDefinition Width="20" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Padding="18"
+                        Background="{StaticResource SurfaceBrush}"
+                        BorderBrush="{StaticResource DividerBrush}"
+                        BorderThickness="1"
+                        CornerRadius="10">
+                    <StackPanel>
+                        <Button x:Name="ExecutionMouseTarget"
+                                MinHeight="130"
+                                Click="OnMouseTargetClick"
+                                Content="{Binding MouseTargetButton}" />
+                        <TextBlock Margin="0,12,0,0"
+                                   HorizontalAlignment="Center"
+                                   FontWeight="SemiBold"
+                                   Text="{Binding TargetClickCount}" />
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2"
+                        Padding="18"
+                        Background="{StaticResource SurfaceBrush}"
+                        BorderBrush="{StaticResource DividerBrush}"
+                        BorderThickness="1"
+                        CornerRadius="10">
+                    <StackPanel>
+                        <TextBlock FontSize="17"
+                                   FontWeight="SemiBold"
+                                   Text="{Binding TextTargetHeading}" />
+                        <TextBox x:Name="ExecutionTextTarget"
+                                 MinHeight="120"
+                                 Margin="0,12,0,0"
+                                 Padding="10"
+                                 AcceptsReturn="True"
+                                 FontSize="16"
+                                 TextWrapping="Wrap" />
+                        <TextBlock Margin="0,12,0,0"
+                                   Foreground="{StaticResource SecondaryTextBrush}"
+                                   Text="{Binding ExpectedTextLabel}"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</Window>

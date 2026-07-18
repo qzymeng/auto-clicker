@@ -1,0 +1,53 @@
+<Window x:Class="AutoFlow.App.Editor.CoordinatePickerOverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        AllowsTransparency="True"
+        Background="#260067C0"
+        Cursor="Cross"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Topmost="True"
+        WindowStyle="None"
+        PreviewMouseLeftButtonDown="OnPreviewMouseLeftButtonDown"
+        PreviewKeyDown="OnPreviewKeyDown">
+    <Grid x:Name="OverlayRoot"
+          Background="Transparent"
+          MouseMove="OnMouseMove">
+        <Canvas IsHitTestVisible="False">
+            <Line x:Name="VerticalCrosshair"
+                  Stroke="#FF0067C0"
+                  StrokeThickness="2"
+                  Y1="0"
+                  Y2="{Binding ActualHeight, ElementName=OverlayRoot}" />
+            <Line x:Name="HorizontalCrosshair"
+                  Stroke="#FF0067C0"
+                  StrokeThickness="2"
+                  X1="0"
+                  X2="{Binding ActualWidth, ElementName=OverlayRoot}" />
+        </Canvas>
+
+        <Border Margin="24,28,24,0"
+                Padding="18,12"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Top"
+                Background="#EEFFFFFF"
+                BorderBrush="#FF0067C0"
+                BorderThickness="1"
+                CornerRadius="8"
+                IsHitTestVisible="False">
+            <StackPanel>
+                <TextBlock x:Name="PromptTextBlock"
+                           HorizontalAlignment="Center"
+                           FontSize="16"
+                           FontWeight="SemiBold"
+                           TextAlignment="Center"
+                           TextWrapping="Wrap" />
+                <TextBlock x:Name="MonitorTextBlock"
+                           Margin="0,5,0,0"
+                           HorizontalAlignment="Center"
+                           Foreground="#5F636B"
+                           TextAlignment="Center" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

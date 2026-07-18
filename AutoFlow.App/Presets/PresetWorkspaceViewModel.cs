@@ -1,0 +1,408 @@
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Globalization;
+using System.IO;
+using System.Windows.Input;
+using AutoFlow.App.Editor;
+using AutoFlow.App.ViewModels;
+using AutoFlow.Core.Automation.Models;
+using AutoFlow.Core.Automation.Presets;
+using AutoFlow.Core.Localization;
+
+namespace AutoFlow.App.Presets;
+
+public sealed class PresetWorkspaceViewModel : ObservableObject
+{
+    private readonly ICoordinatePickerService? _coordinatePickerService;
+    private readonly IPresetInteractionService _interactionService;
+    private readonly ILocalizationService _localizationService;
+    private readonly IPresetRepository _repository;
+    private readonly TimeProvider _timeProvider;
+    private ActionEditorViewModel? _editor;
+    private string _statusMessage = string.Empty;
+
+    public PresetWorkspaceViewModel(
+        IPresetRepository repository,
+        ILocalizationService localizationService,
+        IPresetInteractionService interactionService,
+        ICoordinatePickerService? coordinatePickerService = null,
+        TimeProvider? timeProvider = null)
+    {
+        _repository = repository ?? throw new ArgumentNullException(nameof(repository));
+        _localizationService = localizationService
+            ?? throw new ArgumentNullException(nameof(localizationService));
+        _interactionService = interactionService
+            ?? throw new ArgumentNullException(nameof(interactionService));
+        _coordinatePickerService = coordinatePickerService;
+        _timeProvider = timeProvider ?? TimeProvider.System;
+
+        LibraryHeading = Get("PresetLibraryHeading");
+        LibraryDescription = Get("PresetLibraryDescription");
+        NewPresetButtonText = Get("PresetNewButton");
+        ImportPresetButtonText = Get("PresetImportButton");
+        EmptyLibraryText = Get("PresetLibraryEmpty");
+        EmptyLibraryTitle = Get("PresetLibraryEmptyTitle");
+        BackButtonText = Get("PresetBackButton");
+        SaveButtonText = Get("PresetSaveButton");
+        ExportButtonText = Get("PresetExportButton");
+        PresetNameLabel = Get("PresetNameLabel");
+        PresetDescriptionLabel = Get("PresetDescriptionLabel");
+        UnsavedIndicatorText = Get("PresetUnsavedIndicator");
+
+        RefreshCommand = new AsyncRelayCommand(RefreshAsync);
+        CreateNewCommand = new AsyncRelayCommand(CreateNewAsync);
+        ImportCommand = new AsyncRelayCommand(ImportAsync);
+        OpenPresetCommand = new AsyncRelayCommand<PresetListItemViewModel>(
+            item => OpenPresetAsync(item.Summary));
+        SaveCommand = new AsyncRelayCommand(async () => await SaveCurrentAsync());
+        ExportCommand = new AsyncRelayCommand(ExportCurrentAsync);
+        BackCommand = new AsyncRelayCommand(async () => await TryLeaveEditorAsync());
+    }
+
+    public ObservableCollection<PresetListItemViewModel> Presets { get; } = [];
+
+    public ObservableCollection<string> CatalogIssues { get; } = [];
+
+    public ActionEditorViewModel? Editor
+    {
+        get => _editor;
+        private set
+        {
+            if (ReferenceEquals(_editor, value))
+            {
+                return;
+            }
+
+            if (_editor is not null)
+            {
+                _editor.PropertyChanged -= OnEditorPropertyChanged;
+            }
+
+            _editor = value;
+
+            if (_editor is not null)
+            {
+                _editor.PropertyChanged += OnEditorPropertyChanged;
+            }
+
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(IsEditing));
+            OnPropertyChanged(nameof(IsEditorDirty));
+        }
+    }
+
+    public bool IsEditing => Editor is not null;
+
+    public bool IsEditorDirty => Editor?.IsDirty == true;
+
+    public bool HasPresets => Presets.Count > 0;
+
+    public bool HasCatalogIssues => CatalogIssues.Count > 0;
+
+    public string StatusMessage
+    {
+        get => _statusMessage;
+        private set => SetProperty(ref _statusMessage, value);
+    }
+
+    public string LibraryHeading { get; }
+
+    public string LibraryDescription { get; }
+
+    public string NewPresetButtonText { get; }
+
+    public string ImportPresetButtonText { get; }
+
+    public string EmptyLibraryText { get; }
+
+    public string EmptyLibraryTitle { get; }
+
+    public string BackButtonText { get; }
+
+    public string SaveButtonText { get; }
+
+    public string ExportButtonText { get; }
+
+    public string PresetNameLabel { get; }
+
+    public string PresetDescriptionLabel { get; }
+
+    public string UnsavedIndicatorText { get; }
+
+    public ICommand RefreshCommand { get; }
+
+    public ICommand CreateNewCommand { get; }
+
+    public ICommand ImportCommand { get; }
+
+    public ICommand OpenPresetCommand { get; }
+
+    public ICommand SaveCommand { get; }
+
+    public ICommand ExportCommand { get; }
+
+    public ICommand BackCommand { get; }
+
+    public async Task RefreshAsync()
+    {
+        try
+        {
+            var result = await _repository.ListAsync();
+            Presets.Clear();
+
+            foreach (var preset in result.Presets)
+            {
+                Presets.Add(new PresetListItemViewModel(
+                    preset,
+                    Get("PresetNoDescription"),
+                    Get("PresetUpdatedFormat"),
+                    Get("PresetCreatedFormat"),
+                    CultureInfo.GetCultureInfo(_localizationService.CurrentCultureName),
+                    TimeZoneInfo.Local));
+            }
+
+            CatalogIssues.Clear();
+
+            foreach (var issue in result.Issues)
+            {
+                CatalogIssues.Add(string.Format(
+                    CultureInfo.CurrentCulture,
+                    Get("PresetCatalogIssueFormat"),
+                    Path.GetFileName(issue.FilePath),
+                    issue.Message));
+            }
+
+            NotifyCatalogChanged();
+        }
+        catch (Exception exception)
+        {
+            _interactionService.ShowError(string.Format(
+                CultureInfo.CurrentCulture,
+                Get("PresetListFailedFormat"),
+                exception.Message));
+        }
+    }
+
+    public Task CreateNewAsync()
+    {
+        var input = _interactionService.RequestNewPreset();
+
+        if (input is null)
+        {
+            return Task.CompletedTask;
+        }
+
+        if (string.IsNullOrWhiteSpace(input.Name))
+        {
+            _interactionService.ShowError(Get("PresetNameRequired"));
+            return Task.CompletedTask;
+        }
+
+        var now = _timeProvider.GetUtcNow();
+        var preset = new AutomationPreset
+        {
+            Name = input.Name.Trim(),
+            Description = string.IsNullOrWhiteSpace(input.Description)
+                ? null
+                : input.Description.Trim(),
+            CreatedAtUtc = now,
+            UpdatedAtUtc = now
+        };
+        Editor = CreateEditor(preset);
+        Editor.MarkUnsaved();
+        StatusMessage = string.Empty;
+        return Task.CompletedTask;
+    }
+
+    public async Task OpenPresetAsync(PresetSummary summary)
+    {
+        ArgumentNullException.ThrowIfNull(summary);
+
+        if (Editor is not null && !await TryLeaveEditorAsync())
+        {
+            return;
+        }
+
+        try
+        {
+            var preset = await _repository.LoadAsync(summary.Id);
+            Editor = CreateEditor(preset);
+            StatusMessage = string.Empty;
+        }
+        catch (Exception exception)
+        {
+            _interactionService.ShowError(string.Format(
+                CultureInfo.CurrentCulture,
+                Get("PresetOpenFailedFormat"),
+                exception.Message));
+        }
+    }
+
+    public async Task<bool> SaveCurrentAsync()
+    {
+        if (Editor is null)
+        {
+            return false;
+        }
+
+        if (string.IsNullOrWhiteSpace(Editor.PresetName) || Editor.HasValidationErrors)
+        {
+            _interactionService.ShowError(Get("PresetCannotSaveInvalid"));
+            return false;
+        }
+
+        try
+        {
+            await _repository.SaveAsync(Editor.Preset);
+            Editor.MarkSaved();
+            OnPropertyChanged(nameof(IsEditorDirty));
+            StatusMessage = Get("PresetSavedStatus");
+            await RefreshAsync();
+            return true;
+        }
+        catch (Exception exception)
+        {
+            _interactionService.ShowError(string.Format(
+                CultureInfo.CurrentCulture,
+                Get("PresetSaveFailedFormat"),
+                exception.Message));
+            return false;
+        }
+    }
+
+    public async Task<bool> TryLeaveEditorAsync()
+    {
+        if (Editor is null)
+        {
+            return true;
+        }
+
+        if (Editor.IsDirty)
+        {
+            var choice = _interactionService.ConfirmUnsavedChanges(Editor.PresetName);
+
+            if (choice == UnsavedChangesChoice.Cancel)
+            {
+                return false;
+            }
+
+            if (choice == UnsavedChangesChoice.Save && !await SaveCurrentAsync())
+            {
+                return false;
+            }
+        }
+
+        Editor = null;
+        StatusMessage = string.Empty;
+        return true;
+    }
+
+    public async Task ImportAsync()
+    {
+        var path = _interactionService.SelectImportFile();
+
+        if (path is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var preset = await _repository.ReadExternalAsync(path);
+            var resolution = PresetImportConflictResolution.Cancel;
+
+            if (await _repository.ExistsAsync(preset.Id))
+            {
+                resolution = _interactionService.ConfirmImportConflict(preset.Name);
+            }
+
+            var result = await _repository.ImportAsync(preset, resolution);
+
+            if (result.Outcome == PresetImportOutcome.Cancelled)
+            {
+                return;
+            }
+
+            await RefreshAsync();
+            StatusMessage = Get("PresetImportedStatus");
+            _interactionService.ShowInformation(StatusMessage);
+        }
+        catch (Exception exception)
+        {
+            _interactionService.ShowError(string.Format(
+                CultureInfo.CurrentCulture,
+                Get("PresetImportFailedFormat"),
+                exception.Message));
+        }
+    }
+
+    public async Task ExportCurrentAsync()
+    {
+        if (Editor is null)
+        {
+            return;
+        }
+
+        if (Editor.IsDirty && !await SaveCurrentAsync())
+        {
+            return;
+        }
+
+        var path = _interactionService.SelectExportFile(CreateExportFileName(Editor.PresetName));
+
+        if (path is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await _repository.ExportAsync(Editor.Preset, path);
+            StatusMessage = Get("PresetExportedStatus");
+            _interactionService.ShowInformation(StatusMessage);
+        }
+        catch (Exception exception)
+        {
+            _interactionService.ShowError(string.Format(
+                CultureInfo.CurrentCulture,
+                Get("PresetExportFailedFormat"),
+                exception.Message));
+        }
+    }
+
+    private ActionEditorViewModel CreateEditor(AutomationPreset preset)
+    {
+        return new ActionEditorViewModel(
+            _localizationService,
+            preset,
+            _coordinatePickerService);
+    }
+
+    private void OnEditorPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ActionEditorViewModel.IsDirty))
+        {
+            OnPropertyChanged(nameof(IsEditorDirty));
+        }
+    }
+
+    private void NotifyCatalogChanged()
+    {
+        OnPropertyChanged(nameof(HasPresets));
+        OnPropertyChanged(nameof(HasCatalogIssues));
+    }
+
+    private static string CreateExportFileName(string presetName)
+    {
+        var invalidCharacters = Path.GetInvalidFileNameChars();
+        var safeName = new string(presetName
+            .Select(character => invalidCharacters.Contains(character) ? '_' : character)
+            .ToArray());
+        return $"{safeName}.autoflow";
+    }
+
+    private string Get(string resourceKey)
+    {
+        return _localizationService.GetString(resourceKey);
+    }
+}

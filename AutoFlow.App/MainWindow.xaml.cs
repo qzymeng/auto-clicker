@@ -1,0 +1,85 @@
+using System.ComponentModel;
+using System.Windows;
+using System.Windows.Controls;
+using AutoFlow.App.Editor;
+using AutoFlow.App.Presets;
+using AutoFlow.App.ViewModels;
+using AutoFlow.Core.Automation.Presets;
+using AutoFlow.Core.Localization;
+using AutoFlow.Windows.Displays;
+
+namespace AutoFlow.App;
+
+public partial class MainWindow : Window
+{
+    private bool _changingNavigation;
+    private readonly WindowCloseCoordinator _closeCoordinator;
+
+    public MainWindow(
+        ILocalizationService localizationService,
+        IPresetRepository presetRepository)
+    {
+        ArgumentNullException.ThrowIfNull(localizationService);
+        ArgumentNullException.ThrowIfNull(presetRepository);
+
+        InitializeComponent();
+        _closeCoordinator = new WindowCloseCoordinator(action =>
+        {
+            _ = Dispatcher.BeginInvoke(action);
+        });
+        var interactionService = new WpfPresetInteractionService(this, localizationService);
+        var coordinatePickerService = new OverlayCoordinatePickerService(
+            this,
+            new DisplayMonitorService(),
+            localizationService,
+            new NativeWindowBoundsService());
+        var presetWorkspace = new PresetWorkspaceViewModel(
+            presetRepository,
+            localizationService,
+            interactionService,
+            coordinatePickerService);
+        DataContext = new MainViewModel(localizationService, presetWorkspace);
+        Closing += OnClosing;
+    }
+
+    private async void OnNavigationSelectionChanged(
+        object sender,
+        SelectionChangedEventArgs e)
+    {
+        if (_changingNavigation ||
+            DataContext is not MainViewModel viewModel ||
+            NavigationList.SelectedItem is not NavigationItem requestedItem)
+        {
+            return;
+        }
+
+        _changingNavigation = true;
+
+        try
+        {
+            if (!await viewModel.NavigateAsync(requestedItem))
+            {
+                NavigationList.SelectedItem = viewModel.SelectedNavigationItem;
+            }
+        }
+        finally
+        {
+            _changingNavigation = false;
+        }
+    }
+
+    private async void OnClosing(object? sender, CancelEventArgs e)
+    {
+        if (_closeCoordinator.CanCloseImmediately ||
+            DataContext is not MainViewModel viewModel)
+        {
+            return;
+        }
+
+        e.Cancel = true;
+        await _closeCoordinator.RequestCloseAsync(
+            () => viewModel.PresetWorkspace?.TryLeaveEditorAsync()
+                ?? Task.FromResult(true),
+            Close);
+    }
+}

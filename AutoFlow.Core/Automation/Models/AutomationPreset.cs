@@ -1,0 +1,18 @@
+namespace AutoFlow.Core.Automation.Models;
+
+public sealed class AutomationPreset
+{
+    public Guid Id { get; init; } = Guid.NewGuid();
+
+    public string Name { get; set; } = string.Empty;
+
+    public string? Description { get; set; }
+
+    public DateTimeOffset CreatedAtUtc { get; init; } = DateTimeOffset.UtcNow;
+
+    public DateTimeOffset UpdatedAtUtc { get; set; } = DateTimeOffset.UtcNow;
+
+    public List<AutomationAction> Actions { get; set; } = [];
+
+    public LoopConfiguration Loop { get; set; } = new();
+}

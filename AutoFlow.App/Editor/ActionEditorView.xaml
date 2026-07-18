@@ -1,0 +1,633 @@
+<UserControl x:Class="AutoFlow.App.Editor.ActionEditorView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:editor="clr-namespace:AutoFlow.App.Editor"
+        MinWidth="900"
+        MinHeight="620">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+        <Style x:Key="EditorLabelStyle" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,12,0,5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style x:Key="EditorTextBoxStyle" TargetType="TextBox">
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="Padding" Value="8,5" />
+        </Style>
+        <Style x:Key="EditorComboBoxStyle" TargetType="ComboBox">
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="Padding" Value="7,4" />
+        </Style>
+
+        <DataTemplate DataType="{x:Type editor:MouseActionEditorItemViewModel}">
+            <StackPanel>
+                <TextBlock Style="{StaticResource EditorLabelStyle}"
+                           Text="{Binding DataContext.OperationLabel, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                <ComboBox Style="{StaticResource EditorComboBoxStyle}"
+                          DisplayMemberPath="Label"
+                          ItemsSource="{Binding DataContext.MouseOperations, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                          SelectedValue="{Binding Operation, Mode=TwoWay}"
+                          SelectedValuePath="Value" />
+
+                <StackPanel Visibility="{Binding ShowsMouseButton, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <TextBlock Style="{StaticResource EditorLabelStyle}"
+                               Text="{Binding DataContext.MouseButtonLabel, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                    <ComboBox Style="{StaticResource EditorComboBoxStyle}"
+                              DisplayMemberPath="Label"
+                              ItemsSource="{Binding DataContext.MouseButtons, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                              SelectedValue="{Binding Button, Mode=TwoWay}"
+                              SelectedValuePath="Value" />
+                </StackPanel>
+
+                <StackPanel Visibility="{Binding ShowsClickCount, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <TextBlock Style="{StaticResource EditorLabelStyle}"
+                               Text="{Binding DataContext.ClickCountLabel, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                    <TextBox Style="{StaticResource EditorTextBoxStyle}"
+                             Text="{Binding ClickCount, Mode=TwoWay, ValidatesOnExceptions=True}" />
+                </StackPanel>
+
+                <StackPanel Visibility="{Binding ShowsWheelDelta, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <TextBlock Style="{StaticResource EditorLabelStyle}"
+                               Text="{Binding DataContext.WheelDeltaLabel, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                    <TextBox Style="{StaticResource EditorTextBoxStyle}"
+                             Text="{Binding WheelDelta, Mode=TwoWay, ValidatesOnExceptions=True}" />
+                </StackPanel>
+
+                <StackPanel Visibility="{Binding ShowsTarget, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <Button Margin="0,14,0,2"
+                            Command="{Binding PickTargetCommand}"
+                            Content="{Binding PickTargetButtonText}" />
+                    <TextBlock Style="{StaticResource EditorLabelStyle}"
+                               Text="{Binding DataContext.MonitorLabel, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                    <TextBox Style="{StaticResource EditorTextBoxStyle}"
+                             Text="{Binding TargetMonitor, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource EditorLabelStyle}"
+                                       Text="{Binding DataContext.XLabel, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                            <TextBox Style="{StaticResource EditorTextBoxStyle}"
+                                     Text="{Binding TargetX, Mode=TwoWay, ValidatesOnExceptions=True}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Style="{StaticResource EditorLabelStyle}"
+                                       Text="{Binding DataContext.YLabel, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                            <TextBox Style="{StaticResource EditorTextBoxStyle}"
+                                     Text="{Binding TargetY, Mode=TwoWay, ValidatesOnExceptions=True}" />
+                        </StackPanel>
+                    </Grid>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource EditorLabelStyle}"
+                                       Text="{Binding DataContext.RecordedWidthLabel, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                            <TextBox Style="{StaticResource EditorTextBoxStyle}"
+                                     Text="{Binding TargetRecordedWidth, Mode=TwoWay, ValidatesOnExceptions=True}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Style="{StaticResource EditorLabelStyle}"
+                                       Text="{Binding DataContext.RecordedHeightLabel, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                            <TextBox Style="{StaticResource EditorTextBoxStyle}"
+                                     Text="{Binding TargetRecordedHeight, Mode=TwoWay, ValidatesOnExceptions=True}" />
+                        </StackPanel>
+                    </Grid>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource EditorLabelStyle}"
+                                       Text="{Binding DataContext.DpiXLabel, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                            <TextBox Style="{StaticResource EditorTextBoxStyle}"
+                                     Text="{Binding TargetDpiX, Mode=TwoWay, ValidatesOnExceptions=True}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Style="{StaticResource EditorLabelStyle}"
+                                       Text="{Binding DataContext.DpiYLabel, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                            <TextBox Style="{StaticResource EditorTextBoxStyle}"
+                                     Text="{Binding TargetDpiY, Mode=TwoWay, ValidatesOnExceptions=True}" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+
+                <StackPanel Visibility="{Binding ShowsDragEnd, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <Button Margin="0,14,0,2"
+                            Command="{Binding PickDragEndCommand}"
+                            Content="{Binding PickDragEndButtonText}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource EditorLabelStyle}"
+                                       Text="{Binding DataContext.EndXLabel, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                            <TextBox Style="{StaticResource EditorTextBoxStyle}"
+                                     Text="{Binding EndTargetX, Mode=TwoWay, ValidatesOnExceptions=True}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Style="{StaticResource EditorLabelStyle}"
+                                       Text="{Binding DataContext.EndYLabel, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                            <TextBox Style="{StaticResource EditorTextBoxStyle}"
+                                     Text="{Binding EndTargetY, Mode=TwoWay, ValidatesOnExceptions=True}" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+
+                <StackPanel Visibility="{Binding ShowsDragDuration, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <TextBlock Style="{StaticResource EditorLabelStyle}"
+                               Text="{Binding DataContext.DragDurationLabel, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                    <TextBox Style="{StaticResource EditorTextBoxStyle}"
+                             Text="{Binding DragDurationMs, Mode=TwoWay, ValidatesOnExceptions=True}" />
+                </StackPanel>
+                <TextBlock Margin="0,10,0,0"
+                           Foreground="#A4262C"
+                           Text="{Binding PickerStatus}"
+                           TextWrapping="Wrap" />
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type editor:KeyboardActionEditorItemViewModel}">
+            <StackPanel>
+                <TextBlock Style="{StaticResource EditorLabelStyle}"
+                           Text="{Binding DataContext.OperationLabel, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                <ComboBox Style="{StaticResource EditorComboBoxStyle}"
+                          DisplayMemberPath="Label"
+                          ItemsSource="{Binding DataContext.KeyboardOperations, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                          SelectedValue="{Binding Operation, Mode=TwoWay}"
+                          SelectedValuePath="Value" />
+                <TextBlock Style="{StaticResource EditorLabelStyle}"
+                           Text="{Binding DataContext.KeyLabel, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                <editor:KeyCaptureTextBox Style="{StaticResource EditorTextBoxStyle}"
+                                          CapturePrompt="{Binding DataContext.KeyCapturePrompt, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                          SelectedKey="{Binding Key, Mode=TwoWay}"
+                                          UnsupportedKeyMessage="{Binding DataContext.UnsupportedKeyMessage, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type editor:TextInputActionEditorItemViewModel}">
+            <StackPanel>
+                <TextBlock Style="{StaticResource EditorLabelStyle}"
+                           Text="{Binding DataContext.TextLabel, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                <TextBox MinHeight="140"
+                         Padding="8"
+                         AcceptsReturn="True"
+                         Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                         TextWrapping="Wrap"
+                         VerticalScrollBarVisibility="Auto" />
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type editor:DelayActionEditorItemViewModel}">
+            <StackPanel>
+                <TextBlock Style="{StaticResource EditorLabelStyle}"
+                           Text="{Binding DataContext.DurationLabel, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                <TextBox Style="{StaticResource EditorTextBoxStyle}"
+                         Text="{Binding DurationMs, Mode=TwoWay, ValidatesOnExceptions=True}" />
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type editor:ActionGroupEditorItemViewModel}">
+            <StackPanel>
+                <TextBlock Style="{StaticResource EditorLabelStyle}"
+                           Text="{Binding DataContext.LoopModeLabel, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                <ComboBox Style="{StaticResource EditorComboBoxStyle}"
+                          DisplayMemberPath="Label"
+                          ItemsSource="{Binding DataContext.LoopModes, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                          SelectedValue="{Binding LoopMode, Mode=TwoWay}"
+                          SelectedValuePath="Value" />
+                <StackPanel Visibility="{Binding ShowsLoopCount, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <TextBlock Style="{StaticResource EditorLabelStyle}"
+                               Text="{Binding DataContext.LoopCountLabel, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                    <TextBox Style="{StaticResource EditorTextBoxStyle}"
+                             Text="{Binding LoopCount, Mode=TwoWay, ValidatesOnExceptions=True}" />
+                </StackPanel>
+                <StackPanel Visibility="{Binding ShowsLoopDuration, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <TextBlock Style="{StaticResource EditorLabelStyle}"
+                               Text="{Binding DataContext.LoopDurationLabel, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                    <TextBox Style="{StaticResource EditorTextBoxStyle}"
+                             Text="{Binding LoopDurationMs, Mode=TwoWay, ValidatesOnExceptions=True}" />
+                </StackPanel>
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate x:Key="SelectedActionTemplate">
+            <StackPanel Margin="0,0,8,18">
+                <TextBlock FontSize="20" FontWeight="SemiBold" Text="{Binding DisplayName}" />
+                <TextBlock Margin="0,4,0,8"
+                           Foreground="{StaticResource SecondaryTextBrush}"
+                           Text="{Binding Summary}"
+                           TextWrapping="Wrap" />
+                <Separator Margin="0,8" />
+                <TextBlock Margin="0,4,0,0"
+                           FontSize="16"
+                           FontWeight="SemiBold"
+                           Text="{Binding DataContext.CommonPropertiesHeading, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                <TextBlock Style="{StaticResource EditorLabelStyle}"
+                           Text="{Binding DataContext.NameLabel, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                <TextBox Style="{StaticResource EditorTextBoxStyle}"
+                         Text="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <CheckBox Margin="0,12,0,2"
+                          Content="{Binding DataContext.EnabledLabel, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                          IsChecked="{Binding IsEnabled, Mode=TwoWay}" />
+
+                <TextBlock Margin="0,20,0,0"
+                           FontSize="16"
+                           FontWeight="SemiBold"
+                           Text="{Binding DataContext.TypePropertiesHeading, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                <ContentControl Content="{Binding}" />
+
+                <GroupBox Margin="0,16,0,0"
+                          Header="{Binding DataContext.BeforeWaitHeading, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}">
+                    <StackPanel Margin="10,2,10,10">
+                        <TextBlock Style="{StaticResource EditorLabelStyle}"
+                                   Text="{Binding DataContext.WaitModeLabel, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                        <ComboBox Style="{StaticResource EditorComboBoxStyle}"
+                                  DisplayMemberPath="Label"
+                                  ItemsSource="{Binding DataContext.WaitModes, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                  SelectedValue="{Binding BeforeWaitMode, Mode=TwoWay}"
+                                  SelectedValuePath="Value" />
+                        <StackPanel Visibility="{Binding ShowsBeforeFixedWait, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <TextBlock Style="{StaticResource EditorLabelStyle}"
+                                       Text="{Binding DataContext.DurationLabel, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                            <TextBox Style="{StaticResource EditorTextBoxStyle}"
+                                     Text="{Binding BeforeWaitDurationMs, Mode=TwoWay, ValidatesOnExceptions=True}" />
+                        </StackPanel>
+                        <Grid Visibility="{Binding ShowsBeforeRandomWait, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource EditorLabelStyle}"
+                                           Text="{Binding DataContext.MinimumLabel, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                                <TextBox Style="{StaticResource EditorTextBoxStyle}"
+                                         Text="{Binding BeforeWaitMinimumMs, Mode=TwoWay, ValidatesOnExceptions=True}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Style="{StaticResource EditorLabelStyle}"
+                                           Text="{Binding DataContext.MaximumLabel, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                                <TextBox Style="{StaticResource EditorTextBoxStyle}"
+                                         Text="{Binding BeforeWaitMaximumMs, Mode=TwoWay, ValidatesOnExceptions=True}" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </GroupBox>
+
+                <GroupBox Margin="0,16,0,0"
+                          Header="{Binding DataContext.AfterWaitHeading, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}">
+                    <StackPanel Margin="10,2,10,10">
+                        <TextBlock Style="{StaticResource EditorLabelStyle}"
+                                   Text="{Binding DataContext.WaitModeLabel, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                        <ComboBox Style="{StaticResource EditorComboBoxStyle}"
+                                  DisplayMemberPath="Label"
+                                  ItemsSource="{Binding DataContext.WaitModes, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                  SelectedValue="{Binding AfterWaitMode, Mode=TwoWay}"
+                                  SelectedValuePath="Value" />
+                        <StackPanel Visibility="{Binding ShowsAfterFixedWait, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <TextBlock Style="{StaticResource EditorLabelStyle}"
+                                       Text="{Binding DataContext.DurationLabel, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                            <TextBox Style="{StaticResource EditorTextBoxStyle}"
+                                     Text="{Binding AfterWaitDurationMs, Mode=TwoWay, ValidatesOnExceptions=True}" />
+                        </StackPanel>
+                        <Grid Visibility="{Binding ShowsAfterRandomWait, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource EditorLabelStyle}"
+                                           Text="{Binding DataContext.MinimumLabel, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                                <TextBox Style="{StaticResource EditorTextBoxStyle}"
+                                         Text="{Binding AfterWaitMinimumMs, Mode=TwoWay, ValidatesOnExceptions=True}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Style="{StaticResource EditorLabelStyle}"
+                                           Text="{Binding DataContext.MaximumLabel, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                                <TextBox Style="{StaticResource EditorTextBoxStyle}"
+                                         Text="{Binding AfterWaitMaximumMs, Mode=TwoWay, ValidatesOnExceptions=True}" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </GroupBox>
+
+                <GroupBox Margin="0,16,0,0"
+                          Header="{Binding DataContext.FailureHeading, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}">
+                    <StackPanel Margin="10,2,10,10">
+                        <TextBlock Style="{StaticResource EditorLabelStyle}"
+                                   Text="{Binding DataContext.FailureModeLabel, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                        <ComboBox Style="{StaticResource EditorComboBoxStyle}"
+                                  DisplayMemberPath="Label"
+                                  ItemsSource="{Binding DataContext.FailureModes, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                  SelectedValue="{Binding FailureMode, Mode=TwoWay}"
+                                  SelectedValuePath="Value" />
+                        <StackPanel Visibility="{Binding ShowsRetrySettings, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <TextBlock Style="{StaticResource EditorLabelStyle}"
+                                       Text="{Binding DataContext.RetryCountLabel, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                            <TextBox Style="{StaticResource EditorTextBoxStyle}"
+                                     Text="{Binding MaximumRetries, Mode=TwoWay, ValidatesOnExceptions=True}" />
+                            <TextBlock Style="{StaticResource EditorLabelStyle}"
+                                       Text="{Binding DataContext.RetryIntervalLabel, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                            <TextBox Style="{StaticResource EditorTextBoxStyle}"
+                                     Text="{Binding RetryIntervalMs, Mode=TwoWay, ValidatesOnExceptions=True}" />
+                            <TextBlock Style="{StaticResource EditorLabelStyle}"
+                                       Text="{Binding DataContext.RetryFinalLabel, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                            <ComboBox Style="{StaticResource EditorComboBoxStyle}"
+                                      DisplayMemberPath="Label"
+                                      ItemsSource="{Binding DataContext.RetryFailureBehaviors, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                      SelectedValue="{Binding AfterRetryFailure, Mode=TwoWay}"
+                                      SelectedValuePath="Value" />
+                        </StackPanel>
+                    </StackPanel>
+                </GroupBox>
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid Margin="30,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="20" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <TextBlock FontSize="28" FontWeight="SemiBold" Text="{Binding Heading}" />
+            <TextBlock MaxWidth="960"
+                       Margin="0,7,0,0"
+                       Foreground="{StaticResource SecondaryTextBrush}"
+                       LineHeight="21"
+                       Text="{Binding Description}"
+                       TextWrapping="Wrap" />
+        </StackPanel>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="230" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="470" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Padding="16"
+                    Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource DividerBrush}"
+                    BorderThickness="1"
+                    CornerRadius="10">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top"
+                               Margin="0,0,0,12"
+                               FontSize="17"
+                               FontWeight="SemiBold"
+                               Text="{Binding PaletteHeading}" />
+                    <ItemsControl ItemsSource="{Binding Palette}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Margin="0,0,0,8"
+                                        Padding="12,10"
+                                        HorizontalContentAlignment="Stretch"
+                                        Command="{Binding DataContext.AddActionCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                        CommandParameter="{Binding Kind}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="28" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock VerticalAlignment="Top"
+                                                   FontFamily="Segoe Fluent Icons"
+                                                   FontSize="16"
+                                                   Text="{Binding Glyph}" />
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock FontWeight="SemiBold" Text="{Binding Label}" />
+                                            <TextBlock Margin="0,3,0,0"
+                                                       Foreground="{StaticResource SecondaryTextBrush}"
+                                                       FontSize="12"
+                                                       Text="{Binding Description}"
+                                                       TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </DockPanel>
+            </Border>
+
+            <Border Grid.Column="2"
+                    Padding="16"
+                    Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource DividerBrush}"
+                    BorderThickness="1"
+                    CornerRadius="10">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock FontSize="17" FontWeight="SemiBold" Text="{Binding ActionListHeading}" />
+                    <WrapPanel Grid.Row="1" Margin="0,10,0,10">
+                        <Button Margin="0,0,8,6"
+                                Command="{Binding MoveUpCommand}"
+                                Content="{Binding MoveUpButtonText}" />
+                        <Button Margin="0,0,8,6"
+                                Command="{Binding MoveDownCommand}"
+                                Content="{Binding MoveDownButtonText}" />
+                        <Button Margin="0,0,0,6"
+                                Command="{Binding DeleteCommand}"
+                                Content="{Binding DeleteButtonText}" />
+                    </WrapPanel>
+                    <Grid Grid.Row="2">
+                        <TreeView x:Name="ActionTree"
+                                  Padding="4"
+                                  AllowDrop="True"
+                                  Background="Transparent"
+                                  ItemsSource="{Binding Actions}"
+                                  DragOver="OnActionTreeDragOver"
+                                  Drop="OnActionTreeDrop"
+                                  PreviewMouseLeftButtonDown="OnActionTreePreviewMouseLeftButtonDown"
+                                  PreviewMouseMove="OnActionTreePreviewMouseMove">
+                        <TreeView.ItemContainerStyle>
+                            <Style TargetType="TreeViewItem">
+                                <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+                                <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="Margin" Value="0,2" />
+                            </Style>
+                        </TreeView.ItemContainerStyle>
+                            <TreeView.ItemTemplate>
+                                <HierarchicalDataTemplate ItemsSource="{Binding Children}">
+                                    <Grid MinWidth="360" Margin="2,1">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <Border Height="4"
+                                                Margin="0,0,0,2"
+                                                Background="{StaticResource AccentBrush}"
+                                                CornerRadius="2"
+                                                IsHitTestVisible="False">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding DropPreview}"
+                                                                     Value="{x:Static editor:DropPreviewKind.Before}">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                        </Border>
+                                        <Border Grid.Row="1"
+                                                Padding="5"
+                                                BorderBrush="Transparent"
+                                                BorderThickness="2"
+                                                CornerRadius="5">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="Transparent" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding DropPreview}"
+                                                                     Value="{x:Static editor:DropPreviewKind.Inside}">
+                                                            <Setter Property="Background" Value="#330067C0" />
+                                                            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <Grid>
+                                            <Grid.Style>
+                                                <Style TargetType="Grid">
+                                                    <Setter Property="Opacity" Value="1" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsEnabled}" Value="False">
+                                                            <Setter Property="Opacity" Value="0.45" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsDragging}" Value="True">
+                                                            <Setter Property="Opacity" Value="0.28" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Grid.Style>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="28" />
+                                                <ColumnDefinition Width="38" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <CheckBox VerticalAlignment="Center"
+                                                      IsChecked="{Binding IsEnabled, Mode=TwoWay}" />
+                                            <TextBlock Grid.Column="1"
+                                                       VerticalAlignment="Center"
+                                                       Foreground="{StaticResource SecondaryTextBrush}"
+                                                       FontWeight="SemiBold"
+                                                       Text="{Binding PositionText}" />
+                                            <StackPanel Grid.Column="2">
+                                                <TextBlock FontWeight="SemiBold" Text="{Binding DisplayName}" />
+                                                <TextBlock Margin="0,2,0,0"
+                                                           Foreground="{StaticResource SecondaryTextBrush}"
+                                                           FontSize="12"
+                                                           Text="{Binding Summary}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </Grid>
+                                        </Border>
+                                    </Grid>
+                                </HierarchicalDataTemplate>
+                            </TreeView.ItemTemplate>
+                        </TreeView>
+                        <Border Height="4"
+                                Margin="8,0"
+                                VerticalAlignment="Bottom"
+                                Background="{StaticResource AccentBrush}"
+                                CornerRadius="2"
+                                IsHitTestVisible="False"
+                                Panel.ZIndex="10"
+                                Visibility="{Binding ShowsRootDropPreview, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                    </Grid>
+
+                    <StackPanel Grid.Row="3" Margin="0,10,0,0">
+                        <TextBlock Foreground="{StaticResource SecondaryTextBrush}"
+                                   FontSize="12"
+                                   Text="{Binding DragHint}"
+                                   TextWrapping="Wrap" />
+                        <Border Margin="0,10,0,0"
+                                Padding="10"
+                                Background="#F5F8FC"
+                                BorderBrush="{StaticResource DividerBrush}"
+                                BorderThickness="1"
+                                CornerRadius="6">
+                            <StackPanel>
+                                <TextBlock FontWeight="SemiBold" Text="{Binding ValidationHeading}" />
+                                <TextBlock Margin="0,4,0,0"
+                                           Foreground="{StaticResource AccentBrush}"
+                                           Text="{Binding ValidationStatus}" />
+                                <ItemsControl Margin="0,4,0,0" ItemsSource="{Binding ValidationMessages}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Margin="0,2,0,0"
+                                                       Foreground="#A4262C"
+                                                       FontSize="12"
+                                                       Text="{Binding}"
+                                                       TextWrapping="Wrap" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="4"
+                    Padding="18"
+                    Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource DividerBrush}"
+                    BorderThickness="1"
+                    CornerRadius="10">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <TextBlock FontSize="17" FontWeight="SemiBold" Text="{Binding PropertiesHeading}" />
+                    <Grid Grid.Row="1" Margin="0,12,0,0">
+                        <TextBlock Foreground="{StaticResource SecondaryTextBrush}"
+                                   Text="{Binding NoSelectionText}"
+                                   TextWrapping="Wrap">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedItem}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <ContentControl Content="{Binding SelectedItem}"
+                                            ContentTemplate="{StaticResource SelectedActionTemplate}" />
+                        </ScrollViewer>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,157 @@
+<Window x:Class="AutoFlow.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:presets="clr-namespace:AutoFlow.App.Presets"
+        mc:Ignorable="d"
+        Title="AutoFlow"
+        Width="1480"
+        Height="860"
+        MinWidth="1180"
+        MinHeight="700"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="38" />
+        </Grid.RowDefinitions>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="220" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0"
+                    Background="{StaticResource SidebarBrush}"
+                    BorderBrush="{StaticResource DividerBrush}"
+                    BorderThickness="0,0,1,0">
+                <DockPanel Margin="16,20,16,16">
+                    <StackPanel DockPanel.Dock="Top" Margin="8,0,8,28">
+                        <TextBlock FontSize="24" FontWeight="SemiBold" Text="AutoFlow" />
+                        <TextBlock Margin="0,4,0,0"
+                                   Foreground="{StaticResource SecondaryTextBrush}"
+                                   Text="{Binding AppSubtitle}" />
+                    </StackPanel>
+
+                    <ListBox x:Name="NavigationList"
+                             ItemsSource="{Binding NavigationItems}"
+                             SelectedItem="{Binding SelectedNavigationItem, Mode=OneWay}"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             SelectionChanged="OnNavigationSelectionChanged">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Margin" Value="0,2" />
+                                <Setter Property="Padding" Value="12,10" />
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="BorderThickness" Value="0" />
+                                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                                <Style.Triggers>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter Property="Background" Value="#D7E8F8" />
+                                        <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="28" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock VerticalAlignment="Center"
+                                               FontFamily="Segoe Fluent Icons"
+                                               FontSize="16"
+                                               Text="{Binding Glyph}" />
+                                    <TextBlock Grid.Column="1"
+                                               VerticalAlignment="Center"
+                                               FontSize="14"
+                                               Text="{Binding Title}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <Grid Grid.Column="1">
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              Visibility="{Binding IsOverviewVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <StackPanel Margin="48,42,48,36">
+                        <TextBlock FontSize="30"
+                                   FontWeight="SemiBold"
+                                   Text="{Binding CurrentTitle}" />
+                        <TextBlock MaxWidth="700"
+                                   Margin="0,10,0,30"
+                                   HorizontalAlignment="Left"
+                                   Foreground="{StaticResource SecondaryTextBrush}"
+                                   FontSize="15"
+                                   LineHeight="23"
+                                   Text="{Binding CurrentDescription}"
+                                   TextWrapping="Wrap" />
+
+                        <Border MaxWidth="760"
+                                Padding="26"
+                                HorizontalAlignment="Stretch"
+                                Background="{StaticResource SurfaceBrush}"
+                                BorderBrush="{StaticResource DividerBrush}"
+                                BorderThickness="1"
+                                CornerRadius="10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock FontSize="18"
+                                               FontWeight="SemiBold"
+                                               Text="{Binding FoundationReadyTitle}" />
+                                    <TextBlock Margin="0,8,24,0"
+                                               Foreground="{StaticResource SecondaryTextBrush}"
+                                               LineHeight="21"
+                                               Text="{Binding FoundationReadyDescription}"
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
+                                <Border Grid.Column="1"
+                                        Padding="12,6"
+                                        VerticalAlignment="Center"
+                                        Background="#E7F4EA"
+                                        CornerRadius="12">
+                                    <TextBlock Foreground="#187A38"
+                                               FontWeight="SemiBold"
+                                               Text="{Binding DevelopmentStatus}" />
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <Grid Visibility="{Binding IsPresetLibraryVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <presets:PresetLibraryView DataContext="{Binding PresetWorkspace}" />
+                </Grid>
+                <Grid Visibility="{Binding IsPresetEditorVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <presets:PresetEditorPage DataContext="{Binding PresetWorkspace}" />
+                </Grid>
+            </Grid>
+        </Grid>
+
+        <Border Grid.Row="1"
+                Padding="18,0"
+                Background="{StaticResource SurfaceBrush}"
+                BorderBrush="{StaticResource DividerBrush}"
+                BorderThickness="0,1,0,0">
+            <TextBlock VerticalAlignment="Center"
+                       Foreground="{StaticResource SecondaryTextBrush}"
+                       Text="{Binding TaskStatus}" />
+        </Border>
+    </Grid>
+</Window>

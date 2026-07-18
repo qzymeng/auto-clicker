@@ -1,0 +1,590 @@
+using AutoFlow.Core.Automation.Models;
+using AutoFlow.Core.Automation.Validation;
+using AutoFlow.Core.Logging;
+
+namespace AutoFlow.Core.Execution;
+
+public sealed class AutomationExecutionEngine
+{
+    private static readonly TimeSpan PausePollingInterval = TimeSpan.FromMilliseconds(50);
+    private readonly object _sync = new();
+    private readonly ActionExecutorRegistry _executorRegistry;
+    private readonly AutomationPresetValidator _validator;
+    private readonly IExecutionClock _clock;
+    private readonly Random _random;
+    private readonly IAutoFlowLogger? _logger;
+    private readonly ExecutionGate _gate = new();
+    private CancellationTokenSource? _executionCancellation;
+    private Task<ExecutionResult>? _activeTask;
+    private AutomationExecutionContext? _context;
+    private ExecutionState _state = ExecutionState.Idle;
+    private int _totalActionCount;
+    private int _executedActionCount;
+    private int _failedActionCount;
+
+    public AutomationExecutionEngine(
+        ActionExecutorRegistry executorRegistry,
+        AutomationPresetValidator? validator = null,
+        IExecutionClock? clock = null,
+        Random? random = null,
+        IAutoFlowLogger? logger = null)
+    {
+        _executorRegistry = executorRegistry
+            ?? throw new ArgumentNullException(nameof(executorRegistry));
+        _validator = validator ?? new AutomationPresetValidator();
+        _clock = clock ?? new SystemExecutionClock();
+        _random = random ?? Random.Shared;
+        _logger = logger;
+    }
+
+    public event EventHandler<ExecutionSnapshot>? SnapshotChanged;
+
+    public ExecutionState State
+    {
+        get
+        {
+            lock (_sync)
+            {
+                return _state;
+            }
+        }
+    }
+
+    public ExecutionSnapshot Snapshot
+    {
+        get
+        {
+            lock (_sync)
+            {
+                return CreateSnapshotUnsafe();
+            }
+        }
+    }
+
+    public Task<ExecutionResult> StartAsync(
+        AutomationPreset preset,
+        ExecutionRunOptions? options = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(preset);
+        options ??= new ExecutionRunOptions();
+
+        var validationResult = _validator.Validate(preset);
+        var blockingIssues = validationResult.Issues
+            .Where(issue => issue.Severity == ValidationSeverity.Error)
+            .ToList();
+        var infiniteLoopWarnings = validationResult.Issues
+            .Where(issue => issue.Code == AutomationPresetValidator.InfiniteGroupBlocksFollowingCode)
+            .ToList();
+
+        if (infiniteLoopWarnings.Count > 0 && !options.ConfirmInfiniteGroupWithFollowingActions)
+        {
+            blockingIssues.AddRange(infiniteLoopWarnings);
+        }
+
+        if (blockingIssues.Count > 0)
+        {
+            throw new AutomationValidationException(blockingIssues);
+        }
+
+        Task<ExecutionResult> task;
+
+        lock (_sync)
+        {
+            if (_activeTask is { IsCompleted: false })
+            {
+                throw new InvalidOperationException("已有自动化任务正在运行。");
+            }
+
+            _executionCancellation?.Dispose();
+            _executionCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            _gate.Reset(options.StartPaused);
+            _totalActionCount = CountLeafActions(preset.Actions);
+            _executedActionCount = 0;
+            _failedActionCount = 0;
+            _state = ExecutionState.Starting;
+
+            AutomationExecutionContext? context = null;
+            context = new AutomationExecutionContext(
+                preset,
+                (duration, token) => DelayWithPauseAsync(context!, duration, token));
+            context.State = ExecutionState.Starting;
+            _context = context;
+
+            task = RunAsync(context, options, _executionCancellation.Token);
+            _activeTask = task;
+        }
+
+        PublishSnapshot();
+        return task;
+    }
+
+    public void Pause()
+    {
+        lock (_sync)
+        {
+            if (_state != ExecutionState.Running)
+            {
+                throw new InvalidOperationException("只有正在运行的任务可以暂停。");
+            }
+
+            _gate.Pause();
+            SetStateUnsafe(ExecutionState.Paused);
+        }
+
+        PublishSnapshot();
+    }
+
+    public void Resume()
+    {
+        lock (_sync)
+        {
+            if (_state != ExecutionState.Paused)
+            {
+                throw new InvalidOperationException("只有暂停的任务可以继续。");
+            }
+
+            _gate.Resume();
+            SetStateUnsafe(ExecutionState.Running);
+        }
+
+        PublishSnapshot();
+    }
+
+    public void Step()
+    {
+        lock (_sync)
+        {
+            if (_state != ExecutionState.Paused)
+            {
+                throw new InvalidOperationException("只有暂停的任务可以单步执行。");
+            }
+
+            _gate.Step();
+        }
+    }
+
+    public async Task StopAsync()
+    {
+        Task<ExecutionResult>? activeTask;
+
+        lock (_sync)
+        {
+            activeTask = _activeTask;
+
+            if (activeTask is null || activeTask.IsCompleted)
+            {
+                return;
+            }
+
+            SetStateUnsafe(ExecutionState.Stopping);
+            _gate.Resume();
+            _executionCancellation?.Cancel();
+        }
+
+        PublishSnapshot();
+        await activeTask.ConfigureAwait(false);
+    }
+
+    private async Task<ExecutionResult> RunAsync(
+        AutomationExecutionContext context,
+        ExecutionRunOptions options,
+        CancellationToken cancellationToken)
+    {
+        await Task.Yield();
+
+        try
+        {
+            SetState(options.StartPaused ? ExecutionState.Paused : ExecutionState.Running);
+            Log(LogLevel.Information, "execution.started", $"任务 {context.Preset.Name} 已开始。");
+
+            await ExecuteLoopAsync(
+                context.Preset.Actions,
+                context.Preset.Loop,
+                context,
+                cancellationToken).ConfigureAwait(false);
+
+            SetState(ExecutionState.Completed);
+            Log(LogLevel.Information, "execution.completed", $"任务 {context.Preset.Name} 已完成。");
+            return CreateResult(context, ExecutionState.Completed, wasStopped: false);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            SetState(ExecutionState.Completed);
+            Log(LogLevel.Information, "execution.stopped", $"任务 {context.Preset.Name} 已停止。");
+            return CreateResult(context, ExecutionState.Completed, wasStopped: true);
+        }
+        catch (ActionExecutionFailedException exception)
+        {
+            SetState(ExecutionState.Failed);
+            Log(LogLevel.Error, "execution.failed", exception.Message, exception);
+            return CreateResult(
+                context,
+                ExecutionState.Failed,
+                wasStopped: false,
+                exception.Message,
+                exception);
+        }
+        catch (Exception exception)
+        {
+            SetState(ExecutionState.Failed);
+            Log(LogLevel.Critical, "execution.crashed", exception.Message, exception);
+            return CreateResult(
+                context,
+                ExecutionState.Failed,
+                wasStopped: false,
+                exception.Message,
+                exception);
+        }
+        finally
+        {
+            try
+            {
+                await _executorRegistry.CleanupAsync(context).ConfigureAwait(false);
+            }
+            catch (Exception exception)
+            {
+                Log(LogLevel.Critical, "execution.cleanup-failed", exception.Message, exception);
+            }
+
+            context.Stopwatch.Stop();
+            context.IsStepExecution = false;
+            PublishSnapshot();
+        }
+    }
+
+    private async Task ExecuteLoopAsync(
+        IReadOnlyList<AutomationAction> actions,
+        LoopConfiguration loop,
+        AutomationExecutionContext context,
+        CancellationToken cancellationToken)
+    {
+        var loopStartedAt = _clock.GetTimestamp();
+
+        for (var loopIndex = 0;
+             ShouldContinueLoop(loop, loopIndex, loopStartedAt);
+             loopIndex++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            context.CurrentLoopIndex = loopIndex + 1;
+            PublishSnapshot();
+
+            await ExecuteSequenceAsync(actions, context, cancellationToken).ConfigureAwait(false);
+            await Task.Yield();
+        }
+    }
+
+    private async Task ExecuteSequenceAsync(
+        IReadOnlyList<AutomationAction> actions,
+        AutomationExecutionContext context,
+        CancellationToken cancellationToken)
+    {
+        foreach (var action in actions)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            if (!action.IsEnabled)
+            {
+                continue;
+            }
+
+            if (action is ActionGroup group)
+            {
+                await ExecuteGroupAsync(group, context, cancellationToken).ConfigureAwait(false);
+            }
+            else
+            {
+                await ExecuteLeafActionAsync(action, context, cancellationToken).ConfigureAwait(false);
+            }
+        }
+    }
+
+    private async Task ExecuteGroupAsync(
+        ActionGroup group,
+        AutomationExecutionContext context,
+        CancellationToken cancellationToken)
+    {
+        await ExecuteWaitAsync(group.BeforeWait, pauseAware: false, context, cancellationToken)
+            .ConfigureAwait(false);
+        await ExecuteLoopAsync(group.Actions, group.Loop, context, cancellationToken)
+            .ConfigureAwait(false);
+        await ExecuteWaitAsync(group.AfterWait, pauseAware: false, context, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    private async Task ExecuteLeafActionAsync(
+        AutomationAction action,
+        AutomationExecutionContext context,
+        CancellationToken cancellationToken)
+    {
+        var gatePass = await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        context.IsStepExecution = gatePass.IsStep;
+
+        if (gatePass.IsStep)
+        {
+            SetState(ExecutionState.Running);
+        }
+
+        context.CurrentActionIndex = _executedActionCount + 1;
+        context.CurrentActionName = action.Name;
+        PublishSnapshot();
+
+        try
+        {
+            await ExecuteWaitAsync(action.BeforeWait, pauseAware: true, context, cancellationToken)
+                .ConfigureAwait(false);
+
+            _executedActionCount++;
+            await ExecuteWithFailurePolicyAsync(action, context, cancellationToken)
+                .ConfigureAwait(false);
+
+            await ExecuteWaitAsync(action.AfterWait, pauseAware: true, context, cancellationToken)
+                .ConfigureAwait(false);
+        }
+        finally
+        {
+            context.IsStepExecution = false;
+            PublishSnapshot();
+
+            if (gatePass.IsStep && State is not ExecutionState.Failed and not ExecutionState.Stopping)
+            {
+                SetState(ExecutionState.Paused);
+            }
+        }
+    }
+
+    private async Task ExecuteWithFailurePolicyAsync(
+        AutomationAction action,
+        AutomationExecutionContext context,
+        CancellationToken cancellationToken)
+    {
+        var retryCount = 0;
+
+        while (true)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ActionResult result;
+
+            try
+            {
+                var executor = _executorRegistry.GetExecutor(action.Type);
+                result = await executor.ExecuteAsync(action, context, cancellationToken)
+                    .ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception exception)
+            {
+                result = ActionResult.Failure(exception.Message, exception);
+            }
+
+            if (result.Succeeded)
+            {
+                Log(LogLevel.Debug, "action.completed", $"动作 {action.Name} 已完成。");
+                return;
+            }
+
+            if (action.FailurePolicy.Mode == FailureMode.Retry &&
+                retryCount < action.FailurePolicy.MaximumRetries)
+            {
+                retryCount++;
+                Log(
+                    LogLevel.Warning,
+                    "action.retry",
+                    $"动作 {action.Name} 失败，准备第 {retryCount} 次重试：{result.ErrorMessage}",
+                    result.Exception);
+                await context.DelayAsync(
+                    TimeSpan.FromMilliseconds(action.FailurePolicy.RetryIntervalMs),
+                    cancellationToken).ConfigureAwait(false);
+                continue;
+            }
+
+            _failedActionCount++;
+            var shouldSkip = action.FailurePolicy.Mode == FailureMode.SkipAction ||
+                (action.FailurePolicy.Mode == FailureMode.Retry &&
+                 action.FailurePolicy.AfterRetryFailure == RetryFailureBehavior.SkipAction);
+
+            if (shouldSkip)
+            {
+                Log(
+                    LogLevel.Warning,
+                    "action.skipped",
+                    $"动作 {action.Name} 失败并已跳过：{result.ErrorMessage}",
+                    result.Exception);
+                return;
+            }
+
+            throw new ActionExecutionFailedException(action, result);
+        }
+    }
+
+    private async Task ExecuteWaitAsync(
+        WaitConfiguration wait,
+        bool pauseAware,
+        AutomationExecutionContext context,
+        CancellationToken cancellationToken)
+    {
+        var durationMs = wait.Mode switch
+        {
+            WaitMode.None => 0,
+            WaitMode.Fixed => wait.DurationMs,
+            WaitMode.Random when wait.MinimumMs == wait.MaximumMs => wait.MinimumMs,
+            WaitMode.Random => _random.Next(wait.MinimumMs, wait.MaximumMs + 1),
+            _ => throw new InvalidOperationException($"不支持的等待模式：{wait.Mode}。")
+        };
+
+        if (durationMs <= 0)
+        {
+            return;
+        }
+
+        if (pauseAware)
+        {
+            await context.DelayAsync(TimeSpan.FromMilliseconds(durationMs), cancellationToken)
+                .ConfigureAwait(false);
+        }
+        else
+        {
+            await _clock.DelayAsync(TimeSpan.FromMilliseconds(durationMs), cancellationToken)
+                .ConfigureAwait(false);
+        }
+    }
+
+    private async Task DelayWithPauseAsync(
+        AutomationExecutionContext context,
+        TimeSpan duration,
+        CancellationToken cancellationToken)
+    {
+        if (duration <= TimeSpan.Zero)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            return;
+        }
+
+        var remaining = duration;
+
+        while (remaining > TimeSpan.Zero)
+        {
+            if (!context.IsStepExecution)
+            {
+                var pass = await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+
+                if (pass.IsStep)
+                {
+                    context.IsStepExecution = true;
+                    SetState(ExecutionState.Running);
+                }
+                else if (State == ExecutionState.Paused)
+                {
+                    SetState(ExecutionState.Running);
+                }
+            }
+
+            var slice = remaining < PausePollingInterval ? remaining : PausePollingInterval;
+            await _clock.DelayAsync(slice, cancellationToken).ConfigureAwait(false);
+            remaining -= slice;
+        }
+    }
+
+    private bool ShouldContinueLoop(LoopConfiguration loop, int loopIndex, long startedAt)
+    {
+        return loop.Mode switch
+        {
+            LoopMode.Once => loopIndex < 1,
+            LoopMode.FixedCount => loopIndex < loop.Count,
+            LoopMode.Infinite => true,
+            LoopMode.Duration => loopIndex == 0 ||
+                _clock.GetElapsedTime(startedAt) < TimeSpan.FromMilliseconds(loop.DurationMs),
+            _ => throw new InvalidOperationException($"不支持的循环模式：{loop.Mode}。")
+        };
+    }
+
+    private static int CountLeafActions(IReadOnlyList<AutomationAction> actions)
+    {
+        return actions.Sum(action => action is ActionGroup group ? group.Actions.Count : 1);
+    }
+
+    private ExecutionResult CreateResult(
+        AutomationExecutionContext context,
+        ExecutionState state,
+        bool wasStopped,
+        string? errorMessage = null,
+        Exception? exception = null)
+    {
+        return new ExecutionResult(
+            context.ExecutionId,
+            state,
+            wasStopped,
+            _executedActionCount,
+            _failedActionCount,
+            context.Stopwatch.Elapsed,
+            errorMessage,
+            exception);
+    }
+
+    private void SetState(ExecutionState state)
+    {
+        lock (_sync)
+        {
+            SetStateUnsafe(state);
+        }
+
+        PublishSnapshot();
+    }
+
+    private void SetStateUnsafe(ExecutionState state)
+    {
+        _state = state;
+
+        if (_context is not null)
+        {
+            _context.State = state;
+        }
+    }
+
+    private ExecutionSnapshot CreateSnapshotUnsafe()
+    {
+        return new ExecutionSnapshot(
+            _context?.ExecutionId,
+            _state,
+            _context?.CurrentActionIndex ?? 0,
+            _totalActionCount,
+            _context?.CurrentLoopIndex ?? 0,
+            _context?.CurrentActionName,
+            _context?.Stopwatch.Elapsed ?? TimeSpan.Zero);
+    }
+
+    private void PublishSnapshot()
+    {
+        var handler = SnapshotChanged;
+
+        if (handler is null)
+        {
+            return;
+        }
+
+        ExecutionSnapshot snapshot;
+
+        lock (_sync)
+        {
+            snapshot = CreateSnapshotUnsafe();
+        }
+
+        handler(this, snapshot);
+    }
+
+    private void Log(LogLevel level, string eventId, string message, Exception? exception = null)
+    {
+        _logger?.Log(level, eventId, message, exception);
+    }
+
+    private sealed class ActionExecutionFailedException : Exception
+    {
+        public ActionExecutionFailedException(AutomationAction action, ActionResult result)
+            : base($"动作 {action.Name} 执行失败：{result.ErrorMessage}", result.Exception)
+        {
+        }
+    }
+}

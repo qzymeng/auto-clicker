@@ -1,0 +1,73 @@
+<UserControl x:Class="AutoFlow.App.Presets.PresetEditorPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:editor="clr-namespace:AutoFlow.App.Editor">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Border Padding="24,16"
+                Background="{StaticResource SurfaceBrush}"
+                BorderBrush="{StaticResource DividerBrush}"
+                BorderThickness="0,0,0,1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="20" />
+                    <ColumnDefinition Width="220" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Button Command="{Binding BackCommand}"
+                        Content="{Binding BackButtonText}" />
+
+                <StackPanel Grid.Column="2">
+                    <TextBlock Margin="0,0,0,4"
+                               FontSize="12"
+                               Foreground="{StaticResource SecondaryTextBrush}"
+                               Text="{Binding PresetNameLabel}" />
+                    <TextBox MinHeight="32"
+                             Padding="8,5"
+                             Text="{Binding Editor.PresetName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="4">
+                    <TextBlock Margin="0,0,0,4"
+                               FontSize="12"
+                               Foreground="{StaticResource SecondaryTextBrush}"
+                               Text="{Binding PresetDescriptionLabel}" />
+                    <TextBox MinHeight="32"
+                             Padding="8,5"
+                             Text="{Binding Editor.PresetDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="5"
+                            Margin="18,0,0,0"
+                            VerticalAlignment="Bottom"
+                            Orientation="Horizontal">
+                    <TextBlock Margin="0,0,12,0"
+                               VerticalAlignment="Center"
+                               Foreground="#A15C00"
+                               Text="{Binding UnsavedIndicatorText}"
+                               Visibility="{Binding IsEditorDirty, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                    <Button Command="{Binding SaveCommand}"
+                            Content="{Binding SaveButtonText}" />
+                    <Button Margin="8,0,0,0"
+                            Command="{Binding ExportCommand}"
+                            Content="{Binding ExportButtonText}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <editor:ActionEditorView Grid.Row="1"
+                                 DataContext="{Binding Editor}" />
+    </Grid>
+</UserControl>
