@@ -256,9 +256,19 @@ public sealed class AutomationPresetValidator
             result.AddError("wait-duration-negative", $"{label}时间不能为负数。", actionId);
         }
 
+        if (wait.Mode == WaitMode.Fixed && wait.OriginalDurationMs < 0)
+        {
+            result.AddError("wait-original-duration-negative", $"{label}原始时间不能为负数。", actionId);
+        }
+
         if (wait.Mode == WaitMode.Fixed && wait.DurationMs > 86_400_000)
         {
             result.AddError("wait-duration-too-long", $"{label}不能超过 24 小时。", actionId);
+        }
+
+        if (wait.Mode == WaitMode.Fixed && wait.OriginalDurationMs > 86_400_000)
+        {
+            result.AddError("wait-original-duration-too-long", $"{label}原始时间不能超过 24 小时。", actionId);
         }
 
         if (wait.Mode == WaitMode.Random &&

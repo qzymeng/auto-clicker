@@ -33,7 +33,7 @@ public sealed class JsonPresetRepository : IPresetRepository
         PresetsDirectory = Path.GetFullPath(presetsDirectory);
         _applicationVersion = applicationVersion;
         _timeProvider = timeProvider ?? TimeProvider.System;
-        _migrationPipeline = new PresetMigrationPipeline(migrations);
+        _migrationPipeline = new PresetMigrationPipeline(CreateMigrations(migrations));
         Directory.CreateDirectory(PresetsDirectory);
     }
 
@@ -360,6 +360,20 @@ public sealed class JsonPresetRepository : IPresetRepository
         options.Converters.Add(new JsonStringEnumConverter());
         options.Converters.Add(new AutomationActionJsonConverter());
         return options;
+    }
+
+    private static IEnumerable<IPresetMigration> CreateMigrations(
+        IEnumerable<IPresetMigration>? migrations)
+    {
+        if (migrations is not null)
+        {
+            foreach (var migration in migrations)
+            {
+                yield return migration;
+            }
+        }
+
+        yield return new SchemaOneToTwoMigration();
     }
 
     private static void EnsureDirectoryIsWritable(string directory)

@@ -27,7 +27,7 @@ public sealed class JsonPresetRepositoryTests
             var loaded = await repository.LoadAsync(preset.Id);
             var json = await File.ReadAllTextAsync(repository.GetPresetPath(preset.Id));
 
-            Assert.Contains("\"schemaVersion\": 1", json);
+            Assert.Contains("\"schemaVersion\": 2", json);
             Assert.Contains("\"applicationVersion\": \"1.2.3\"", json);
             Assert.Contains("\"kind\": \"mouse\"", json);
             Assert.Contains("\"kind\": \"group\"", json);
@@ -52,6 +52,7 @@ public sealed class JsonPresetRepositoryTests
             var keyboard = Assert.IsInstanceOfType<KeyboardAction>(loaded.Actions[1]);
             Assert.AreEqual(KeyboardOperation.KeyUp, keyboard.Operation);
             Assert.AreEqual(VirtualKey.RightControl, keyboard.Key);
+            Assert.AreEqual(321, keyboard.BeforeWait.OriginalDurationMs);
 
             var text = Assert.IsInstanceOfType<TextInputAction>(loaded.Actions[2]);
             Assert.AreEqual("第一行\n第二行", text.Text);
@@ -64,6 +65,37 @@ public sealed class JsonPresetRepositoryTests
             Assert.HasCount(1, group.Actions);
             Assert.IsInstanceOfType<DelayAction>(group.Actions[0]);
             Assert.IsEmpty(Directory.GetFiles(directory, "*.tmp"));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [TestMethod]
+    public async Task ReadExternalAsync_WithSchemaOne_MigratesOriginalWaitsRecursively()
+    {
+        var directory = CreateTestDirectory();
+
+        try
+        {
+            var repository = new JsonPresetRepository(directory, "1.0.0");
+            var preset = CreateCompletePreset();
+            await repository.SaveAsync(preset);
+            var sourcePath = repository.GetPresetPath(preset.Id);
+            var legacy = JsonNode.Parse(await File.ReadAllTextAsync(sourcePath))!;
+            legacy["schemaVersion"] = 1;
+            RemovePropertyRecursively(legacy, "originalDurationMs");
+            var legacyPath = Path.Combine(directory, "schema-one.autoflow");
+            await File.WriteAllTextAsync(legacyPath, legacy.ToJsonString());
+
+            var migrated = await repository.ReadExternalAsync(legacyPath);
+
+            var keyboard = Assert.IsInstanceOfType<KeyboardAction>(migrated.Actions[1]);
+            Assert.AreEqual(321, keyboard.BeforeWait.DurationMs);
+            Assert.AreEqual(321, keyboard.BeforeWait.OriginalDurationMs);
+            var group = Assert.IsInstanceOfType<ActionGroup>(migrated.Actions[4]);
+            Assert.AreEqual(45, group.Actions[0].BeforeWait.OriginalDurationMs);
         }
         finally
         {
@@ -324,7 +356,13 @@ public sealed class JsonPresetRepositoryTests
                 {
                     Name = "松开右 Ctrl",
                     Operation = KeyboardOperation.KeyUp,
-                    Key = VirtualKey.RightControl
+                    Key = VirtualKey.RightControl,
+                    BeforeWait = new WaitConfiguration
+                    {
+                        Mode = WaitMode.Fixed,
+                        OriginalDurationMs = 321,
+                        DurationMs = 321
+                    }
                 },
                 new TextInputAction { Name = "文本", Text = "第一行\n第二行" },
                 new DelayAction { Name = "等待", DurationMs = 750 },
@@ -332,7 +370,20 @@ public sealed class JsonPresetRepositoryTests
                 {
                     Name = "分组",
                     Loop = new LoopConfiguration { Mode = LoopMode.Duration, DurationMs = 2_000 },
-                    Actions = [new DelayAction { Name = "组内等待", DurationMs = 100 }]
+                    Actions =
+                    [
+                        new DelayAction
+                        {
+                            Name = "组内等待",
+                            DurationMs = 100,
+                            BeforeWait = new WaitConfiguration
+                            {
+                                Mode = WaitMode.Fixed,
+                                OriginalDurationMs = 45,
+                                DurationMs = 45
+                            }
+                        }
+                    ]
                 }
             ]
         };
@@ -357,6 +408,26 @@ public sealed class JsonPresetRepositoryTests
         var path = Path.Combine(Path.GetTempPath(), "AutoFlow.Tests", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(path);
         return path;
+    }
+
+    private static void RemovePropertyRecursively(JsonNode node, string propertyName)
+    {
+        if (node is JsonObject jsonObject)
+        {
+            jsonObject.Remove(propertyName);
+
+            foreach (var child in jsonObject.Select(property => property.Value).OfType<JsonNode>())
+            {
+                RemovePropertyRecursively(child, propertyName);
+            }
+        }
+        else if (node is JsonArray jsonArray)
+        {
+            foreach (var child in jsonArray.OfType<JsonNode>())
+            {
+                RemovePropertyRecursively(child, propertyName);
+            }
+        }
     }
 
     private sealed class FixedTimeProvider(DateTimeOffset utcNow) : TimeProvider

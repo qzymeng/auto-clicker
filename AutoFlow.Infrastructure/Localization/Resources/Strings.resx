@@ -267,4 +267,26 @@
   <data name="PresetImportCopyButton" xml:space="preserve"><value>作为副本导入</value></data>
   <data name="PresetErrorTitle" xml:space="preserve"><value>预设操作失败</value></data>
   <data name="PresetInformationTitle" xml:space="preserve"><value>AutoFlow</value></data>
+  <data name="RecordingTestWindowTitle" xml:space="preserve"><value>AutoFlow 录制诊断</value></data>
+  <data name="RecordingTestHeading" xml:space="preserve"><value>全局键鼠录制诊断</value></data>
+  <data name="RecordingTestWarning" xml:space="preserve"><value>仅在你点击开始后安装全局 Hook。录制期间请切换到其他窗口完成操作，按 Ctrl + Alt + F12 可随时停止；结果只保存在内存中。</value></data>
+  <data name="RecordingTestModeLabel" xml:space="preserve"><value>录制模式</value></data>
+  <data name="RecordingTestPrecisionLabel" xml:space="preserve"><value>轨迹精度</value></data>
+  <data name="RecordingTestStartButton" xml:space="preserve"><value>开始录制</value></data>
+  <data name="RecordingTestStopButton" xml:space="preserve"><value>停止录制</value></data>
+  <data name="RecordingTestShortcutHint" xml:space="preserve"><value>全局停止快捷键：Ctrl + Alt + F12</value></data>
+  <data name="RecordingTestResultsHeading" xml:space="preserve"><value>转换结果</value></data>
+  <data name="RecordingTestReadyStatus" xml:space="preserve"><value>尚未开始录制。</value></data>
+  <data name="RecordingTestRecordingStatus" xml:space="preserve"><value>正在录制全局输入…</value></data>
+  <data name="RecordingTestCompletedStatusFormat" xml:space="preserve"><value>录制完成：{0} 个原始事件，生成 {1} 个动作，丢弃 {2} 个事件。</value></data>
+  <data name="RecordingTestRawSummaryFormat" xml:space="preserve"><value>原始明细：鼠标按下 {0}，鼠标释放 {1}，移动 {2}，滚轮 {3}，键盘按下 {4}，键盘释放 {5}；Windows injected {6}，AutoFlow injected {7}。</value></data>
+  <data name="RecordingTestResultFormat" xml:space="preserve"><value>{0}. {1} · 前置等待 {2} ms</value></data>
+  <data name="RecordingTestFailedStatusFormat" xml:space="preserve"><value>录制失败：{0}</value></data>
+  <data name="RecordingPermissionBoundaryTitle" xml:space="preserve"><value>需要管理员权限</value></data>
+  <data name="RecordingPermissionBoundaryMessageFormat" xml:space="preserve"><value>目标程序“{0}”以更高权限运行，Windows 不允许当前 AutoFlow 捕获它的输入。录制已安全停止。是否以管理员身份重新启动 AutoFlow？</value></data>
+  <data name="RecordingModeKeyPositions" xml:space="preserve"><value>关键位置</value></data>
+  <data name="RecordingModeFullTrajectory" xml:space="preserve"><value>完整轨迹</value></data>
+  <data name="RecordingPrecisionHigh" xml:space="preserve"><value>高精度</value></data>
+  <data name="RecordingPrecisionStandard" xml:space="preserve"><value>标准</value></data>
+  <data name="RecordingPrecisionLow" xml:space="preserve"><value>低精度</value></data>
 </root>

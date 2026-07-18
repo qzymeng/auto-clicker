@@ -92,8 +92,22 @@ public partial class App : Application
                     argument,
                     "--editor-test",
                     StringComparison.OrdinalIgnoreCase));
+            var isRecordingTestMode = e.Args.Any(
+                argument => string.Equals(
+                    argument,
+                    "--recording-test",
+                    StringComparison.OrdinalIgnoreCase));
 
-            if (isEditorTestMode)
+            if (isRecordingTestMode)
+            {
+                logger.Log(
+                    LogLevel.Warning,
+                    "diagnostics.recording-test.started",
+                    "用户显式启动了全局键鼠录制诊断窗口。");
+                MainWindow = new RecordingTestWindow(
+                    new RecordingTestViewModel(localizationService));
+            }
+            else if (isEditorTestMode)
             {
                 logger.Log(
                     LogLevel.Information,
