@@ -11,7 +11,8 @@ public partial class RecordingOptionsWindow : Window
     public RecordingOptionsWindow(
         Window owner,
         ILocalizationService localizationService,
-        RecordingConfiguration configuration)
+        RecordingConfiguration configuration,
+        string? warningText = null)
     {
         ArgumentNullException.ThrowIfNull(owner);
         ArgumentNullException.ThrowIfNull(localizationService);
@@ -26,6 +27,10 @@ public partial class RecordingOptionsWindow : Window
         PrecisionLabel = localizationService.GetString("RecordingTestPrecisionLabel");
         StartButtonText = localizationService.GetString("RecordingOptionsContinueButton");
         CancelButtonText = localizationService.GetString("PresetCancelButton");
+        WarningText = warningText ?? string.Empty;
+        WarningVisibility = string.IsNullOrWhiteSpace(warningText)
+            ? Visibility.Collapsed
+            : Visibility.Visible;
         Modes =
         [
             new(RecordingMode.KeyPositions, localizationService.GetString("RecordingModeKeyPositions")),
@@ -55,6 +60,10 @@ public partial class RecordingOptionsWindow : Window
     public string StartButtonText { get; }
 
     public string CancelButtonText { get; }
+
+    public string WarningText { get; }
+
+    public Visibility WarningVisibility { get; }
 
     public IReadOnlyList<EditorOption<RecordingMode>> Modes { get; }
 

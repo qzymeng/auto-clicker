@@ -374,6 +374,7 @@ public sealed class JsonPresetRepository : IPresetRepository
         }
 
         yield return new SchemaOneToTwoMigration();
+        yield return new SchemaTwoToThreeMigration();
     }
 
     private static void EnsureDirectoryIsWritable(string directory)

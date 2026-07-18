@@ -17,6 +17,10 @@
                 BorderBrush="{StaticResource DividerBrush}"
                 BorderThickness="0,0,0,1">
             <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="20" />
@@ -67,6 +71,77 @@
                             Command="{Binding ExportCommand}"
                             Content="{Binding ExportButtonText}" />
                 </StackPanel>
+
+                <Border Grid.Row="1"
+                        Grid.ColumnSpan="6"
+                        Margin="0,16,0,0"
+                        Padding="14"
+                        Background="#F6F8FB"
+                        BorderBrush="{StaticResource DividerBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="220" />
+                            <ColumnDefinition Width="18" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="18" />
+                            <ColumnDefinition Width="220" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel>
+                            <TextBlock Margin="0,0,0,5"
+                                       FontSize="12"
+                                       Foreground="{StaticResource SecondaryTextBrush}"
+                                       Text="{Binding Editor.TargetModeLabel}" />
+                            <ComboBox ItemsSource="{Binding Editor.TargetModes}"
+                                      DisplayMemberPath="Label"
+                                      SelectedValue="{Binding Editor.TargetMode, Mode=TwoWay}"
+                                      SelectedValuePath="Value" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2"
+                                    Visibility="{Binding Editor.UsesWindowTarget, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <TextBlock Margin="0,0,0,5"
+                                       FontSize="12"
+                                       Foreground="{StaticResource SecondaryTextBrush}"
+                                       Text="{Binding Editor.WindowTargetLabel}" />
+                            <DockPanel LastChildFill="True">
+                                <Button DockPanel.Dock="Right"
+                                        Margin="10,0,0,0"
+                                        Command="{Binding Editor.SelectWindowCommand}"
+                                        Content="{Binding Editor.WindowSelectButtonText}" />
+                                <TextBlock VerticalAlignment="Center"
+                                           Text="{Binding Editor.WindowTargetSummary}"
+                                           TextTrimming="CharacterEllipsis" />
+                            </DockPanel>
+                            <TextBlock Margin="0,5,0,0"
+                                       FontSize="12"
+                                       Foreground="#A15C00"
+                                       Text="{Binding Editor.WindowTargetStatus}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="4"
+                                    Visibility="{Binding Editor.UsesWindowTarget, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <TextBlock Margin="0,0,0,5"
+                                       FontSize="12"
+                                       Foreground="{StaticResource SecondaryTextBrush}"
+                                       Text="{Binding Editor.WindowTitleLabel}" />
+                            <TextBox Padding="8,5"
+                                     Text="{Binding Editor.TargetWindowTitle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBlock Margin="0,8,0,5"
+                                       FontSize="12"
+                                       Foreground="{StaticResource SecondaryTextBrush}"
+                                       Text="{Binding Editor.WindowTitleMatchLabel}" />
+                            <ComboBox
+                                      ItemsSource="{Binding Editor.WindowTitleMatchModes}"
+                                      DisplayMemberPath="Label"
+                                      SelectedValue="{Binding Editor.WindowTitleMatchMode, Mode=TwoWay}"
+                                      SelectedValuePath="Value" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
             </Grid>
         </Border>
 

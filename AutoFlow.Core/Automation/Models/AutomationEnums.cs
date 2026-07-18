@@ -65,3 +65,22 @@ public enum RetryFailureBehavior
     StopTask,
     SkipAction
 }
+
+public enum TargetMode
+{
+    GlobalScreen,
+    WindowPresent,
+    WindowBound
+}
+
+public enum WindowTitleMatchMode
+{
+    Exact,
+    Contains
+}
+
+public enum CoordinateSpace
+{
+    Monitor,
+    WindowClient
+}

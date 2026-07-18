@@ -2,6 +2,8 @@ namespace AutoFlow.Core.Automation.Models;
 
 public sealed class TargetPosition
 {
+    public CoordinateSpace CoordinateSpace { get; set; } = CoordinateSpace.Monitor;
+
     public string MonitorDeviceName { get; set; } = string.Empty;
 
     public int X { get; set; }

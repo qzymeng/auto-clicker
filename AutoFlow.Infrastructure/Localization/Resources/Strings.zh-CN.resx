@@ -269,4 +269,37 @@
   <data name="RecordingPrecisionHigh" xml:space="preserve"><value>高精度</value></data>
   <data name="RecordingPrecisionStandard" xml:space="preserve"><value>标准</value></data>
   <data name="RecordingPrecisionLow" xml:space="preserve"><value>低精度</value></data>
+  <data name="PresetTargetModeLabel" xml:space="preserve"><value>目标模式</value></data>
+  <data name="PresetTargetModeGlobalScreen" xml:space="preserve"><value>全局屏幕</value></data>
+  <data name="PresetTargetModeWindowPresent" xml:space="preserve"><value>窗口存在时执行</value></data>
+  <data name="PresetTargetModeWindowBound" xml:space="preserve"><value>绑定窗口客户区</value></data>
+  <data name="PresetWindowTargetLabel" xml:space="preserve"><value>目标窗口</value></data>
+  <data name="PresetWindowSelectButton" xml:space="preserve"><value>选择窗口</value></data>
+  <data name="PresetWindowTitleLabel" xml:space="preserve"><value>标题特征</value></data>
+  <data name="PresetWindowTitleMatchLabel" xml:space="preserve"><value>标题匹配</value></data>
+  <data name="PresetWindowTitleMatchExact" xml:space="preserve"><value>完全匹配</value></data>
+  <data name="PresetWindowTitleMatchContains" xml:space="preserve"><value>包含文本</value></data>
+  <data name="PresetWindowNotSelected" xml:space="preserve"><value>尚未选择窗口</value></data>
+  <data name="PresetWindowSummaryFormat" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="PresetWindowSelectedStatus" xml:space="preserve"><value>已更新目标窗口特征。</value></data>
+  <data name="PresetWindowSelectionFailedFormat" xml:space="preserve"><value>选择窗口失败：{0}</value></data>
+  <data name="WindowPickerTitle" xml:space="preserve"><value>选择目标窗口</value></data>
+  <data name="WindowPickerHeading" xml:space="preserve"><value>选择目标窗口</value></data>
+  <data name="WindowPickerDescription" xml:space="preserve"><value>从当前可见窗口中选择，或直接在屏幕上点选。</value></data>
+  <data name="WindowPickerScreenButton" xml:space="preserve"><value>在屏幕上点选</value></data>
+  <data name="WindowPickerRefreshButton" xml:space="preserve"><value>刷新列表</value></data>
+  <data name="WindowPickerCancelButton" xml:space="preserve"><value>取消</value></data>
+  <data name="WindowPickerConfirmButton" xml:space="preserve"><value>选择窗口</value></data>
+  <data name="WindowPickerSelectionRequired" xml:space="preserve"><value>请先选择一个窗口。</value></data>
+  <data name="WindowPickerScreenPrompt" xml:space="preserve"><value>单击目标窗口中的任意位置，按 Esc 取消。</value></data>
+  <data name="WindowPickerMonitorMissing" xml:space="preserve"><value>点选位置所在的显示器已不可用。</value></data>
+  <data name="RecordingWindowBoundWarning" xml:space="preserve"><value>当前预设绑定到窗口客户区。客户区外的鼠标移动、拖拽及左右键事件会被忽略且不计入悬浮动作数；滚轮和键盘事件不受窗口坐标限制。</value></data>
+  <data name="RecordingWindowTargetUnavailable" xml:space="preserve"><value>目标窗口不可用或匹配不唯一</value></data>
+  <data name="RecordingPointerOutsideTarget" xml:space="preserve"><value>鼠标位于目标窗口客户区外</value></data>
+  <data name="RecordingPointerInsideTargetFormat" xml:space="preserve"><value>客户区坐标有效：{0}</value></data>
+  <data name="RecordingWindowCoordinateOutside" xml:space="preserve"><value>录制动作位于目标窗口客户区外，请检查红色标记项。</value></data>
+  <data name="CoordinatePickerCurrentWindowFormat" xml:space="preserve"><value>当前位置窗口：{0}</value></data>
+  <data name="CoordinatePickerNoWindow" xml:space="preserve"><value>当前位置未识别到可选窗口</value></data>
+  <data name="CoordinatePickerTargetRegionFormat" xml:space="preserve"><value>绿色区域为目标窗口客户区：{0}</value></data>
+  <data name="CoordinatePickerOutsideTargetFormat" xml:space="preserve"><value>当前位置不在目标窗口客户区：{0}</value></data>
 </root>

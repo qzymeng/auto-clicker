@@ -80,6 +80,49 @@ public sealed class AutomationPresetValidatorTests
         Assert.IsTrue(result.Issues.Any(issue => issue.Code == "target-coordinate-range"));
     }
 
+    [TestMethod]
+    public void Validate_WindowModeWithoutTarget_ReturnsError()
+    {
+        var preset = CreatePreset(new DelayAction { Name = "等待", DurationMs = 1 });
+        preset.TargetMode = TargetMode.WindowPresent;
+
+        var result = _validator.Validate(preset);
+
+        Assert.IsTrue(result.Issues.Any(issue => issue.Code == "window-target-required"));
+    }
+
+    [TestMethod]
+    public void Validate_WindowTargetWithoutStableIdentity_ReturnsError()
+    {
+        var preset = CreatePreset(new DelayAction { Name = "等待", DurationMs = 1 });
+        preset.TargetMode = TargetMode.WindowBound;
+        preset.WindowTarget = new WindowTargetDefinition { WindowTitle = "   " };
+
+        var result = _validator.Validate(preset);
+
+        Assert.IsTrue(result.Issues.Any(issue => issue.Code == "window-target-identity-required"));
+    }
+
+    [TestMethod]
+    public void Validate_WindowBoundWheel_DoesNotRequireClientCoordinate()
+    {
+        var wheel = new MouseAction
+        {
+            Name = "滚轮",
+            Operation = MouseOperation.Wheel,
+            WheelDelta = 120,
+            Target = CreateTarget()
+        };
+        var preset = CreatePreset(wheel);
+        preset.TargetMode = TargetMode.WindowBound;
+        preset.WindowTarget = new WindowTargetDefinition { ProcessName = "notepad" };
+
+        var result = _validator.Validate(preset);
+
+        Assert.IsFalse(result.Issues.Any(issue =>
+            issue.Code == "target-coordinate-space-mismatch"));
+    }
+
     internal static AutomationPreset CreatePreset(params AutomationAction[] actions)
     {
         return new AutomationPreset

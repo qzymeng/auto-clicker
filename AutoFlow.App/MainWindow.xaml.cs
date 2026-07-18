@@ -9,6 +9,8 @@ using AutoFlow.Core.Configuration;
 using AutoFlow.Core.Automation.Presets;
 using AutoFlow.Core.Localization;
 using AutoFlow.Windows.Displays;
+using AutoFlow.App.WindowTargets;
+using AutoFlow.Windows.Windows;
 
 namespace AutoFlow.App;
 
@@ -32,21 +34,35 @@ public partial class MainWindow : Window
             _ = Dispatcher.BeginInvoke(action);
         });
         var interactionService = new WpfPresetInteractionService(this, localizationService);
+        var displayMonitorService = new DisplayMonitorService();
+        var windowCatalogService = new WindowCatalogService();
         var coordinatePickerService = new OverlayCoordinatePickerService(
             this,
-            new DisplayMonitorService(),
+            displayMonitorService,
             localizationService,
-            new NativeWindowBoundsService());
+            new NativeWindowBoundsService(),
+            windowCatalogService);
+        var windowTargetPickerService = new WpfWindowTargetPickerService(
+            this,
+            windowCatalogService,
+            displayMonitorService,
+            coordinatePickerService,
+            localizationService);
         var recordingWorkflowService = new WpfRecordingWorkflowService(
             this,
             localizationService,
-            recordingConfiguration);
+            recordingConfiguration,
+            displayMonitorService,
+            windowCatalogService);
         var presetWorkspace = new PresetWorkspaceViewModel(
             presetRepository,
             localizationService,
             interactionService,
             coordinatePickerService,
-            recordingWorkflowService: recordingWorkflowService);
+            recordingWorkflowService: recordingWorkflowService,
+            windowTargetPickerService: windowTargetPickerService,
+            displayMonitorService: displayMonitorService,
+            windowCatalogService: windowCatalogService);
         DataContext = new MainViewModel(localizationService, presetWorkspace);
         Closing += OnClosing;
     }

@@ -6,9 +6,12 @@ using System.Windows.Input;
 using AutoFlow.App.Editor;
 using AutoFlow.App.Recording;
 using AutoFlow.App.ViewModels;
+using AutoFlow.App.WindowTargets;
 using AutoFlow.Core.Automation.Models;
 using AutoFlow.Core.Automation.Presets;
 using AutoFlow.Core.Localization;
+using AutoFlow.Core.Displays;
+using AutoFlow.Core.Windows;
 
 namespace AutoFlow.App.Presets;
 
@@ -19,6 +22,9 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
     private readonly ILocalizationService _localizationService;
     private readonly IPresetRepository _repository;
     private readonly IRecordingWorkflowService? _recordingWorkflowService;
+    private readonly IWindowTargetPickerService? _windowTargetPickerService;
+    private readonly IDisplayMonitorService? _displayMonitorService;
+    private readonly IWindowCatalogService? _windowCatalogService;
     private readonly TimeProvider _timeProvider;
     private ActionEditorViewModel? _editor;
     private string _statusMessage = string.Empty;
@@ -29,7 +35,10 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
         IPresetInteractionService interactionService,
         ICoordinatePickerService? coordinatePickerService = null,
         TimeProvider? timeProvider = null,
-        IRecordingWorkflowService? recordingWorkflowService = null)
+        IRecordingWorkflowService? recordingWorkflowService = null,
+        IWindowTargetPickerService? windowTargetPickerService = null,
+        IDisplayMonitorService? displayMonitorService = null,
+        IWindowCatalogService? windowCatalogService = null)
     {
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
         _localizationService = localizationService
@@ -38,6 +47,9 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
             ?? throw new ArgumentNullException(nameof(interactionService));
         _coordinatePickerService = coordinatePickerService;
         _recordingWorkflowService = recordingWorkflowService;
+        _windowTargetPickerService = windowTargetPickerService;
+        _displayMonitorService = displayMonitorService;
+        _windowCatalogService = windowCatalogService;
         _timeProvider = timeProvider ?? TimeProvider.System;
 
         LibraryHeading = Get("PresetLibraryHeading");
@@ -263,6 +275,7 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
 
         try
         {
+            CaptureDisplayEnvironment(Editor.Preset);
             await _repository.SaveAsync(Editor.Preset);
             Editor.MarkSaved();
             OnPropertyChanged(nameof(IsEditorDirty));
@@ -396,7 +409,10 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
         return new ActionEditorViewModel(
             _localizationService,
             preset,
-            _coordinatePickerService);
+            _coordinatePickerService,
+            _windowTargetPickerService,
+            _displayMonitorService,
+            _windowCatalogService);
     }
 
     private void OnEditorPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -425,5 +441,26 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
     private string Get(string resourceKey)
     {
         return _localizationService.GetString(resourceKey);
+    }
+
+    private void CaptureDisplayEnvironment(AutomationPreset preset)
+    {
+        if (_displayMonitorService is null || preset.DisplayEnvironment.Monitors.Count > 0)
+        {
+            return;
+        }
+
+        preset.DisplayEnvironment.Monitors = _displayMonitorService.GetMonitors()
+            .Select(monitor => new RecordedDisplayMonitor
+            {
+                DeviceName = monitor.DeviceName,
+                Left = monitor.Left,
+                Top = monitor.Top,
+                Width = monitor.Width,
+                Height = monitor.Height,
+                DpiX = monitor.DpiX,
+                DpiY = monitor.DpiY
+            })
+            .ToList();
     }
 }

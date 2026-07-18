@@ -68,7 +68,6 @@ public sealed class MouseActionExecutor : IActionExecutor, IExecutionCleanup
                 await ExecuteDragAsync(mouseAction, context, cancellationToken).ConfigureAwait(false);
                 break;
             case MouseOperation.Wheel:
-                MoveToOptionalTarget(mouseAction.Target);
                 _mouseInputService.ScrollVertical(mouseAction.WheelDelta);
                 break;
             default:

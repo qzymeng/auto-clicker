@@ -30,6 +30,7 @@ public sealed record DisplayMonitorSnapshot(
 
         return new TargetPosition
         {
+            CoordinateSpace = CoordinateSpace.Monitor,
             MonitorDeviceName = DeviceName,
             X = screenX - Left,
             Y = screenY - Top,

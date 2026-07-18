@@ -137,6 +137,7 @@ public sealed class RecordingConverterTests
         var wheel = (AutomationMouseAction)actions[1];
         Assert.AreEqual(MouseOperation.Wheel, wheel.Operation);
         Assert.AreEqual(-120, wheel.WheelDelta);
+        Assert.IsNull(wheel.Target);
         AssertFixedWait(wheel, 10);
     }
 
@@ -165,6 +166,71 @@ public sealed class RecordingConverterTests
         Assert.AreEqual(8, MouseSamplingPolicy.GetMinimumIntervalMs(RecordingPrecision.High));
         Assert.AreEqual(20, MouseSamplingPolicy.GetMinimumIntervalMs(RecordingPrecision.Standard));
         Assert.AreEqual(50, MouseSamplingPolicy.GetMinimumIntervalMs(RecordingPrecision.Low));
+    }
+
+    [TestMethod]
+    public void WindowBoundFilter_RemovesOnlyOutsideMouseButtonEvents()
+    {
+        var bounds = new AutoFlow.Core.Windows.WindowClientBounds(100, 100, 500, 400);
+        RawInputEvent[] events =
+        [
+            RawInputEvent.MouseButtonDown(0, 50, 50, AutomationMouseButton.Left),
+            RawInputEvent.MouseButtonUp(10, 50, 50, AutomationMouseButton.Left),
+            RawInputEvent.MouseMove(20, 50, 50),
+            RawInputEvent.MouseWheel(30, 50, 50, 120),
+            RawInputEvent.KeyDown(40, VirtualKey.A),
+            RawInputEvent.MouseButtonDown(50, 200, 200, AutomationMouseButton.Left),
+            RawInputEvent.MouseButtonUp(60, 200, 200, AutomationMouseButton.Left)
+        ];
+
+        var filtered = WindowBoundRecordingFilter.RemoveOutsideMouseClicks(events, bounds);
+
+        Assert.HasCount(5, filtered);
+        Assert.IsTrue(filtered.Contains(events[2]));
+        Assert.IsTrue(filtered.Contains(events[3]));
+        Assert.IsTrue(filtered.Contains(events[4]));
+        Assert.IsTrue(filtered.Contains(events[5]));
+        Assert.IsTrue(filtered.Contains(events[6]));
+    }
+
+    [TestMethod]
+    public void RecordingActionCounter_UsesSameOutsideClickFilter()
+    {
+        var bounds = new AutoFlow.Core.Windows.WindowClientBounds(100, 100, 500, 400);
+        var counter = new RecordingActionCounter(
+            new RecordingOptions(RecordingMode.KeyPositions, RecordingPrecision.Standard),
+            input => WindowBoundRecordingFilter.ShouldIgnore(input, bounds));
+
+        counter.Add(RawInputEvent.MouseButtonDown(0, 50, 50, AutomationMouseButton.Left));
+        counter.Add(RawInputEvent.MouseButtonUp(10, 50, 50, AutomationMouseButton.Left));
+        counter.Add(RawInputEvent.KeyDown(20, VirtualKey.A));
+        counter.Add(RawInputEvent.MouseButtonDown(30, 200, 200, AutomationMouseButton.Left));
+        counter.Add(RawInputEvent.MouseButtonUp(40, 200, 200, AutomationMouseButton.Left));
+
+        Assert.AreEqual(2, counter.Count);
+    }
+
+    [TestMethod]
+    public void RecordingActionCounter_IgnoredMouseUpCancelsPendingMouseDown()
+    {
+        var ignoredUp = RawInputEvent.MouseButtonUp(
+            10,
+            700,
+            700,
+            AutomationMouseButton.Left);
+        var counter = new RecordingActionCounter(
+            new RecordingOptions(RecordingMode.KeyPositions, RecordingPrecision.Standard),
+            input => ReferenceEquals(input, ignoredUp));
+
+        counter.Add(RawInputEvent.MouseButtonDown(
+            0,
+            200,
+            200,
+            AutomationMouseButton.Left));
+        counter.Add(ignoredUp);
+        counter.Add(RawInputEvent.MouseMove(20, 300, 300));
+
+        Assert.AreEqual(0, counter.Count);
     }
 
     private static void AssertFixedWait(AutomationAction action, int milliseconds)

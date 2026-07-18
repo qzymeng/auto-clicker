@@ -23,6 +23,7 @@ public sealed class AutomationPresetValidator
         }
 
         ValidateLoop(preset.Loop, "预设", null, result);
+        ValidateTargetConfiguration(preset, result);
 
         if (preset.Actions.Count == 0 && preset.Loop.Mode is LoopMode.Infinite or LoopMode.Duration)
         {
@@ -58,6 +59,106 @@ public sealed class AutomationPresetValidator
         }
 
         return result;
+    }
+
+    private static void ValidateTargetConfiguration(
+        AutomationPreset preset,
+        AutomationValidationResult result)
+    {
+        if (!Enum.IsDefined(preset.TargetMode))
+        {
+            result.AddError("target-mode-invalid", "目标模式无效。");
+            return;
+        }
+
+        ValidateCoordinateSpaces(preset, result);
+
+        if (preset.TargetMode == TargetMode.GlobalScreen)
+        {
+            return;
+        }
+
+        if (preset.WindowTarget is null)
+        {
+            result.AddError("window-target-required", "窗口目标模式必须选择目标窗口。");
+            return;
+        }
+
+        var target = preset.WindowTarget;
+        if (string.IsNullOrWhiteSpace(target.ExecutablePath) &&
+            string.IsNullOrWhiteSpace(target.ProcessName) &&
+            string.IsNullOrWhiteSpace(target.WindowClassName) &&
+            string.IsNullOrWhiteSpace(target.WindowTitle))
+        {
+            result.AddError(
+                "window-target-identity-required",
+                "窗口目标至少需要一个可持久化的识别特征。");
+        }
+
+        if (!Enum.IsDefined(target.TitleMatchMode))
+        {
+            result.AddError("window-title-match-invalid", "窗口标题匹配方式无效。");
+        }
+
+    }
+
+    private static void ValidateCoordinateSpaces(
+        AutomationPreset preset,
+        AutomationValidationResult result)
+    {
+        var expectedSpace = preset.TargetMode == TargetMode.WindowBound
+            ? CoordinateSpace.WindowClient
+            : CoordinateSpace.Monitor;
+        foreach (var (position, actionId) in EnumerateTargetPositions(preset.Actions))
+        {
+            if (position.CoordinateSpace != expectedSpace)
+            {
+                result.AddError(
+                    "target-coordinate-space-mismatch",
+                    expectedSpace == CoordinateSpace.WindowClient
+                        ? "绑定窗口模式下，请重新选择动作位置以转换为客户区坐标。"
+                        : "当前目标模式需要使用显示器坐标，请重新选择动作位置。",
+                    actionId);
+            }
+        }
+    }
+
+    private static IEnumerable<(TargetPosition Position, Guid ActionId)> EnumerateTargetPositions(
+        IEnumerable<AutomationAction> actions)
+    {
+        foreach (var action in actions)
+        {
+            if (action is MouseAction mouse)
+            {
+                if (RequiresWindowClientCoordinate(mouse) && mouse.Target is not null)
+                {
+                    yield return (mouse.Target, mouse.Id);
+                }
+
+                if (mouse.Operation == MouseOperation.Drag && mouse.EndTarget is not null)
+                {
+                    yield return (mouse.EndTarget, mouse.Id);
+                }
+            }
+            else if (action is ActionGroup group)
+            {
+                foreach (var target in EnumerateTargetPositions(group.Actions))
+                {
+                    yield return target;
+                }
+            }
+        }
+    }
+
+    private static bool RequiresWindowClientCoordinate(MouseAction mouse)
+    {
+        var isPositionSensitiveButtonOperation = mouse.Operation is
+            MouseOperation.Click or MouseOperation.ButtonDown or MouseOperation.ButtonUp;
+        var isLeftOrRightButton = mouse.Button is
+            AutoFlow.Core.Input.AutomationMouseButton.Left or
+            AutoFlow.Core.Input.AutomationMouseButton.Right;
+        return mouse.Operation is MouseOperation.Move or MouseOperation.Drag ||
+            isPositionSensitiveButtonOperation && isLeftOrRightButton;
     }
 
     private static void ValidateAction(
@@ -212,7 +313,12 @@ public sealed class AutomationPresetValidator
             return;
         }
 
-        if (string.IsNullOrWhiteSpace(target.MonitorDeviceName))
+        if (!Enum.IsDefined(target.CoordinateSpace))
+        {
+            result.AddError("coordinate-space-invalid", $"{label}的坐标空间无效。", actionId);
+        }
+        else if (target.CoordinateSpace == CoordinateSpace.Monitor &&
+                 string.IsNullOrWhiteSpace(target.MonitorDeviceName))
         {
             result.AddError("monitor-required", $"{label}必须指定显示器。", actionId);
         }

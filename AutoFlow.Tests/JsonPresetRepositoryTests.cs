@@ -27,7 +27,7 @@ public sealed class JsonPresetRepositoryTests
             var loaded = await repository.LoadAsync(preset.Id);
             var json = await File.ReadAllTextAsync(repository.GetPresetPath(preset.Id));
 
-            Assert.Contains("\"schemaVersion\": 2", json);
+            Assert.Contains("\"schemaVersion\": 3", json);
             Assert.Contains("\"applicationVersion\": \"1.2.3\"", json);
             Assert.Contains("\"kind\": \"mouse\"", json);
             Assert.Contains("\"kind\": \"group\"", json);
@@ -65,6 +65,84 @@ public sealed class JsonPresetRepositoryTests
             Assert.HasCount(1, group.Actions);
             Assert.IsInstanceOfType<DelayAction>(group.Actions[0]);
             Assert.IsEmpty(Directory.GetFiles(directory, "*.tmp"));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [TestMethod]
+    public async Task SaveAsync_ThenLoadAsync_PreservesWindowTargetAndDisplayEnvironment()
+    {
+        var directory = CreateTestDirectory();
+
+        try
+        {
+            var repository = new JsonPresetRepository(directory, "1.0.0");
+            var preset = CreateCompletePreset();
+            preset.TargetMode = TargetMode.WindowPresent;
+            preset.WindowTarget = new WindowTargetDefinition
+            {
+                ProcessName = "notepad",
+                ExecutablePath = @"C:\Windows\System32\notepad.exe",
+                WindowClassName = "Notepad",
+                WindowTitle = "测试文档",
+                TitleMatchMode = WindowTitleMatchMode.Contains
+            };
+            preset.DisplayEnvironment.Monitors.Add(new RecordedDisplayMonitor
+            {
+                DeviceName = @"\\.\DISPLAY2",
+                Left = -2560,
+                Top = 0,
+                Width = 2560,
+                Height = 1440,
+                DpiX = 144,
+                DpiY = 144
+            });
+
+            await repository.SaveAsync(preset);
+            var loaded = await repository.LoadAsync(preset.Id);
+
+            Assert.AreEqual(TargetMode.WindowPresent, loaded.TargetMode);
+            Assert.AreEqual("notepad", loaded.WindowTarget?.ProcessName);
+            Assert.AreEqual(WindowTitleMatchMode.Contains, loaded.WindowTarget?.TitleMatchMode);
+            Assert.HasCount(1, loaded.DisplayEnvironment.Monitors);
+            Assert.AreEqual(-2560, loaded.DisplayEnvironment.Monitors[0].Left);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [TestMethod]
+    public async Task ReadExternalAsync_WithSchemaTwo_MigratesToGlobalMonitorCoordinates()
+    {
+        var directory = CreateTestDirectory();
+
+        try
+        {
+            var repository = new JsonPresetRepository(directory, "1.0.0");
+            var preset = CreateCompletePreset();
+            await repository.SaveAsync(preset);
+            var source = JsonNode.Parse(
+                await File.ReadAllTextAsync(repository.GetPresetPath(preset.Id)))!;
+            source["schemaVersion"] = 2;
+            source.AsObject().Remove("targetMode");
+            source.AsObject().Remove("windowTarget");
+            source.AsObject().Remove("displayEnvironment");
+            RemovePropertyRecursively(source, "coordinateSpace");
+            var path = Path.Combine(directory, "schema-two.autoflow");
+            await File.WriteAllTextAsync(path, source.ToJsonString());
+
+            var migrated = await repository.ReadExternalAsync(path);
+
+            Assert.AreEqual(TargetMode.GlobalScreen, migrated.TargetMode);
+            Assert.IsNull(migrated.WindowTarget);
+            Assert.IsEmpty(migrated.DisplayEnvironment.Monitors);
+            var mouse = Assert.IsInstanceOfType<MouseAction>(migrated.Actions[0]);
+            Assert.AreEqual(CoordinateSpace.Monitor, mouse.Target?.CoordinateSpace);
         }
         finally
         {

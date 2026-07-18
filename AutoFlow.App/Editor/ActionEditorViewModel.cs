@@ -1,10 +1,13 @@
 using System.Collections.ObjectModel;
 using System.Windows.Input;
 using AutoFlow.App.ViewModels;
+using AutoFlow.App.WindowTargets;
 using AutoFlow.Core.Automation.Models;
 using AutoFlow.Core.Automation.Validation;
 using AutoFlow.Core.Input;
 using AutoFlow.Core.Localization;
+using AutoFlow.Core.Displays;
+using AutoFlow.Core.Windows;
 using AutomationMouseAction = AutoFlow.Core.Automation.Models.MouseAction;
 
 namespace AutoFlow.App.Editor;
@@ -13,6 +16,7 @@ public sealed class ActionEditorViewModel : ObservableObject
 {
     private readonly ILocalizationService _localizationService;
     private readonly ICoordinatePickerService? _coordinatePickerService;
+    private readonly IWindowTargetPickerService? _windowTargetPickerService;
     private readonly AutomationPresetValidator _validator = new();
     private readonly Dictionary<EditorActionKind, int> _nextActionNumbers = [];
     private readonly RelayCommand _deleteCommand;
@@ -26,16 +30,29 @@ public sealed class ActionEditorViewModel : ObservableObject
     private string _presetDescription;
     private string _presetName;
     private string _validationStatus = string.Empty;
+    private string _windowTargetStatus = string.Empty;
 
     public ActionEditorViewModel(
         ILocalizationService localizationService,
         AutomationPreset preset,
-        ICoordinatePickerService? coordinatePickerService = null)
+        ICoordinatePickerService? coordinatePickerService = null,
+        IWindowTargetPickerService? windowTargetPickerService = null,
+        IDisplayMonitorService? displayMonitorService = null,
+        IWindowCatalogService? windowCatalogService = null)
     {
         _localizationService = localizationService
             ?? throw new ArgumentNullException(nameof(localizationService));
         Preset = preset ?? throw new ArgumentNullException(nameof(preset));
-        _coordinatePickerService = coordinatePickerService;
+        _coordinatePickerService = coordinatePickerService is not null &&
+            displayMonitorService is not null &&
+            windowCatalogService is not null
+            ? new PresetCoordinatePickerService(
+                coordinatePickerService,
+                preset,
+                displayMonitorService,
+                windowCatalogService)
+            : coordinatePickerService;
+        _windowTargetPickerService = windowTargetPickerService;
         _presetName = preset.Name;
         _presetDescription = preset.Description ?? string.Empty;
 
@@ -87,6 +104,11 @@ public sealed class ActionEditorViewModel : ObservableObject
         LoopCountLabel = Get("EditorLoopCountLabel");
         LoopDurationLabel = Get("EditorLoopDurationLabel");
         ValidationHeading = Get("EditorValidationHeading");
+        TargetModeLabel = Get("PresetTargetModeLabel");
+        WindowTargetLabel = Get("PresetWindowTargetLabel");
+        WindowSelectButtonText = Get("PresetWindowSelectButton");
+        WindowTitleLabel = Get("PresetWindowTitleLabel");
+        WindowTitleMatchLabel = Get("PresetWindowTitleMatchLabel");
 
         Palette =
         [
@@ -107,6 +129,8 @@ public sealed class ActionEditorViewModel : ObservableObject
         FailureModes = CreateOptions<FailureMode>("EditorFailureMode");
         RetryFailureBehaviors = CreateOptions<RetryFailureBehavior>("EditorRetryFailure");
         LoopModes = CreateOptions<LoopMode>("EditorLoopMode");
+        TargetModes = CreateOptions<TargetMode>("PresetTargetMode");
+        WindowTitleMatchModes = CreateOptions<WindowTitleMatchMode>("PresetWindowTitleMatch");
 
         AddActionCommand = new RelayCommand<EditorActionKind>(AddAction);
         _deleteCommand = new RelayCommand(
@@ -121,6 +145,9 @@ public sealed class ActionEditorViewModel : ObservableObject
         DeleteCommand = _deleteCommand;
         MoveUpCommand = _moveUpCommand;
         MoveDownCommand = _moveDownCommand;
+        SelectWindowCommand = new AsyncRelayCommand(
+            SelectWindowAsync,
+            () => _windowTargetPickerService is not null);
 
         foreach (var action in preset.Actions)
         {
@@ -158,6 +185,10 @@ public sealed class ActionEditorViewModel : ObservableObject
 
     public IReadOnlyList<EditorOption<LoopMode>> LoopModes { get; }
 
+    public IReadOnlyList<EditorOption<TargetMode>> TargetModes { get; }
+
+    public IReadOnlyList<EditorOption<WindowTitleMatchMode>> WindowTitleMatchModes { get; }
+
     public ICommand AddActionCommand { get; }
 
     public ICommand DeleteCommand { get; }
@@ -165,6 +196,8 @@ public sealed class ActionEditorViewModel : ObservableObject
     public ICommand MoveUpCommand { get; }
 
     public ICommand MoveDownCommand { get; }
+
+    public ICommand SelectWindowCommand { get; }
 
     public string WindowTitle { get; }
 
@@ -262,6 +295,16 @@ public sealed class ActionEditorViewModel : ObservableObject
 
     public string ValidationHeading { get; }
 
+    public string TargetModeLabel { get; }
+
+    public string WindowTargetLabel { get; }
+
+    public string WindowSelectButtonText { get; }
+
+    public string WindowTitleLabel { get; }
+
+    public string WindowTitleMatchLabel { get; }
+
     public bool HasSelection => SelectedItem is not null;
 
     public bool HasValidationMessages => ValidationMessages.Count > 0;
@@ -295,6 +338,82 @@ public sealed class ActionEditorViewModel : ObservableObject
             Preset.Description = string.IsNullOrWhiteSpace(value) ? null : value;
             MarkDirty();
         }
+    }
+
+    public TargetMode TargetMode
+    {
+        get => Preset.TargetMode;
+        set
+        {
+            if (Preset.TargetMode == value)
+            {
+                return;
+            }
+
+            Preset.TargetMode = value;
+            if (value == TargetMode.GlobalScreen)
+            {
+                Preset.WindowTarget = null;
+            }
+
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(UsesWindowTarget));
+            OnPropertyChanged(nameof(WindowTargetSummary));
+            OnPropertyChanged(nameof(TargetWindowTitle));
+            OnPropertyChanged(nameof(WindowTitleMatchMode));
+            MarkDirty();
+            RefreshValidation();
+        }
+    }
+
+    public bool UsesWindowTarget => TargetMode != TargetMode.GlobalScreen;
+
+    public string WindowTargetSummary => Preset.WindowTarget is null
+        ? Get("PresetWindowNotSelected")
+        : string.Format(
+            System.Globalization.CultureInfo.CurrentCulture,
+            Get("PresetWindowSummaryFormat"),
+            Preset.WindowTarget.ProcessName,
+            Preset.WindowTarget.WindowClassName);
+
+    public string TargetWindowTitle
+    {
+        get => Preset.WindowTarget?.WindowTitle ?? string.Empty;
+        set
+        {
+            if (Preset.WindowTarget is null || Preset.WindowTarget.WindowTitle == value)
+            {
+                return;
+            }
+
+            Preset.WindowTarget.WindowTitle = value;
+            OnPropertyChanged();
+            MarkDirty();
+            RefreshValidation();
+        }
+    }
+
+    public WindowTitleMatchMode WindowTitleMatchMode
+    {
+        get => Preset.WindowTarget?.TitleMatchMode ?? WindowTitleMatchMode.Exact;
+        set
+        {
+            if (Preset.WindowTarget is null || Preset.WindowTarget.TitleMatchMode == value)
+            {
+                return;
+            }
+
+            Preset.WindowTarget.TitleMatchMode = value;
+            OnPropertyChanged();
+            MarkDirty();
+            RefreshValidation();
+        }
+    }
+
+    public string WindowTargetStatus
+    {
+        get => _windowTargetStatus;
+        private set => SetProperty(ref _windowTargetStatus, value);
     }
 
     public bool IsDirty
@@ -343,6 +462,45 @@ public sealed class ActionEditorViewModel : ObservableObject
     public void MarkSaved()
     {
         IsDirty = false;
+    }
+
+    private async Task SelectWindowAsync()
+    {
+        if (_windowTargetPickerService is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var window = await _windowTargetPickerService.PickAsync();
+            if (window is null)
+            {
+                return;
+            }
+
+            Preset.WindowTarget = new WindowTargetDefinition
+            {
+                ExecutablePath = window.ExecutablePath,
+                ProcessName = window.ProcessName,
+                WindowClassName = window.ClassName,
+                WindowTitle = window.Title,
+                TitleMatchMode = WindowTitleMatchMode.Exact
+            };
+            WindowTargetStatus = Get("PresetWindowSelectedStatus");
+            OnPropertyChanged(nameof(WindowTargetSummary));
+            OnPropertyChanged(nameof(TargetWindowTitle));
+            OnPropertyChanged(nameof(WindowTitleMatchMode));
+            MarkDirty();
+            RefreshValidation();
+        }
+        catch (Exception exception)
+        {
+            WindowTargetStatus = string.Format(
+                System.Globalization.CultureInfo.CurrentCulture,
+                Get("PresetWindowSelectionFailedFormat"),
+                exception.Message);
+        }
     }
 
     public void MarkUnsaved()
@@ -832,9 +990,28 @@ public sealed class ActionEditorViewModel : ObservableObject
         var result = _validator.Validate(Preset);
         ValidationMessages.Clear();
 
+        var items = EnumerateEditorItems().ToArray();
+        var itemsById = items.ToLookup(item => item.Action.Id);
+        foreach (var item in items)
+        {
+            item.HasValidationError = false;
+        }
+
         foreach (var issue in result.Issues)
         {
             ValidationMessages.Add(issue.Message);
+            if (issue.Severity == ValidationSeverity.Error &&
+                issue.ActionId is { } actionId)
+            {
+                foreach (var item in itemsById[actionId])
+                {
+                    item.HasValidationError = true;
+                    for (var parent = item.Parent; parent is not null; parent = parent.Parent)
+                    {
+                        parent.HasValidationError = true;
+                    }
+                }
+            }
         }
 
         HasValidationErrors = result.HasErrors;

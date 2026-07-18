@@ -15,4 +15,10 @@ public sealed class AutomationPreset
     public List<AutomationAction> Actions { get; set; } = [];
 
     public LoopConfiguration Loop { get; set; } = new();
+
+    public TargetMode TargetMode { get; set; } = TargetMode.GlobalScreen;
+
+    public WindowTargetDefinition? WindowTarget { get; set; }
+
+    public DisplayEnvironmentDefinition DisplayEnvironment { get; set; } = new();
 }

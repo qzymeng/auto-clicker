@@ -422,6 +422,18 @@ public sealed class ActionEditorViewModelTests
         Assert.AreEqual(DropPreviewKind.None, groupItem.DropPreview);
     }
 
+    [TestMethod]
+    public void ValidationError_MarksInvalidActionAndItsGroup()
+    {
+        var invalidChild = new DelayAction { Name = "错误等待", DurationMs = -1 };
+        var group = new ActionGroup { Name = "动作组", Actions = [invalidChild] };
+
+        var viewModel = CreateViewModel(CreatePreset(group));
+
+        Assert.IsTrue(viewModel.Actions[0].HasValidationError);
+        Assert.IsTrue(viewModel.Actions[0].Children[0].HasValidationError);
+    }
+
     private static ActionEditorViewModel CreateViewModel(AutomationPreset preset)
     {
         return new ActionEditorViewModel(

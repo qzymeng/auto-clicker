@@ -42,3 +42,5 @@ internal delegate bool NativeMonitorEnumerationCallback(
     IntPtr deviceContext,
     ref NativeRect monitorBounds,
     IntPtr data);
+
+internal delegate bool NativeWindowEnumerationCallback(IntPtr windowHandle, IntPtr data);

@@ -23,6 +23,12 @@ internal sealed class PresetDocument
 
     public List<AutomationAction>? Actions { get; set; }
 
+    public TargetMode TargetMode { get; set; } = TargetMode.GlobalScreen;
+
+    public WindowTargetDefinition? WindowTarget { get; set; }
+
+    public DisplayEnvironmentDefinition? DisplayEnvironment { get; set; }
+
     public static PresetDocument FromDomain(
         AutomationPreset preset,
         string applicationVersion,
@@ -37,7 +43,10 @@ internal sealed class PresetDocument
             CreatedAt = preset.CreatedAtUtc,
             UpdatedAt = updatedAt ?? preset.UpdatedAtUtc,
             Loop = preset.Loop,
-            Actions = preset.Actions
+            Actions = preset.Actions,
+            TargetMode = preset.TargetMode,
+            WindowTarget = preset.WindowTarget,
+            DisplayEnvironment = preset.DisplayEnvironment
         };
     }
 
@@ -51,7 +60,10 @@ internal sealed class PresetDocument
             CreatedAtUtc = CreatedAt,
             UpdatedAtUtc = UpdatedAt,
             Loop = Loop!,
-            Actions = Actions!
+            Actions = Actions!,
+            TargetMode = TargetMode,
+            WindowTarget = WindowTarget,
+            DisplayEnvironment = DisplayEnvironment ?? new DisplayEnvironmentDefinition()
         };
     }
 }

@@ -503,6 +503,10 @@
                                                 <Style TargetType="Border">
                                                     <Setter Property="Background" Value="Transparent" />
                                                     <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding HasValidationError}" Value="True">
+                                                            <Setter Property="Background" Value="#18D93025" />
+                                                            <Setter Property="BorderBrush" Value="#FFD93025" />
+                                                        </DataTrigger>
                                                         <DataTrigger Binding="{Binding DropPreview}"
                                                                      Value="{x:Static editor:DropPreviewKind.Inside}">
                                                             <Setter Property="Background" Value="#330067C0" />
@@ -567,6 +571,7 @@
                                    Text="{Binding DragHint}"
                                    TextWrapping="Wrap" />
                         <Border Margin="0,10,0,0"
+                                MaxHeight="180"
                                 Padding="10"
                                 Background="#F5F8FC"
                                 BorderBrush="{StaticResource DividerBrush}"
@@ -577,17 +582,21 @@
                                 <TextBlock Margin="0,4,0,0"
                                            Foreground="{StaticResource AccentBrush}"
                                            Text="{Binding ValidationStatus}" />
-                                <ItemsControl Margin="0,4,0,0" ItemsSource="{Binding ValidationMessages}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <TextBlock Margin="0,2,0,0"
-                                                       Foreground="#A4262C"
-                                                       FontSize="12"
-                                                       Text="{Binding}"
-                                                       TextWrapping="Wrap" />
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
+                                <ScrollViewer MaxHeight="118"
+                                              Margin="0,4,0,0"
+                                              VerticalScrollBarVisibility="Auto">
+                                    <ItemsControl ItemsSource="{Binding ValidationMessages}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Margin="0,2,6,0"
+                                                           Foreground="#A4262C"
+                                                           FontSize="12"
+                                                           Text="{Binding}"
+                                                           TextWrapping="Wrap" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
                             </StackPanel>
                         </Border>
                     </StackPanel>

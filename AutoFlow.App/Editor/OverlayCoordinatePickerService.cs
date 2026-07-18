@@ -4,6 +4,7 @@ using AutoFlow.Core.Automation.Models;
 using AutoFlow.Core.Displays;
 using AutoFlow.Core.Localization;
 using AutoFlow.Windows.Displays;
+using AutoFlow.Core.Windows;
 
 namespace AutoFlow.App.Editor;
 
@@ -13,13 +14,15 @@ public sealed class OverlayCoordinatePickerService : ICoordinatePickerService
     private readonly IDisplayMonitorService _displayMonitorService;
     private readonly ILocalizationService _localizationService;
     private readonly NativeWindowBoundsService _windowBoundsService;
+    private readonly IWindowCatalogService? _windowCatalogService;
     private bool _isPicking;
 
     public OverlayCoordinatePickerService(
         Window owner,
         IDisplayMonitorService displayMonitorService,
         ILocalizationService localizationService,
-        NativeWindowBoundsService windowBoundsService)
+        NativeWindowBoundsService windowBoundsService,
+        IWindowCatalogService? windowCatalogService = null)
     {
         _owner = owner ?? throw new ArgumentNullException(nameof(owner));
         _displayMonitorService = displayMonitorService
@@ -28,11 +31,14 @@ public sealed class OverlayCoordinatePickerService : ICoordinatePickerService
             ?? throw new ArgumentNullException(nameof(localizationService));
         _windowBoundsService = windowBoundsService
             ?? throw new ArgumentNullException(nameof(windowBoundsService));
+        _windowCatalogService = windowCatalogService;
     }
 
     public Task<TargetPosition?> PickAsync(
         string prompt,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        CoordinatePickerConstraint? constraint = null,
+        bool showWindowLabel = false)
     {
         if (_isPicking)
         {
@@ -92,7 +98,13 @@ public sealed class OverlayCoordinatePickerService : ICoordinatePickerService
                     monitor,
                     _windowBoundsService,
                     prompt,
-                    monitorText);
+                    monitorText,
+                    constraint,
+                    showWindowLabel ? GetWindowLabelAtPoint : null,
+                    _localizationService.GetString("CoordinatePickerCurrentWindowFormat"),
+                    _localizationService.GetString("CoordinatePickerNoWindow"),
+                    _localizationService.GetString("CoordinatePickerTargetRegionFormat"),
+                    _localizationService.GetString("CoordinatePickerOutsideTargetFormat"));
                 overlay.PositionPicked += (_, e) => Complete(e.Position);
                 overlay.PickingCancelled += (_, _) => Complete(null);
                 overlays.Add(overlay);
@@ -121,5 +133,15 @@ public sealed class OverlayCoordinatePickerService : ICoordinatePickerService
         }
 
         return completion.Task;
+    }
+
+    private string? GetWindowLabelAtPoint(int screenX, int screenY)
+    {
+        var window = _windowCatalogService?.GetWindowAtScreenPoint(screenX, screenY);
+        return window is null
+            ? null
+            : string.IsNullOrWhiteSpace(window.Title)
+                ? window.ProcessName
+                : $"{window.Title} · {window.ProcessName}";
     }
 }

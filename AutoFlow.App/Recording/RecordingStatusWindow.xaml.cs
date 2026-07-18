@@ -41,6 +41,14 @@ public partial class RecordingStatusWindow : Window
             actionCount);
     }
 
+    public void UpdateCompatibility(string? message, bool isError)
+    {
+        CompatibilityText.Text = message ?? string.Empty;
+        CompatibilityText.Foreground = new System.Windows.Media.SolidColorBrush(
+            (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(
+                isError ? "#FFD93025" : "#FF008A58"));
+    }
+
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
         var workArea = SystemParameters.WorkArea;

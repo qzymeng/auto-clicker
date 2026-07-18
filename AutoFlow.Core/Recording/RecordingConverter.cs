@@ -191,7 +191,9 @@ public sealed class RecordingConverter
             Operation = operation,
             Button = input.MouseButton ?? AutomationMouseButton.Left,
             WheelDelta = input.WheelDelta,
-            Target = CreateTarget(input, monitors)
+            Target = operation == MouseOperation.Wheel
+                ? null
+                : CreateTarget(input, monitors)
         };
     }
 

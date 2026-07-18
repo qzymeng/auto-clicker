@@ -15,6 +15,7 @@ public abstract class ActionEditorItemViewModel : ObservableObject
     private bool _isExpanded = true;
     private bool _isDragging;
     private bool _isSelected;
+    private bool _hasValidationError;
     private DropPreviewKind _dropPreview;
     private ActionEditorItemViewModel? _parent;
     private string _positionText = string.Empty;
@@ -80,6 +81,12 @@ public abstract class ActionEditorItemViewModel : ObservableObject
 
             SelectionRequested?.Invoke(this, EventArgs.Empty);
         }
+    }
+
+    public bool HasValidationError
+    {
+        get => _hasValidationError;
+        internal set => SetProperty(ref _hasValidationError, value);
     }
 
     public string Name
@@ -552,6 +559,7 @@ public sealed class MouseActionEditorItemViewModel : ActionEditorItemViewModel
         ArgumentNullException.ThrowIfNull(position);
         var copy = new TargetPosition
         {
+            CoordinateSpace = position.CoordinateSpace,
             MonitorDeviceName = position.MonitorDeviceName,
             X = position.X,
             Y = position.Y,

@@ -4,14 +4,20 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Threading;
+using System.Collections.Concurrent;
 using AutoFlow.App.Editor;
 using AutoFlow.App.Security;
 using AutoFlow.Core.Configuration;
 using AutoFlow.Core.Localization;
 using AutoFlow.Core.Recording;
+using AutoFlow.Core.Automation.Models;
+using AutoFlow.Core.Displays;
+using AutoFlow.Core.Windows;
+using AutoFlow.Core.Input;
 using AutoFlow.Windows.Displays;
 using AutoFlow.Windows.Recording;
 using AutoFlow.Windows.Security;
+using AutoFlow.Windows.Windows;
 
 namespace AutoFlow.App.Recording;
 
@@ -19,7 +25,8 @@ internal sealed class WpfRecordingWorkflowService : IRecordingWorkflowService
 {
     private readonly RecordingConfiguration _configuration;
     private readonly RecordingConverter _converter = new();
-    private readonly DisplayMonitorService _displayMonitorService = new();
+    private readonly IDisplayMonitorService _displayMonitorService;
+    private readonly IWindowCatalogService _windowCatalogService;
     private readonly ProcessIntegrityService _integrityService = new();
     private readonly ILocalizationService _localizationService;
     private readonly Window _owner;
@@ -34,16 +41,29 @@ internal sealed class WpfRecordingWorkflowService : IRecordingWorkflowService
     private ProcessIntegritySnapshot? _blockedProcess;
     private long _startedTimestamp;
     private bool _isRunning;
+    private AutomationPreset? _recordingPreset;
+    private WindowSnapshot? _recordingTargetWindow;
+    private bool _pointerOutsideTarget;
+    private readonly ConcurrentDictionary<RawInputEvent, byte> _ignoredWindowClickEvents =
+        new(ReferenceEqualityComparer.Instance);
+    private readonly object _windowPointerFilterSync = new();
+    private readonly Dictionary<AutomationMouseButton, RawInputEvent> _acceptedMouseDownEvents = [];
 
     public WpfRecordingWorkflowService(
         Window owner,
         ILocalizationService localizationService,
-        RecordingConfiguration configuration)
+        RecordingConfiguration configuration,
+        IDisplayMonitorService displayMonitorService,
+        IWindowCatalogService windowCatalogService)
     {
         _owner = owner ?? throw new ArgumentNullException(nameof(owner));
         _localizationService = localizationService
             ?? throw new ArgumentNullException(nameof(localizationService));
         _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
+        _displayMonitorService = displayMonitorService
+            ?? throw new ArgumentNullException(nameof(displayMonitorService));
+        _windowCatalogService = windowCatalogService
+            ?? throw new ArgumentNullException(nameof(windowCatalogService));
         _statusTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
         _statusTimer.Tick += OnStatusTimerTick;
         _integrityTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
@@ -65,13 +85,23 @@ internal sealed class WpfRecordingWorkflowService : IRecordingWorkflowService
         var optionsWindow = new RecordingOptionsWindow(
             _owner,
             _localizationService,
-            _configuration);
+            _configuration,
+            editor.TargetMode == TargetMode.WindowBound
+                ? Get("RecordingWindowBoundWarning")
+                : null);
         if (optionsWindow.ShowDialog() != true)
         {
             return;
         }
 
         _isRunning = true;
+        _recordingPreset = editor.Preset;
+        _pointerOutsideTarget = false;
+        _ignoredWindowClickEvents.Clear();
+        lock (_windowPointerFilterSync)
+        {
+            _acceptedMouseDownEvents.Clear();
+        }
         _owner.Hide();
 
         if (_configuration.CountdownSeconds > 0)
@@ -155,10 +185,35 @@ internal sealed class WpfRecordingWorkflowService : IRecordingWorkflowService
         int appendedCount;
         try
         {
+            IReadOnlyList<RawInputEvent> events = capture!.Events
+                .Where(input => !_ignoredWindowClickEvents.ContainsKey(input))
+                .ToArray();
+            WindowSnapshot? targetWindow = null;
+            if (editor.TargetMode == TargetMode.WindowBound &&
+                editor.Preset.WindowTarget is not null)
+            {
+                var match = WindowTargetMatcher.Match(
+                    editor.Preset.WindowTarget,
+                    _windowCatalogService.GetVisibleWindows());
+                targetWindow = match.Status == WindowTargetMatchStatus.Matched
+                    ? match.Window
+                    : null;
+            }
+
             var actions = _converter.Convert(
-                capture!.Events,
+                events,
                 optionsWindow.SelectedOptions,
                 _displayMonitorService.GetMonitors());
+            if (targetWindow is not null)
+            {
+                RecordingTargetCoordinateTransformer.ConvertToWindowClient(
+                    actions,
+                    targetWindow.ClientBounds,
+                    _displayMonitorService.GetMonitors());
+                actions = RecordingTargetCoordinateTransformer.RemoveUnconvertibleWindowActions(
+                    actions);
+            }
+
             appendedCount = editor.AppendRecordedActions(actions);
         }
         catch (Exception exception)
@@ -191,7 +246,7 @@ internal sealed class WpfRecordingWorkflowService : IRecordingWorkflowService
         _blockedProcess = null;
         _stopHotKey = new GlobalHotKeyRegistration();
         _recorder = new GlobalInputRecorder();
-        _actionCounter = new RecordingActionCounter(options);
+        _actionCounter = new RecordingActionCounter(options, ShouldIgnoreForActionCount);
         _statusWindow = new RecordingStatusWindow(_localizationService);
         _statusWindow.StopRequested += OnStopRequested;
         var statusHandle = new WindowInteropHelper(_statusWindow).EnsureHandle();
@@ -206,6 +261,7 @@ internal sealed class WpfRecordingWorkflowService : IRecordingWorkflowService
         _recorder.Start();
 
         _statusWindow.Show();
+        RefreshRecordingTarget();
         _startedTimestamp = Stopwatch.GetTimestamp();
         _statusTimer.Start();
         _integrityTimer.Start();
@@ -236,6 +292,9 @@ internal sealed class WpfRecordingWorkflowService : IRecordingWorkflowService
         }
 
         _actionCounter = null;
+        _recordingPreset = null;
+        _recordingTargetWindow = null;
+        _pointerOutsideTarget = false;
         _stopSignal = null;
     }
 
@@ -279,8 +338,19 @@ internal sealed class WpfRecordingWorkflowService : IRecordingWorkflowService
 
     private void OnStopRequested(object? sender, EventArgs e) => RequestStop();
 
-    private void OnInputCaptured(object? sender, RawInputEvent input) =>
+    private void OnInputCaptured(object? sender, RawInputEvent input)
+    {
         _actionCounter?.Add(input);
+        if (_recordingPreset?.TargetMode == TargetMode.WindowBound &&
+            input.Kind is RawInputEventKind.MouseMove or
+                RawInputEventKind.MouseButtonDown or
+                RawInputEventKind.MouseButtonUp or
+                RawInputEventKind.MouseWheel)
+        {
+            _pointerOutsideTarget = _recordingTargetWindow is null ||
+                !Contains(_recordingTargetWindow.ClientBounds, input.ScreenX, input.ScreenY);
+        }
+    }
 
     private void RequestStop() => _stopSignal?.TrySetResult();
 
@@ -294,7 +364,115 @@ internal sealed class WpfRecordingWorkflowService : IRecordingWorkflowService
         _statusWindow.Update(
             Stopwatch.GetElapsedTime(_startedTimestamp),
             _actionCounter.Count);
+        RefreshRecordingTarget();
+        if (_recordingPreset?.TargetMode == TargetMode.WindowBound)
+        {
+            var hasError = _recordingTargetWindow is null || _pointerOutsideTarget;
+            _statusWindow.UpdateCompatibility(
+                _recordingTargetWindow is null
+                    ? Get("RecordingWindowTargetUnavailable")
+                    : _pointerOutsideTarget
+                        ? Get("RecordingPointerOutsideTarget")
+                        : string.Format(
+                            CultureInfo.CurrentCulture,
+                            Get("RecordingPointerInsideTargetFormat"),
+                            _recordingTargetWindow.Title),
+                hasError);
+        }
     }
+
+    private void RefreshRecordingTarget()
+    {
+        if (_recordingPreset?.TargetMode != TargetMode.WindowBound ||
+            _recordingPreset.WindowTarget is null)
+        {
+            _recordingTargetWindow = null;
+            return;
+        }
+
+        var match = WindowTargetMatcher.Match(
+            _recordingPreset.WindowTarget,
+            _windowCatalogService.GetVisibleWindows());
+        _recordingTargetWindow = match.Status == WindowTargetMatchStatus.Matched
+            ? match.Window
+            : null;
+    }
+
+    private bool ShouldIgnoreForActionCount(RawInputEvent input)
+    {
+        if (_recordingPreset?.TargetMode != TargetMode.WindowBound ||
+            _recordingTargetWindow is null)
+        {
+            return false;
+        }
+
+        if (input.Kind == RawInputEventKind.MouseMove)
+        {
+            var shouldIgnoreMove = !Contains(
+                _recordingTargetWindow.ClientBounds,
+                input.ScreenX,
+                input.ScreenY);
+            if (shouldIgnoreMove)
+            {
+                _ignoredWindowClickEvents.TryAdd(input, 0);
+            }
+
+            return shouldIgnoreMove;
+        }
+
+        if (input.Kind is not (RawInputEventKind.MouseButtonDown or
+                RawInputEventKind.MouseButtonUp) ||
+            input.MouseButton is not (AutomationMouseButton.Left or AutomationMouseButton.Right))
+        {
+            return false;
+        }
+
+        try
+        {
+            var windowAtPoint = _windowCatalogService.GetWindowAtScreenPoint(
+                input.ScreenX,
+                input.ScreenY);
+            var isInsideTarget = windowAtPoint?.Handle == _recordingTargetWindow.Handle;
+            lock (_windowPointerFilterSync)
+            {
+                var button = input.MouseButton.Value;
+                if (input.Kind == RawInputEventKind.MouseButtonDown)
+                {
+                    if (isInsideTarget)
+                    {
+                        _acceptedMouseDownEvents[button] = input;
+                        return false;
+                    }
+
+                    _ignoredWindowClickEvents.TryAdd(input, 0);
+                    _acceptedMouseDownEvents.Remove(button);
+                    return true;
+                }
+
+                var hasAcceptedDown = _acceptedMouseDownEvents.Remove(button, out var downEvent);
+                if (isInsideTarget && hasAcceptedDown)
+                {
+                    return false;
+                }
+
+                _ignoredWindowClickEvents.TryAdd(input, 0);
+                if (downEvent is not null)
+                {
+                    _ignoredWindowClickEvents.TryAdd(downEvent, 0);
+                }
+
+                return true;
+            }
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static bool Contains(WindowClientBounds bounds, int screenX, int screenY) =>
+        screenX >= bounds.Left && screenX < bounds.Left + bounds.Width &&
+        screenY >= bounds.Top && screenY < bounds.Top + bounds.Height;
 
     private void OnIntegrityTimerTick(object? sender, EventArgs e)
     {

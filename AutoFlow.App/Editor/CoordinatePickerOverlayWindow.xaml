@@ -14,6 +14,12 @@
           Background="Transparent"
           MouseMove="OnMouseMove">
         <Canvas IsHitTestVisible="False">
+            <Border x:Name="AllowedRegionBorder"
+                    Visibility="Collapsed"
+                    Background="#2200A86B"
+                    BorderBrush="#FF00A86B"
+                    BorderThickness="4"
+                    CornerRadius="4" />
             <Line x:Name="VerticalCrosshair"
                   Stroke="#FF0067C0"
                   StrokeThickness="2"
@@ -46,6 +52,19 @@
                            Margin="0,5,0,0"
                            HorizontalAlignment="Center"
                            Foreground="#5F636B"
+                           TextAlignment="Center" />
+                <TextBlock x:Name="CurrentWindowTextBlock"
+                           Margin="0,5,0,0"
+                           HorizontalAlignment="Center"
+                           FontWeight="SemiBold"
+                           Foreground="#202124"
+                           TextAlignment="Center"
+                           TextTrimming="CharacterEllipsis" />
+                <TextBlock x:Name="ConstraintTextBlock"
+                           Margin="0,5,0,0"
+                           HorizontalAlignment="Center"
+                           FontWeight="SemiBold"
+                           Foreground="#008A58"
                            TextAlignment="Center" />
             </StackPanel>
         </Border>

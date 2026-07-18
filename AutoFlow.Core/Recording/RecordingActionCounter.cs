@@ -6,13 +6,17 @@ public sealed class RecordingActionCounter
 {
     private readonly object _sync = new();
     private readonly RecordingOptions _options;
+    private readonly Func<RawInputEvent, bool>? _shouldIgnore;
     private int _count;
     private long? _lastMoveTimestamp;
     private RawInputEvent? _pendingMouseDown;
 
-    public RecordingActionCounter(RecordingOptions options)
+    public RecordingActionCounter(
+        RecordingOptions options,
+        Func<RawInputEvent, bool>? shouldIgnore = null)
     {
         _options = options ?? throw new ArgumentNullException(nameof(options));
+        _shouldIgnore = shouldIgnore;
         _ = MouseSamplingPolicy.GetMinimumIntervalMs(options.Precision);
     }
 
@@ -36,8 +40,21 @@ public sealed class RecordingActionCounter
             return;
         }
 
+        var shouldIgnore = _shouldIgnore?.Invoke(input) == true;
+
         lock (_sync)
         {
+            if (shouldIgnore)
+            {
+                if (input.Kind == RawInputEventKind.MouseButtonUp &&
+                    _pendingMouseDown?.MouseButton == input.MouseButton)
+                {
+                    _pendingMouseDown = null;
+                }
+
+                return;
+            }
+
             if (_options.Mode == RecordingMode.FullTrajectory)
             {
                 AddFullTrajectory(input);
