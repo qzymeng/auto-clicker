@@ -5,6 +5,7 @@ using AutoFlow.App.ViewModels;
 using AutoFlow.Core.Automation.Models;
 using AutoFlow.Core.Input;
 using AutoFlow.Core.Localization;
+using AutoFlow.App.Editor.Visualization;
 using AutomationMouseAction = AutoFlow.Core.Automation.Models.MouseAction;
 
 namespace AutoFlow.App.Editor;
@@ -326,33 +327,47 @@ public abstract class ActionEditorItemViewModel : ObservableObject
 public sealed class MouseActionEditorItemViewModel : ActionEditorItemViewModel
 {
     private readonly ICoordinatePickerService? _coordinatePickerService;
+    private readonly AutomationPreset? _preset;
+    private readonly IActionCoordinateVisualizationService? _coordinateVisualizationService;
     private string _pickerStatus = string.Empty;
     private AutomationMouseAction MouseAction => (AutomationMouseAction)Action;
 
     public MouseActionEditorItemViewModel(
         AutomationMouseAction action,
         ILocalizationService localizationService,
-        ICoordinatePickerService? coordinatePickerService = null)
+        ICoordinatePickerService? coordinatePickerService = null,
+        AutomationPreset? preset = null,
+        IActionCoordinateVisualizationService? coordinateVisualizationService = null)
         : base(action, localizationService)
     {
         _coordinatePickerService = coordinatePickerService;
+        _preset = preset;
+        _coordinateVisualizationService = coordinateVisualizationService;
         PickTargetCommand = new AsyncRelayCommand(
             () => PickPositionAsync(isDragEnd: false),
             () => _coordinatePickerService is not null);
         PickDragEndCommand = new AsyncRelayCommand(
             () => PickPositionAsync(isDragEnd: true),
             () => _coordinatePickerService is not null);
+        VisualizeCoordinatesCommand = new AsyncRelayCommand(
+            VisualizeCoordinatesAsync,
+            () => _coordinateVisualizationService is not null && _preset is not null);
         PickTargetButtonText = GetString("EditorPickTargetButton");
         PickDragEndButtonText = GetString("EditorPickDragEndButton");
+        VisualizeCoordinatesButtonText = GetString("EditorVisualizeCoordinatesButton");
     }
 
     public ICommand PickTargetCommand { get; }
 
     public ICommand PickDragEndCommand { get; }
 
+    public ICommand VisualizeCoordinatesCommand { get; }
+
     public string PickTargetButtonText { get; }
 
     public string PickDragEndButtonText { get; }
+
+    public string VisualizeCoordinatesButtonText { get; }
 
     public bool CanPickCoordinates => _coordinatePickerService is not null;
 
@@ -410,6 +425,7 @@ public sealed class MouseActionEditorItemViewModel : ActionEditorItemViewModel
             OnPropertyChanged(nameof(ShowsTarget));
             OnPropertyChanged(nameof(ShowsDragEnd));
             OnPropertyChanged(nameof(ShowsDragDuration));
+            OnPropertyChanged(nameof(ShowsCoordinateVisualization));
             NotifyModelChanged();
         }
     }
@@ -432,6 +448,10 @@ public sealed class MouseActionEditorItemViewModel : ActionEditorItemViewModel
     public bool ShowsDragEnd => Operation == MouseOperation.Drag;
 
     public bool ShowsDragDuration => Operation == MouseOperation.Drag;
+
+    public bool ShowsCoordinateVisualization =>
+        _coordinateVisualizationService is not null &&
+        Operation is MouseOperation.Move or MouseOperation.Click or MouseOperation.Drag;
 
     public AutomationMouseButton Button
     {
@@ -617,6 +637,42 @@ public sealed class MouseActionEditorItemViewModel : ActionEditorItemViewModel
             PickerStatus = string.Format(
                 System.Globalization.CultureInfo.CurrentCulture,
                 GetString("EditorCoordinatePickerFailedFormat"),
+                exception.Message);
+        }
+    }
+
+    private async Task VisualizeCoordinatesAsync()
+    {
+        if (_coordinateVisualizationService is null || _preset is null)
+        {
+            return;
+        }
+
+        try
+        {
+            PickerStatus = string.Empty;
+            if (!await _coordinateVisualizationService.EditAsync(MouseAction, _preset))
+            {
+                return;
+            }
+
+            OnPropertyChanged(nameof(TargetMonitor));
+            OnPropertyChanged(nameof(TargetX));
+            OnPropertyChanged(nameof(TargetY));
+            OnPropertyChanged(nameof(TargetRecordedWidth));
+            OnPropertyChanged(nameof(TargetRecordedHeight));
+            OnPropertyChanged(nameof(TargetDpiX));
+            OnPropertyChanged(nameof(TargetDpiY));
+            OnPropertyChanged(nameof(EndTargetX));
+            OnPropertyChanged(nameof(EndTargetY));
+            OnPropertyChanged(nameof(Summary));
+            NotifyModelChanged();
+        }
+        catch (Exception exception)
+        {
+            PickerStatus = string.Format(
+                System.Globalization.CultureInfo.CurrentCulture,
+                GetString("CoordinateVisualizationFailedFormat"),
                 exception.Message);
         }
     }

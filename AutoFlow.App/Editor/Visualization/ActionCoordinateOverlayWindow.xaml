@@ -1,0 +1,80 @@
+<Window x:Class="AutoFlow.App.Editor.Visualization.ActionCoordinateOverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        AllowsTransparency="True"
+        Background="#1809142A"
+        Cursor="Arrow"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Topmost="True"
+        WindowStyle="None"
+        PreviewKeyDown="OnPreviewKeyDown"
+        PreviewMouseLeftButtonDown="OnPreviewMouseLeftButtonDown"
+        PreviewMouseLeftButtonUp="OnPreviewMouseLeftButtonUp"
+        MouseMove="OnMouseMove">
+    <Grid x:Name="OverlayRoot" Background="Transparent">
+        <Canvas x:Name="DrawingCanvas" IsHitTestVisible="False" ClipToBounds="True">
+            <Border x:Name="ClientRegionBorder"
+                    Visibility="Collapsed"
+                    Background="#1800A86B"
+                    BorderBrush="#FF20B985"
+                    BorderThickness="3"
+                    CornerRadius="6" />
+            <Line x:Name="ArrowLine"
+                  Visibility="Collapsed"
+                  Stroke="#FFFF8A34"
+                  StrokeThickness="5"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round" />
+            <Polygon x:Name="ArrowHeadShape"
+                     Visibility="Collapsed"
+                     Fill="#FFFF8A34" />
+            <Ellipse x:Name="TargetMarker"
+                     Width="30" Height="30"
+                     Fill="#E62978D4"
+                     Stroke="White" StrokeThickness="4" />
+            <TextBlock x:Name="TargetLabel"
+                       Foreground="White" FontSize="12" FontWeight="Bold"
+                       TextAlignment="Center" Text="1" />
+            <Ellipse x:Name="EndMarker"
+                     Width="30" Height="30"
+                     Fill="#EFFF8A34"
+                     Stroke="White" StrokeThickness="4"
+                     Visibility="Collapsed" />
+            <TextBlock x:Name="EndLabel"
+                       Foreground="White" FontSize="12" FontWeight="Bold"
+                       TextAlignment="Center" Text="2"
+                       Visibility="Collapsed" />
+        </Canvas>
+
+        <Border x:Name="Toolbar"
+                Margin="28"
+                Padding="18,14"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Top"
+                Background="#F5FFFFFF"
+                BorderBrush="#33000000"
+                BorderThickness="1"
+                CornerRadius="12">
+            <StackPanel>
+                <TextBlock x:Name="HeadingText"
+                           FontSize="18"
+                           FontWeight="SemiBold"
+                           Foreground="#1D2433"
+                           HorizontalAlignment="Center" />
+                <TextBlock x:Name="HintText"
+                           Margin="0,4,0,12"
+                           Foreground="#626A78"
+                           HorizontalAlignment="Center" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <Button x:Name="ApplyButton"
+                            MinWidth="94" Padding="16,8" Margin="0,0,10,0"
+                            Click="OnApplyClick" />
+                    <Button x:Name="CancelButton"
+                            MinWidth="94" Padding="16,8"
+                            Click="OnCancelClick" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

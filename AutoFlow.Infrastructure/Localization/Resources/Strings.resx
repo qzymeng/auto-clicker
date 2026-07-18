@@ -218,6 +218,16 @@
   <data name="EditorKeyCapturePrompt" xml:space="preserve"><value>请直接按下要使用的键…</value></data>
   <data name="EditorUnsupportedKeyMessage" xml:space="preserve"><value>该按键暂不支持，请按其他键。</value></data>
   <data name="EditorPickTargetButton" xml:space="preserve"><value>选择位置</value></data>
+  <data name="EditorVisualizeCoordinatesButton" xml:space="preserve"><value>可视化编辑位置</value></data>
+  <data name="CoordinateVisualizationHeading" xml:space="preserve"><value>编辑动作位置</value></data>
+  <data name="CoordinateVisualizationHint" xml:space="preserve"><value>拖动标记点修改坐标，按 Esc 取消</value></data>
+  <data name="CoordinateVisualizationApply" xml:space="preserve"><value>应用</value></data>
+  <data name="CoordinateVisualizationCancel" xml:space="preserve"><value>取消</value></data>
+  <data name="CoordinateVisualizationAlreadyRunning" xml:space="preserve"><value>已有坐标可视化编辑正在进行。</value></data>
+  <data name="CoordinateVisualizationWindowTargetMissing" xml:space="preserve"><value>请先选择要绑定的目标窗口。</value></data>
+  <data name="CoordinateVisualizationWindowAmbiguous" xml:space="preserve"><value>找到多个匹配窗口，请缩小窗口匹配条件。</value></data>
+  <data name="CoordinateVisualizationWindowNotFound" xml:space="preserve"><value>未找到绑定的目标窗口，请先打开该窗口。</value></data>
+  <data name="CoordinateVisualizationFailedFormat" xml:space="preserve"><value>无法可视化编辑位置：{0}</value></data>
   <data name="EditorPickDragEndButton" xml:space="preserve"><value>选择终点</value></data>
   <data name="EditorCoordinatePickerTargetPrompt" xml:space="preserve"><value>单击选择鼠标目标位置，按 Esc 取消。</value></data>
   <data name="EditorCoordinatePickerDragEndPrompt" xml:space="preserve"><value>单击选择拖拽终点，按 Esc 取消。</value></data>

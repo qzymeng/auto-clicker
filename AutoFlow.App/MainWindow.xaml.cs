@@ -11,6 +11,7 @@ using AutoFlow.Core.Localization;
 using AutoFlow.Windows.Displays;
 using AutoFlow.App.WindowTargets;
 using AutoFlow.Windows.Windows;
+using AutoFlow.App.Editor.Visualization;
 
 namespace AutoFlow.App;
 
@@ -42,6 +43,12 @@ public partial class MainWindow : Window
             localizationService,
             new NativeWindowBoundsService(),
             windowCatalogService);
+        var coordinateVisualizationService = new WpfActionCoordinateVisualizationService(
+            this,
+            displayMonitorService,
+            windowCatalogService,
+            localizationService,
+            new NativeWindowBoundsService());
         var windowTargetPickerService = new WpfWindowTargetPickerService(
             this,
             windowCatalogService,
@@ -62,7 +69,8 @@ public partial class MainWindow : Window
             recordingWorkflowService: recordingWorkflowService,
             windowTargetPickerService: windowTargetPickerService,
             displayMonitorService: displayMonitorService,
-            windowCatalogService: windowCatalogService);
+            windowCatalogService: windowCatalogService,
+            coordinateVisualizationService: coordinateVisualizationService);
         DataContext = new MainViewModel(localizationService, presetWorkspace);
         Closing += OnClosing;
     }

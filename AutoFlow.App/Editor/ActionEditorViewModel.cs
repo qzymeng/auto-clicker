@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Windows.Input;
 using AutoFlow.App.ViewModels;
 using AutoFlow.App.WindowTargets;
+using AutoFlow.App.Editor.Visualization;
 using AutoFlow.Core.Automation.Models;
 using AutoFlow.Core.Automation.Validation;
 using AutoFlow.Core.Input;
@@ -17,6 +18,7 @@ public sealed class ActionEditorViewModel : ObservableObject
     private readonly ILocalizationService _localizationService;
     private readonly ICoordinatePickerService? _coordinatePickerService;
     private readonly IWindowTargetPickerService? _windowTargetPickerService;
+    private readonly IActionCoordinateVisualizationService? _coordinateVisualizationService;
     private readonly AutomationPresetValidator _validator = new();
     private readonly Dictionary<EditorActionKind, int> _nextActionNumbers = [];
     private readonly RelayCommand _deleteCommand;
@@ -38,7 +40,8 @@ public sealed class ActionEditorViewModel : ObservableObject
         ICoordinatePickerService? coordinatePickerService = null,
         IWindowTargetPickerService? windowTargetPickerService = null,
         IDisplayMonitorService? displayMonitorService = null,
-        IWindowCatalogService? windowCatalogService = null)
+        IWindowCatalogService? windowCatalogService = null,
+        IActionCoordinateVisualizationService? coordinateVisualizationService = null)
     {
         _localizationService = localizationService
             ?? throw new ArgumentNullException(nameof(localizationService));
@@ -53,6 +56,7 @@ public sealed class ActionEditorViewModel : ObservableObject
                 windowCatalogService)
             : coordinatePickerService;
         _windowTargetPickerService = windowTargetPickerService;
+        _coordinateVisualizationService = coordinateVisualizationService;
         _presetName = preset.Name;
         _presetDescription = preset.Description ?? string.Empty;
 
@@ -764,7 +768,9 @@ public sealed class ActionEditorViewModel : ObservableObject
             AutomationMouseAction mouse => new MouseActionEditorItemViewModel(
                 mouse,
                 _localizationService,
-                _coordinatePickerService),
+                _coordinatePickerService,
+                Preset,
+                _coordinateVisualizationService),
             KeyboardAction keyboard => new KeyboardActionEditorItemViewModel(keyboard, _localizationService),
             TextInputAction text => new TextInputActionEditorItemViewModel(text, _localizationService),
             DelayAction delay => new DelayActionEditorItemViewModel(delay, _localizationService),

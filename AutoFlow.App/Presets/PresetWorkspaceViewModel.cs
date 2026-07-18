@@ -7,6 +7,7 @@ using AutoFlow.App.Editor;
 using AutoFlow.App.Recording;
 using AutoFlow.App.ViewModels;
 using AutoFlow.App.WindowTargets;
+using AutoFlow.App.Editor.Visualization;
 using AutoFlow.Core.Automation.Models;
 using AutoFlow.Core.Automation.Presets;
 using AutoFlow.Core.Localization;
@@ -25,6 +26,7 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
     private readonly IWindowTargetPickerService? _windowTargetPickerService;
     private readonly IDisplayMonitorService? _displayMonitorService;
     private readonly IWindowCatalogService? _windowCatalogService;
+    private readonly IActionCoordinateVisualizationService? _coordinateVisualizationService;
     private readonly TimeProvider _timeProvider;
     private ActionEditorViewModel? _editor;
     private string _statusMessage = string.Empty;
@@ -38,7 +40,8 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
         IRecordingWorkflowService? recordingWorkflowService = null,
         IWindowTargetPickerService? windowTargetPickerService = null,
         IDisplayMonitorService? displayMonitorService = null,
-        IWindowCatalogService? windowCatalogService = null)
+        IWindowCatalogService? windowCatalogService = null,
+        IActionCoordinateVisualizationService? coordinateVisualizationService = null)
     {
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
         _localizationService = localizationService
@@ -50,6 +53,7 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
         _windowTargetPickerService = windowTargetPickerService;
         _displayMonitorService = displayMonitorService;
         _windowCatalogService = windowCatalogService;
+        _coordinateVisualizationService = coordinateVisualizationService;
         _timeProvider = timeProvider ?? TimeProvider.System;
 
         LibraryHeading = Get("PresetLibraryHeading");
@@ -412,7 +416,8 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
             _coordinatePickerService,
             _windowTargetPickerService,
             _displayMonitorService,
-            _windowCatalogService);
+            _windowCatalogService,
+            _coordinateVisualizationService);
     }
 
     private void OnEditorPropertyChanged(object? sender, PropertyChangedEventArgs e)

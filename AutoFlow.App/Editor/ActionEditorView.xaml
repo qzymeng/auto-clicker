@@ -55,6 +55,10 @@
 
                 <StackPanel Visibility="{Binding ShowsTarget, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <Button Margin="0,14,0,2"
+                            Command="{Binding VisualizeCoordinatesCommand}"
+                            Content="{Binding VisualizeCoordinatesButtonText}"
+                            Visibility="{Binding ShowsCoordinateVisualization, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                    <Button Margin="0,14,0,2"
                             Command="{Binding PickTargetCommand}"
                             Content="{Binding PickTargetButtonText}" />
                     <TextBlock Style="{StaticResource EditorLabelStyle}"
