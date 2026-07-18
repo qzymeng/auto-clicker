@@ -7,4 +7,5 @@ public sealed record ExecutionSnapshot(
     int TotalActionCount,
     int CurrentLoopIndex,
     string? CurrentActionName,
-    TimeSpan Elapsed);
+    TimeSpan Elapsed,
+    string? StatusMessage = null);

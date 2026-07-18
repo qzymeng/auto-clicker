@@ -399,7 +399,7 @@ public sealed class ActionEditorViewModel : ObservableObject
 
     public WindowTitleMatchMode WindowTitleMatchMode
     {
-        get => Preset.WindowTarget?.TitleMatchMode ?? WindowTitleMatchMode.Exact;
+        get => Preset.WindowTarget?.TitleMatchMode ?? WindowTitleMatchMode.Ignore;
         set
         {
             if (Preset.WindowTarget is null || Preset.WindowTarget.TitleMatchMode == value)
@@ -489,7 +489,7 @@ public sealed class ActionEditorViewModel : ObservableObject
                 ProcessName = window.ProcessName,
                 WindowClassName = window.ClassName,
                 WindowTitle = window.Title,
-                TitleMatchMode = WindowTitleMatchMode.Exact
+                TitleMatchMode = WindowTitleMatchMode.Ignore
             };
             WindowTargetStatus = Get("PresetWindowSelectedStatus");
             OnPropertyChanged(nameof(WindowTargetSummary));

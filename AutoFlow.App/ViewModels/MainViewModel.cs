@@ -49,7 +49,7 @@ public sealed class MainViewModel : ObservableObject
         NewPresetButton = localizationService.GetString("NewPresetButton");
         ImportPresetButton = localizationService.GetString("ImportPresetButton");
         PendingFeatureTooltip = localizationService.GetString("PendingFeatureTooltip");
-        TaskStatus = localizationService.GetString("TaskStatusIdle");
+        _idleTaskStatus = localizationService.GetString("TaskStatusIdle");
     }
 
     public IReadOnlyList<NavigationItem> NavigationItems { get; }
@@ -105,7 +105,9 @@ public sealed class MainViewModel : ObservableObject
 
     public string PendingFeatureTooltip { get; }
 
-    public string TaskStatus { get; }
+    private readonly string _idleTaskStatus;
+
+    public string TaskStatus => PresetWorkspace?.TaskStatusText ?? _idleTaskStatus;
 
     public async Task<bool> NavigateAsync(NavigationItem navigationItem)
     {
@@ -142,6 +144,11 @@ public sealed class MainViewModel : ObservableObject
         if (e.PropertyName == nameof(PresetWorkspaceViewModel.IsEditing))
         {
             NotifyPageVisibilityChanged();
+        }
+
+        if (e.PropertyName == nameof(PresetWorkspaceViewModel.TaskStatusText))
+        {
+            OnPropertyChanged(nameof(TaskStatus));
         }
     }
 

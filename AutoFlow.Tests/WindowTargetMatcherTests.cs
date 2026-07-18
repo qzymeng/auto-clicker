@@ -68,6 +68,45 @@ public sealed class WindowTargetMatcherTests
     }
 
     [TestMethod]
+    public void Match_WithStableIdentityAndNoTitle_AcceptsChangedDocumentTitle()
+    {
+        var target = new WindowTargetDefinition
+        {
+            ExecutablePath = @"C:\Apps\notepad.exe",
+            ProcessName = "notepad",
+            WindowClassName = "Notepad",
+            WindowTitle = string.Empty
+        };
+        var expected = CreateSnapshot(
+            new IntPtr(1), "notepad", "Notepad", "编辑后的新标题 - 记事本");
+
+        var result = WindowTargetMatcher.Match(target, [expected]);
+
+        Assert.AreEqual(WindowTargetMatchStatus.Matched, result.Status);
+        Assert.AreSame(expected, result.Window);
+    }
+
+    [TestMethod]
+    public void Match_WithIgnoredTitle_AcceptsChangedDocumentTitle()
+    {
+        var target = new WindowTargetDefinition
+        {
+            ExecutablePath = @"C:\Apps\notepad.exe",
+            ProcessName = "notepad",
+            WindowClassName = "Notepad",
+            WindowTitle = "未保存 - 记事本",
+            TitleMatchMode = WindowTitleMatchMode.Ignore
+        };
+        var expected = CreateSnapshot(
+            new IntPtr(1), "notepad", "Notepad", "编辑后的标题 - 记事本");
+
+        var result = WindowTargetMatcher.Match(target, [expected]);
+
+        Assert.AreEqual(WindowTargetMatchStatus.Matched, result.Status);
+        Assert.AreSame(expected, result.Window);
+    }
+
+    [TestMethod]
     public void HitTest_WithOverlappingWindows_SelectsFirstWindowInZOrder()
     {
         var topmost = CreateSnapshot(new IntPtr(1), "top", "TopClass", "顶层窗口") with

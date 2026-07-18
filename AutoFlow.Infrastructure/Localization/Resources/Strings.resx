@@ -123,6 +123,25 @@
   <data name="ExecutionStateStopping" xml:space="preserve"><value>正在停止</value></data>
   <data name="ExecutionStateCompleted" xml:space="preserve"><value>已完成</value></data>
   <data name="ExecutionStateFailed" xml:space="preserve"><value>失败</value></data>
+  <data name="ExecutionStartButton" xml:space="preserve"><value>开始</value></data>
+  <data name="ExecutionPauseButton" xml:space="preserve"><value>暂停</value></data>
+  <data name="ExecutionResumeButton" xml:space="preserve"><value>继续</value></data>
+  <data name="ExecutionStepButton" xml:space="preserve"><value>单步</value></data>
+  <data name="ExecutionStopButton" xml:space="preserve"><value>停止</value></data>
+  <data name="ExecutionStateDisplayFormat" xml:space="preserve"><value>状态：{0}</value></data>
+  <data name="ExecutionProgressFormat" xml:space="preserve"><value>进度：{0} / {1}</value></data>
+  <data name="ExecutionCurrentActionFormat" xml:space="preserve"><value>动作：{0}</value></data>
+  <data name="ExecutionNoCurrentAction" xml:space="preserve"><value>—</value></data>
+  <data name="ExecutionLoopFormat" xml:space="preserve"><value>循环：第 {0} 次</value></data>
+  <data name="ExecutionElapsedFormat" xml:space="preserve"><value>已运行：{0}</value></data>
+  <data name="ExecutionUnsavedVersionNotice" xml:space="preserve"><value>正在执行当前未保存版本。</value></data>
+  <data name="ExecutionCompletedNotice" xml:space="preserve"><value>任务执行完成。</value></data>
+  <data name="ExecutionStoppedNotice" xml:space="preserve"><value>任务已停止。</value></data>
+  <data name="ExecutionFailedNoticeFormat" xml:space="preserve"><value>任务执行失败：{0}</value></data>
+  <data name="ExecutionInfiniteRiskTitle" xml:space="preserve"><value>确认无限循环风险</value></data>
+  <data name="ExecutionInfiniteRiskMessage" xml:space="preserve"><value>无限循环分组之后存在不可到达动作。仍要开始执行吗？</value></data>
+  <data name="TaskStatusExecutionFormat" xml:space="preserve"><value>当前任务：{0} · {1}</value></data>
+  <data name="ExecutionFloatingHeading" xml:space="preserve"><value>AutoFlow 正在执行</value></data>
   <data name="EditorWindowTitle" xml:space="preserve"><value>AutoFlow 动作编辑器测试</value></data>
   <data name="EditorHeading" xml:space="preserve"><value>动作编辑器</value></data>
   <data name="EditorDescription" xml:space="preserve"><value>在内存预设中添加、排序和修改动作。本测试窗口不会保存文件，也不会执行键鼠输入。</value></data>
@@ -321,8 +340,9 @@
   <data name="PresetTargetModeWindowBound" xml:space="preserve"><value>绑定窗口客户区</value></data>
   <data name="PresetWindowTargetLabel" xml:space="preserve"><value>目标窗口</value></data>
   <data name="PresetWindowSelectButton" xml:space="preserve"><value>选择窗口</value></data>
-  <data name="PresetWindowTitleLabel" xml:space="preserve"><value>标题特征</value></data>
+  <data name="PresetWindowTitleLabel" xml:space="preserve"><value>标题特征（可选，用于区分同程序窗口）</value></data>
   <data name="PresetWindowTitleMatchLabel" xml:space="preserve"><value>标题匹配</value></data>
+  <data name="PresetWindowTitleMatchIgnore" xml:space="preserve"><value>不匹配（默认）</value></data>
   <data name="PresetWindowTitleMatchExact" xml:space="preserve"><value>完全匹配</value></data>
   <data name="PresetWindowTitleMatchContains" xml:space="preserve"><value>包含文本</value></data>
   <data name="PresetWindowNotSelected" xml:space="preserve"><value>尚未选择窗口</value></data>

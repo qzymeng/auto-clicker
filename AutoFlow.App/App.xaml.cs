@@ -146,7 +146,8 @@ public partial class App : Application
                 MainWindow = new MainWindow(
                     localizationService,
                     presetRepository,
-                    configuration.Recording);
+                    configuration.Recording,
+                    logger);
             }
 
             MainWindow.Show();

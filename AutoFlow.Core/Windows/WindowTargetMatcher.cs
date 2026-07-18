@@ -48,7 +48,8 @@ public static class WindowTargetMatcher
 
     private static bool MatchesTitle(WindowTargetDefinition target, string actual)
     {
-        if (string.IsNullOrWhiteSpace(target.WindowTitle))
+        if (target.TitleMatchMode == WindowTitleMatchMode.Ignore ||
+            string.IsNullOrWhiteSpace(target.WindowTitle))
         {
             return true;
         }

@@ -23,6 +23,8 @@ public interface IPresetInteractionService
 
     PresetImportConflictResolution ConfirmImportConflict(string presetName);
 
+    bool ConfirmInfiniteExecutionRisk();
+
     void ShowError(string message);
 
     void ShowInformation(string message);

@@ -27,7 +27,7 @@ public sealed class JsonPresetRepositoryTests
             var loaded = await repository.LoadAsync(preset.Id);
             var json = await File.ReadAllTextAsync(repository.GetPresetPath(preset.Id));
 
-            Assert.Contains("\"schemaVersion\": 3", json);
+            Assert.Contains("\"schemaVersion\": 4", json);
             Assert.Contains("\"applicationVersion\": \"1.2.3\"", json);
             Assert.Contains("\"kind\": \"mouse\"", json);
             Assert.Contains("\"kind\": \"group\"", json);
@@ -109,6 +109,69 @@ public sealed class JsonPresetRepositoryTests
             Assert.AreEqual(WindowTitleMatchMode.Contains, loaded.WindowTarget?.TitleMatchMode);
             Assert.HasCount(1, loaded.DisplayEnvironment.Monitors);
             Assert.AreEqual(-2560, loaded.DisplayEnvironment.Monitors[0].Left);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [TestMethod]
+    public async Task SaveAsync_ThenLoadAsync_PreservesIgnoredWindowTitleMatchMode()
+    {
+        var directory = CreateTestDirectory();
+
+        try
+        {
+            var repository = new JsonPresetRepository(directory, "1.0.0");
+            var preset = CreateCompletePreset();
+            preset.TargetMode = TargetMode.WindowPresent;
+            preset.WindowTarget = new WindowTargetDefinition
+            {
+                ProcessName = "notepad",
+                WindowClassName = "Notepad",
+                WindowTitle = "未保存 - 记事本",
+                TitleMatchMode = WindowTitleMatchMode.Ignore
+            };
+
+            await repository.SaveAsync(preset);
+            var loaded = await repository.LoadAsync(preset.Id);
+
+            Assert.AreEqual(WindowTitleMatchMode.Ignore, loaded.WindowTarget?.TitleMatchMode);
+            Assert.AreEqual("未保存 - 记事本", loaded.WindowTarget?.WindowTitle);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [TestMethod]
+    public async Task ReadExternalAsync_WithSchemaThree_PreservesConfiguredTitleMatchMode()
+    {
+        var directory = CreateTestDirectory();
+
+        try
+        {
+            var repository = new JsonPresetRepository(directory, "1.0.0");
+            var preset = CreateCompletePreset();
+            preset.TargetMode = TargetMode.WindowPresent;
+            preset.WindowTarget = new WindowTargetDefinition
+            {
+                ProcessName = "notepad",
+                WindowTitle = "工作记录",
+                TitleMatchMode = WindowTitleMatchMode.Contains
+            };
+            await repository.SaveAsync(preset);
+            var source = JsonNode.Parse(
+                await File.ReadAllTextAsync(repository.GetPresetPath(preset.Id)))!;
+            source["schemaVersion"] = 3;
+            var path = Path.Combine(directory, "schema-three.autoflow");
+            await File.WriteAllTextAsync(path, source.ToJsonString());
+
+            var migrated = await repository.ReadExternalAsync(path);
+
+            Assert.AreEqual(WindowTitleMatchMode.Contains, migrated.WindowTarget?.TitleMatchMode);
         }
         finally
         {

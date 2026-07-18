@@ -9,6 +9,7 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
@@ -16,7 +17,7 @@
                 Background="{StaticResource SurfaceBrush}"
                 BorderBrush="{StaticResource DividerBrush}"
                 BorderThickness="0,0,0,1">
-            <Grid>
+            <Grid IsEnabled="{Binding CanEditPreset}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
@@ -145,7 +146,23 @@
             </Grid>
         </Border>
 
-        <editor:ActionEditorView Grid.Row="1"
+        <Border Grid.Row="1"
+                Margin="24,12,24,0"
+                Padding="16,12"
+                Background="#F4F8FC"
+                BorderBrush="#C9D8E8"
+                BorderThickness="1"
+                CornerRadius="10"
+                Visibility="{Binding ShowsExecutionPanel, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <Button HorizontalAlignment="Left"
+                    Padding="20,8"
+                    Command="{Binding StartExecutionCommand}"
+                    Content="{Binding StartExecutionButtonText}"
+                    IsEnabled="{Binding CanStartExecution}" />
+        </Border>
+
+        <editor:ActionEditorView Grid.Row="2"
+                                 IsEnabled="{Binding DataContext.CanEditPreset, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
                                  DataContext="{Binding Editor}" />
     </Grid>
 </UserControl>

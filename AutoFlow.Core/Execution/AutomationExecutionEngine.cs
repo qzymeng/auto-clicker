@@ -7,12 +7,15 @@ namespace AutoFlow.Core.Execution;
 public sealed class AutomationExecutionEngine
 {
     private static readonly TimeSpan PausePollingInterval = TimeSpan.FromMilliseconds(50);
+    private static readonly TimeSpan TargetPollingInterval = TimeSpan.FromMilliseconds(250);
     private readonly object _sync = new();
     private readonly ActionExecutorRegistry _executorRegistry;
     private readonly AutomationPresetValidator _validator;
     private readonly IExecutionClock _clock;
     private readonly Random _random;
     private readonly IAutoFlowLogger? _logger;
+    private readonly IExecutionTargetAvailabilityService _targetAvailabilityService;
+    private readonly IExecutionActionLifecycle _actionLifecycle;
     private readonly ExecutionGate _gate = new();
     private CancellationTokenSource? _executionCancellation;
     private Task<ExecutionResult>? _activeTask;
@@ -21,13 +24,16 @@ public sealed class AutomationExecutionEngine
     private int _totalActionCount;
     private int _executedActionCount;
     private int _failedActionCount;
+    private string? _statusMessage;
 
     public AutomationExecutionEngine(
         ActionExecutorRegistry executorRegistry,
         AutomationPresetValidator? validator = null,
         IExecutionClock? clock = null,
         Random? random = null,
-        IAutoFlowLogger? logger = null)
+        IAutoFlowLogger? logger = null,
+        IExecutionTargetAvailabilityService? targetAvailabilityService = null,
+        IExecutionActionLifecycle? actionLifecycle = null)
     {
         _executorRegistry = executorRegistry
             ?? throw new ArgumentNullException(nameof(executorRegistry));
@@ -35,6 +41,9 @@ public sealed class AutomationExecutionEngine
         _clock = clock ?? new SystemExecutionClock();
         _random = random ?? Random.Shared;
         _logger = logger;
+        _targetAvailabilityService = targetAvailabilityService
+            ?? new AlwaysAvailableExecutionTargetService();
+        _actionLifecycle = actionLifecycle ?? new NullExecutionActionLifecycle();
     }
 
     public event EventHandler<ExecutionSnapshot>? SnapshotChanged;
@@ -102,6 +111,7 @@ public sealed class AutomationExecutionEngine
             _totalActionCount = CountLeafActions(preset.Actions);
             _executedActionCount = 0;
             _failedActionCount = 0;
+            _statusMessage = null;
             _state = ExecutionState.Starting;
 
             AutomationExecutionContext? context = null;
@@ -331,6 +341,10 @@ public sealed class AutomationExecutionEngine
 
         try
         {
+            await WaitForTargetAsync(context, action, cancellationToken, forceInitialDelay: false)
+                .ConfigureAwait(false);
+            await _actionLifecycle.BeforeActionAsync(action, context, cancellationToken)
+                .ConfigureAwait(false);
             await ExecuteWaitAsync(action.BeforeWait, pauseAware: true, context, cancellationToken)
                 .ConfigureAwait(false);
 
@@ -343,6 +357,7 @@ public sealed class AutomationExecutionEngine
         }
         finally
         {
+            await _actionLifecycle.AfterActionAsync(action, context).ConfigureAwait(false);
             context.IsStepExecution = false;
             PublishSnapshot();
 
@@ -374,6 +389,16 @@ public sealed class AutomationExecutionEngine
             catch (OperationCanceledException)
             {
                 throw;
+            }
+            catch (ExecutionTargetUnavailableException exception)
+            {
+                await WaitForTargetAsync(
+                    context,
+                    action,
+                    cancellationToken,
+                    forceInitialDelay: true,
+                    exception.Message).ConfigureAwait(false);
+                continue;
             }
             catch (Exception exception)
             {
@@ -418,6 +443,48 @@ public sealed class AutomationExecutionEngine
 
             throw new ActionExecutionFailedException(action, result);
         }
+    }
+
+    private async Task WaitForTargetAsync(
+        AutomationExecutionContext context,
+        AutomationAction action,
+        CancellationToken cancellationToken,
+        bool forceInitialDelay,
+        string? initialReason = null)
+    {
+        var availability = forceInitialDelay
+            ? TargetAvailability.Unavailable(initialReason ?? "目标窗口暂时不可用。")
+            : _targetAvailabilityService.Check(context.Preset, action);
+
+        while (!availability.IsAvailable)
+        {
+            SetWaitingState(availability.Reason);
+            await _clock.DelayAsync(TargetPollingInterval, cancellationToken)
+                .ConfigureAwait(false);
+            availability = _targetAvailabilityService.Check(context.Preset, action);
+        }
+
+        if (State == ExecutionState.WaitingForTarget)
+        {
+            lock (_sync)
+            {
+                _statusMessage = null;
+                SetStateUnsafe(ExecutionState.Running);
+            }
+
+            PublishSnapshot();
+        }
+    }
+
+    private void SetWaitingState(string? reason)
+    {
+        lock (_sync)
+        {
+            _statusMessage = reason;
+            SetStateUnsafe(ExecutionState.WaitingForTarget);
+        }
+
+        PublishSnapshot();
     }
 
     private async Task ExecuteWaitAsync(
@@ -553,7 +620,8 @@ public sealed class AutomationExecutionEngine
             _totalActionCount,
             _context?.CurrentLoopIndex ?? 0,
             _context?.CurrentActionName,
-            _context?.Stopwatch.Elapsed ?? TimeSpan.Zero);
+            _context?.Stopwatch.Elapsed ?? TimeSpan.Zero,
+            _statusMessage);
     }
 
     private void PublishSnapshot()

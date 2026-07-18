@@ -8,11 +8,14 @@ using AutoFlow.App.Recording;
 using AutoFlow.App.ViewModels;
 using AutoFlow.App.WindowTargets;
 using AutoFlow.App.Editor.Visualization;
+using AutoFlow.App.Execution;
 using AutoFlow.Core.Automation.Models;
 using AutoFlow.Core.Automation.Presets;
 using AutoFlow.Core.Localization;
 using AutoFlow.Core.Displays;
 using AutoFlow.Core.Windows;
+using AutoFlow.Core.Execution;
+using AutoFlow.Core.Automation.Validation;
 
 namespace AutoFlow.App.Presets;
 
@@ -27,9 +30,13 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
     private readonly IDisplayMonitorService? _displayMonitorService;
     private readonly IWindowCatalogService? _windowCatalogService;
     private readonly IActionCoordinateVisualizationService? _coordinateVisualizationService;
+    private readonly IExecutionWorkflowService? _executionWorkflowService;
     private readonly TimeProvider _timeProvider;
     private ActionEditorViewModel? _editor;
     private string _statusMessage = string.Empty;
+    private ExecutionSnapshot _executionSnapshot = new(
+        null, ExecutionState.Idle, 0, 0, 0, null, TimeSpan.Zero);
+    private string _executionNotice = string.Empty;
 
     public PresetWorkspaceViewModel(
         IPresetRepository repository,
@@ -41,7 +48,8 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
         IWindowTargetPickerService? windowTargetPickerService = null,
         IDisplayMonitorService? displayMonitorService = null,
         IWindowCatalogService? windowCatalogService = null,
-        IActionCoordinateVisualizationService? coordinateVisualizationService = null)
+        IActionCoordinateVisualizationService? coordinateVisualizationService = null,
+        IExecutionWorkflowService? executionWorkflowService = null)
     {
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
         _localizationService = localizationService
@@ -54,6 +62,12 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
         _displayMonitorService = displayMonitorService;
         _windowCatalogService = windowCatalogService;
         _coordinateVisualizationService = coordinateVisualizationService;
+        _executionWorkflowService = executionWorkflowService;
+        if (_executionWorkflowService is not null)
+        {
+            _executionWorkflowService.SnapshotChanged += OnExecutionSnapshotChanged;
+            _executionSnapshot = _executionWorkflowService.Snapshot;
+        }
         _timeProvider = timeProvider ?? TimeProvider.System;
 
         LibraryHeading = Get("PresetLibraryHeading");
@@ -69,6 +83,11 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
         PresetDescriptionLabel = Get("PresetDescriptionLabel");
         UnsavedIndicatorText = Get("PresetUnsavedIndicator");
         RecordButtonText = Get("RecordingStartButton");
+        StartExecutionButtonText = Get("ExecutionStartButton");
+        PauseExecutionButtonText = Get("ExecutionPauseButton");
+        ResumeExecutionButtonText = Get("ExecutionResumeButton");
+        StepExecutionButtonText = Get("ExecutionStepButton");
+        StopExecutionButtonText = Get("ExecutionStopButton");
 
         RefreshCommand = new AsyncRelayCommand(RefreshAsync);
         CreateNewCommand = new AsyncRelayCommand(CreateNewAsync);
@@ -79,6 +98,14 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
         ExportCommand = new AsyncRelayCommand(ExportCurrentAsync);
         BackCommand = new AsyncRelayCommand(async () => await TryLeaveEditorAsync());
         RecordCommand = new AsyncRelayCommand(RecordCurrentAsync);
+        StartExecutionCommand = new AsyncRelayCommand(StartExecutionAsync);
+        PauseExecutionCommand = new RelayCommand(() => RunExecutionControl(
+            () => _executionWorkflowService?.Pause()));
+        ResumeExecutionCommand = new RelayCommand(() => RunExecutionControl(
+            () => _executionWorkflowService?.Resume()));
+        StepExecutionCommand = new RelayCommand(() => RunExecutionControl(
+            () => _executionWorkflowService?.Step()));
+        StopExecutionCommand = new AsyncRelayCommand(StopExecutionAsync);
     }
 
     public ObservableCollection<PresetListItemViewModel> Presets { get; } = [];
@@ -153,6 +180,76 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
 
     public string RecordButtonText { get; }
 
+    public string StartExecutionButtonText { get; }
+
+    public string PauseExecutionButtonText { get; }
+
+    public string ResumeExecutionButtonText { get; }
+
+    public string StepExecutionButtonText { get; }
+
+    public string StopExecutionButtonText { get; }
+
+    public bool ShowsExecutionPanel => _executionWorkflowService is not null;
+
+    public bool CanStartExecution => ShowsExecutionPanel && !IsExecutionActive;
+
+    public bool CanPauseExecution => _executionSnapshot.State == ExecutionState.Running;
+
+    public bool CanResumeExecution => _executionSnapshot.State == ExecutionState.Paused;
+
+    public bool CanStepExecution => _executionSnapshot.State == ExecutionState.Paused;
+
+    public bool CanStopExecution => IsExecutionActive;
+
+    public bool CanEditPreset => !IsExecutionActive;
+
+    public bool IsExecutionActive => _executionSnapshot.State is
+        ExecutionState.Starting or ExecutionState.Running or ExecutionState.Paused or
+        ExecutionState.WaitingForTarget or ExecutionState.Stopping;
+
+    public string ExecutionStateText => string.Format(
+        CultureInfo.CurrentCulture,
+        Get("ExecutionStateDisplayFormat"),
+        Get($"ExecutionState{_executionSnapshot.State}"));
+
+    public string ExecutionProgressText => string.Format(
+        CultureInfo.CurrentCulture,
+        Get("ExecutionProgressFormat"),
+        _executionSnapshot.CurrentActionIndex,
+        _executionSnapshot.TotalActionCount);
+
+    public string ExecutionActionText => string.Format(
+        CultureInfo.CurrentCulture,
+        Get("ExecutionCurrentActionFormat"),
+        string.IsNullOrWhiteSpace(_executionSnapshot.CurrentActionName)
+            ? Get("ExecutionNoCurrentAction")
+            : _executionSnapshot.CurrentActionName);
+
+    public string ExecutionLoopText => string.Format(
+        CultureInfo.CurrentCulture,
+        Get("ExecutionLoopFormat"),
+        _executionSnapshot.CurrentLoopIndex);
+
+    public string ExecutionElapsedText => string.Format(
+        CultureInfo.CurrentCulture,
+        Get("ExecutionElapsedFormat"),
+        _executionSnapshot.Elapsed.ToString(@"hh\:mm\:ss", CultureInfo.InvariantCulture));
+
+    public string ExecutionNotice => !string.IsNullOrWhiteSpace(_executionSnapshot.StatusMessage)
+        ? _executionSnapshot.StatusMessage
+        : _executionNotice;
+
+    public string TaskStatusText => IsExecutionActive
+        ? string.Format(
+            CultureInfo.CurrentCulture,
+            Get("TaskStatusExecutionFormat"),
+            Get($"ExecutionState{_executionSnapshot.State}"),
+            string.IsNullOrWhiteSpace(_executionSnapshot.CurrentActionName)
+                ? Get("ExecutionNoCurrentAction")
+                : _executionSnapshot.CurrentActionName)
+        : Get("TaskStatusIdle");
+
     public ICommand RefreshCommand { get; }
 
     public ICommand CreateNewCommand { get; }
@@ -168,6 +265,16 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
     public ICommand BackCommand { get; }
 
     public ICommand RecordCommand { get; }
+
+    public ICommand StartExecutionCommand { get; }
+
+    public ICommand PauseExecutionCommand { get; }
+
+    public ICommand ResumeExecutionCommand { get; }
+
+    public ICommand StepExecutionCommand { get; }
+
+    public ICommand StopExecutionCommand { get; }
 
     public async Task RefreshAsync()
     {
@@ -304,6 +411,11 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
             return true;
         }
 
+        if (_executionWorkflowService?.IsActive == true)
+        {
+            await _executionWorkflowService.StopAsync();
+        }
+
         if (Editor.IsDirty)
         {
             var choice = _interactionService.ConfirmUnsavedChanges(Editor.PresetName);
@@ -399,13 +511,133 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
 
     internal async Task RecordCurrentAsync()
     {
-        if (Editor is null || _recordingWorkflowService is null)
+        if (Editor is null ||
+            _recordingWorkflowService is null ||
+            _executionWorkflowService?.IsActive == true)
         {
             return;
         }
 
         await _recordingWorkflowService.RecordAsync(Editor, SaveCurrentAsync);
         OnPropertyChanged(nameof(IsEditorDirty));
+    }
+
+    internal async Task StartExecutionAsync()
+    {
+        if (Editor is null || _executionWorkflowService is null || IsExecutionActive)
+        {
+            return;
+        }
+
+        var validation = new AutomationPresetValidator().Validate(Editor.Preset);
+        var errors = validation.Issues
+            .Where(issue => issue.Severity == ValidationSeverity.Error)
+            .Select(issue => issue.Message)
+            .ToArray();
+        if (errors.Length > 0)
+        {
+            _interactionService.ShowError(string.Join(Environment.NewLine, errors));
+            return;
+        }
+
+        var hasInfiniteRisk = validation.Issues.Any(issue =>
+            issue.Code == AutomationPresetValidator.InfiniteGroupBlocksFollowingCode);
+        if (hasInfiniteRisk && !_interactionService.ConfirmInfiniteExecutionRisk())
+        {
+            return;
+        }
+
+        _executionNotice = Editor.IsDirty
+            ? Get("ExecutionUnsavedVersionNotice")
+            : string.Empty;
+        OnPropertyChanged(nameof(ExecutionNotice));
+
+        try
+        {
+            var result = await _executionWorkflowService.StartAsync(
+                Editor.Preset,
+                confirmInfiniteGroupRisk: hasInfiniteRisk,
+                isUnsavedVersion: Editor.IsDirty);
+            _executionNotice = result.Succeeded
+                ? Get("ExecutionCompletedNotice")
+                : result.WasStopped
+                    ? Get("ExecutionStoppedNotice")
+                    : string.Format(
+                        CultureInfo.CurrentCulture,
+                        Get("ExecutionFailedNoticeFormat"),
+                        result.ErrorMessage);
+        }
+        catch (Exception exception)
+        {
+            _executionNotice = string.Format(
+                CultureInfo.CurrentCulture,
+                Get("ExecutionFailedNoticeFormat"),
+                exception.Message);
+            _interactionService.ShowError(_executionNotice);
+        }
+        finally
+        {
+            OnPropertyChanged(nameof(ExecutionNotice));
+            RefreshExecutionProperties();
+        }
+    }
+
+    private async Task StopExecutionAsync()
+    {
+        if (_executionWorkflowService is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await _executionWorkflowService.StopAsync();
+        }
+        catch (Exception exception)
+        {
+            _interactionService.ShowError(exception.Message);
+        }
+    }
+
+    private void RunExecutionControl(Action? action)
+    {
+        if (action is null)
+        {
+            return;
+        }
+
+        try
+        {
+            action();
+        }
+        catch (Exception exception)
+        {
+            _interactionService.ShowError(exception.Message);
+        }
+    }
+
+    private void OnExecutionSnapshotChanged(object? sender, ExecutionSnapshot snapshot)
+    {
+        _executionSnapshot = snapshot;
+        RefreshExecutionProperties();
+    }
+
+    private void RefreshExecutionProperties()
+    {
+        OnPropertyChanged(nameof(CanStartExecution));
+        OnPropertyChanged(nameof(CanPauseExecution));
+        OnPropertyChanged(nameof(CanResumeExecution));
+        OnPropertyChanged(nameof(CanStepExecution));
+        OnPropertyChanged(nameof(CanStopExecution));
+        OnPropertyChanged(nameof(CanEditPreset));
+        OnPropertyChanged(nameof(IsExecutionActive));
+        OnPropertyChanged(nameof(ExecutionStateText));
+        OnPropertyChanged(nameof(ExecutionProgressText));
+        OnPropertyChanged(nameof(ExecutionActionText));
+        OnPropertyChanged(nameof(ExecutionLoopText));
+        OnPropertyChanged(nameof(ExecutionElapsedText));
+        OnPropertyChanged(nameof(ExecutionNotice));
+        OnPropertyChanged(nameof(TaskStatusText));
     }
 
     private ActionEditorViewModel CreateEditor(AutomationPreset preset)

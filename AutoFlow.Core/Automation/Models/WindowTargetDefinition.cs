@@ -10,5 +10,5 @@ public sealed class WindowTargetDefinition
 
     public string? WindowTitle { get; set; }
 
-    public WindowTitleMatchMode TitleMatchMode { get; set; } = WindowTitleMatchMode.Exact;
+    public WindowTitleMatchMode TitleMatchMode { get; set; } = WindowTitleMatchMode.Ignore;
 }

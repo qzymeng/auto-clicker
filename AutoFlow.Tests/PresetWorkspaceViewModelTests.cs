@@ -1,15 +1,42 @@
 using AutoFlow.App.Presets;
 using AutoFlow.App.Recording;
 using AutoFlow.App.Editor;
+using AutoFlow.App.Execution;
 using AutoFlow.Core.Automation.Models;
 using AutoFlow.Core.Automation.Presets;
 using AutoFlow.Infrastructure.Localization;
+using AutoFlow.Core.Execution;
 
 namespace AutoFlow.Tests;
 
 [TestClass]
 public sealed class PresetWorkspaceViewModelTests
 {
+    [TestMethod]
+    public async Task StartExecutionAsync_WhileRunning_DisablesEditingAndShowsUnsavedNotice()
+    {
+        var repository = new InMemoryPresetRepository();
+        var interaction = new FakePresetInteractionService
+        {
+            NewPresetInput = new NewPresetInput("执行测试", null)
+        };
+        var execution = new FakeExecutionWorkflowService();
+        var workspace = CreateWorkspace(repository, interaction, executionWorkflowService: execution);
+        await workspace.CreateNewAsync();
+
+        var running = workspace.StartExecutionAsync();
+        await AsyncTest.WaitUntilAsync(() => execution.IsActive);
+
+        Assert.IsFalse(workspace.CanEditPreset);
+        Assert.IsTrue(workspace.CanPauseExecution);
+        Assert.AreEqual("正在执行当前未保存版本。", workspace.ExecutionNotice);
+
+        execution.Complete();
+        await running;
+        Assert.IsTrue(workspace.CanEditPreset);
+        Assert.AreEqual("任务执行完成。", workspace.ExecutionNotice);
+    }
+
     [TestMethod]
     public async Task RecordCurrentAsync_DelegatesToWorkflowAndKeepsEditorDirty()
     {
@@ -152,7 +179,8 @@ public sealed class PresetWorkspaceViewModelTests
     private static PresetWorkspaceViewModel CreateWorkspace(
         InMemoryPresetRepository repository,
         FakePresetInteractionService interaction,
-        IRecordingWorkflowService? recordingWorkflowService = null)
+        IRecordingWorkflowService? recordingWorkflowService = null,
+        IExecutionWorkflowService? executionWorkflowService = null)
     {
         return new PresetWorkspaceViewModel(
             repository,
@@ -160,7 +188,8 @@ public sealed class PresetWorkspaceViewModelTests
             interaction,
             timeProvider: new FixedTimeProvider(
                 new DateTimeOffset(2026, 7, 18, 12, 0, 0, TimeSpan.Zero)),
-            recordingWorkflowService: recordingWorkflowService);
+            recordingWorkflowService: recordingWorkflowService,
+            executionWorkflowService: executionWorkflowService);
     }
 
     private static FakePresetInteractionService CreateInteractionWithNewPreset(
@@ -211,6 +240,52 @@ public sealed class PresetWorkspaceViewModelTests
         }
     }
 
+    private sealed class FakeExecutionWorkflowService : IExecutionWorkflowService
+    {
+        private readonly TaskCompletionSource<ExecutionResult> _completion = new(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public event EventHandler<ExecutionSnapshot>? SnapshotChanged;
+
+        public ExecutionSnapshot Snapshot { get; private set; } = new(
+            null, ExecutionState.Idle, 0, 1, 0, null, TimeSpan.Zero);
+
+        public bool IsActive => Snapshot.State == ExecutionState.Running;
+
+        public Task<ExecutionResult> StartAsync(
+            AutomationPreset preset,
+            bool confirmInfiniteGroupRisk,
+            bool isUnsavedVersion = false,
+            CancellationToken cancellationToken = default)
+        {
+            Snapshot = new ExecutionSnapshot(
+                Guid.NewGuid(), ExecutionState.Running, 1, 1, 1, "测试动作", TimeSpan.Zero);
+            SnapshotChanged?.Invoke(this, Snapshot);
+            return _completion.Task;
+        }
+
+        public void Complete()
+        {
+            Snapshot = Snapshot with { State = ExecutionState.Completed };
+            SnapshotChanged?.Invoke(this, Snapshot);
+            _completion.TrySetResult(new ExecutionResult(
+                Snapshot.ExecutionId!.Value,
+                ExecutionState.Completed,
+                false,
+                1,
+                0,
+                TimeSpan.Zero));
+        }
+
+        public void Pause() { }
+
+        public void Resume() { }
+
+        public void Step() { }
+
+        public Task StopAsync() => Task.CompletedTask;
+    }
+
     private sealed class FakePresetInteractionService : IPresetInteractionService
     {
         public NewPresetInput? NewPresetInput { get; set; }
@@ -240,6 +315,8 @@ public sealed class PresetWorkspaceViewModelTests
             ConflictPromptCount++;
             return ConflictResolution;
         }
+
+        public bool ConfirmInfiniteExecutionRisk() => true;
 
         public void ShowError(string message)
         {

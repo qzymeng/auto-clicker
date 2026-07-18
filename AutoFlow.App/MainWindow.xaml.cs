@@ -12,6 +12,8 @@ using AutoFlow.Windows.Displays;
 using AutoFlow.App.WindowTargets;
 using AutoFlow.Windows.Windows;
 using AutoFlow.App.Editor.Visualization;
+using AutoFlow.App.Execution;
+using AutoFlow.Core.Logging;
 
 namespace AutoFlow.App;
 
@@ -23,11 +25,13 @@ public partial class MainWindow : Window
     public MainWindow(
         ILocalizationService localizationService,
         IPresetRepository presetRepository,
-        RecordingConfiguration recordingConfiguration)
+        RecordingConfiguration recordingConfiguration,
+        IAutoFlowLogger logger)
     {
         ArgumentNullException.ThrowIfNull(localizationService);
         ArgumentNullException.ThrowIfNull(presetRepository);
         ArgumentNullException.ThrowIfNull(recordingConfiguration);
+        ArgumentNullException.ThrowIfNull(logger);
 
         InitializeComponent();
         _closeCoordinator = new WindowCloseCoordinator(action =>
@@ -61,6 +65,13 @@ public partial class MainWindow : Window
             recordingConfiguration,
             displayMonitorService,
             windowCatalogService);
+        var executionWorkflowService = new WpfExecutionWorkflowService(
+            this,
+            displayMonitorService,
+            windowCatalogService,
+            logger,
+            localizationService,
+            Dispatcher);
         var presetWorkspace = new PresetWorkspaceViewModel(
             presetRepository,
             localizationService,
@@ -70,7 +81,8 @@ public partial class MainWindow : Window
             windowTargetPickerService: windowTargetPickerService,
             displayMonitorService: displayMonitorService,
             windowCatalogService: windowCatalogService,
-            coordinateVisualizationService: coordinateVisualizationService);
+            coordinateVisualizationService: coordinateVisualizationService,
+            executionWorkflowService: executionWorkflowService);
         DataContext = new MainViewModel(localizationService, presetWorkspace);
         Closing += OnClosing;
     }

@@ -99,6 +99,16 @@ public sealed class WpfPresetInteractionService : IPresetInteractionService
         };
     }
 
+    public bool ConfirmInfiniteExecutionRisk()
+    {
+        return MessageBox.Show(
+            _owner,
+            Get("ExecutionInfiniteRiskMessage"),
+            Get("ExecutionInfiniteRiskTitle"),
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning) == MessageBoxResult.Yes;
+    }
+
     public void ShowError(string message)
     {
         MessageBox.Show(

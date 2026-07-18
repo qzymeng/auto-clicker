@@ -67,6 +67,12 @@ internal static partial class NativeMethods
         int height,
         NativeSetWindowPositionFlags flags);
 
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongW", SetLastError = true)]
+    internal static extern int GetWindowLong(IntPtr windowHandle, int index);
+
+    [DllImport("user32.dll", EntryPoint = "SetWindowLongW", SetLastError = true)]
+    internal static extern int SetWindowLong(IntPtr windowHandle, int index, int newValue);
+
     [DllImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static extern bool RegisterHotKey(

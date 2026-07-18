@@ -75,6 +75,7 @@ public enum TargetMode
 
 public enum WindowTitleMatchMode
 {
+    Ignore,
     Exact,
     Contains
 }

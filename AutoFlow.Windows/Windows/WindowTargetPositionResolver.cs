@@ -6,7 +6,8 @@ using AutoFlow.Windows.Displays;
 
 namespace AutoFlow.Windows.Windows;
 
-public sealed class WindowTargetUnavailableException(string message) : InvalidOperationException(message);
+public sealed class WindowTargetUnavailableException(string message)
+    : ExecutionTargetUnavailableException(message);
 
 public sealed class WindowTargetPositionResolver(
     IWindowCatalogService windowCatalogService,
