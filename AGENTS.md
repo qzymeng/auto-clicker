@@ -33,7 +33,7 @@ Add MSTest 4 tests under `AutoFlow.Tests`, mirroring the production namespace. P
 
 Follow the Conventional Commit format specified in `CLAUDE.md`, for example `feat(execution): add pause support` or `docs: clarify recording safety`. Keep commits focused. Pull requests should summarize behavior and architecture impact, link relevant issues or design documents, list verification commands, and include screenshots for UI changes. Call out Windows version, DPI, multi-monitor, or privilege assumptions when relevant.
 
-When the user confirms that a manual test has passed, update `开发进度.md` with the verified behavior and then create one focused Git commit for the completed, tested work. Do not commit before the user's confirmation at a manual test gate.
+When the user confirms that a manual test has passed, update `开发进度.md` with the verified behavior and then create one focused Git commit for the completed, tested work. Write Git commit subjects in Chinese while retaining the Conventional Commit prefix, for example `feat(recording): 接入正式录制流程`. Do not commit before the user's confirmation at a manual test gate.
 
 ## Security & Agent Workflow
 

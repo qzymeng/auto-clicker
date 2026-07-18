@@ -9,6 +9,67 @@ namespace AutoFlow.Tests;
 public sealed class ActionEditorViewModelTests
 {
     [TestMethod]
+    public void AppendRecordedActions_WrapsSessionInRootGroupAndMarksPresetDirty()
+    {
+        var existing = new DelayAction { Name = "已有动作", DurationMs = 100 };
+        var first = new KeyboardAction
+        {
+            Name = "录制按键按下 1",
+            Source = ActionSource.Recording,
+            Operation = KeyboardOperation.KeyDown,
+            Key = VirtualKey.A
+        };
+        var second = new KeyboardAction
+        {
+            Name = "录制按键释放 1",
+            Source = ActionSource.Recording,
+            Operation = KeyboardOperation.KeyUp,
+            Key = VirtualKey.A
+        };
+        var viewModel = CreateViewModel(CreatePreset(existing));
+
+        var appended = viewModel.AppendRecordedActions([first, second]);
+
+        Assert.AreEqual(2, appended);
+        Assert.HasCount(2, viewModel.Actions);
+        var group = Assert.IsInstanceOfType<ActionGroup>(viewModel.Preset.Actions[1]);
+        Assert.AreEqual("录制动作组 1", group.Name);
+        Assert.AreEqual(ActionSource.Recording, group.Source);
+        Assert.HasCount(2, group.Actions);
+        Assert.AreSame(first, group.Actions[0]);
+        Assert.AreSame(second, group.Actions[1]);
+        Assert.AreSame(group, viewModel.SelectedItem?.Action);
+        Assert.IsTrue(viewModel.IsDirty);
+    }
+
+    [TestMethod]
+    public void AppendRecordedActions_AcrossSessions_UsesStableIncreasingGroupNumbers()
+    {
+        var viewModel = CreateViewModel(CreatePreset());
+
+        viewModel.AppendRecordedActions([new DelayAction { Name = "第一段", DurationMs = 10 }]);
+        viewModel.AppendRecordedActions([new DelayAction { Name = "第二段", DurationMs = 20 }]);
+
+        Assert.AreEqual("录制动作组 1", viewModel.Actions[0].Name);
+        Assert.AreEqual("录制动作组 2", viewModel.Actions[1].Name);
+        Assert.IsTrue(viewModel.DeleteSelected());
+        viewModel.AppendRecordedActions([new DelayAction { Name = "第三段", DurationMs = 30 }]);
+        Assert.AreEqual("录制动作组 3", viewModel.SelectedItem?.Name);
+    }
+
+    [TestMethod]
+    public void AppendRecordedActions_WhenEmpty_DoesNotChangePreset()
+    {
+        var viewModel = CreateViewModel(CreatePreset());
+
+        var appended = viewModel.AppendRecordedActions([]);
+
+        Assert.AreEqual(0, appended);
+        Assert.HasCount(0, viewModel.Actions);
+        Assert.IsFalse(viewModel.IsDirty);
+    }
+
+    [TestMethod]
     public void DirtyState_TracksPresetAndActionChangesAndCanBeResetAfterSave()
     {
         var delay = new DelayAction { Name = "等待", DurationMs = 100 };

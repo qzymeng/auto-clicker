@@ -47,6 +47,8 @@ internal sealed class LowLevelInputHookService : IRawInputSource
 
     public event EventHandler? StopShortcutPressed;
 
+    public IntPtr IgnoredWindowHandle { get; set; }
+
     public void Start()
     {
         if (_running)
@@ -102,6 +104,12 @@ internal sealed class LowLevelInputHookService : IRawInputSource
         if (code >= 0 && _running && TryMapMouseEvent(message.ToInt32(), out var kind, out var button))
         {
             var data = Marshal.PtrToStructure<NativeMouseHookData>(dataPointer);
+            if (IgnoredWindowHandle != IntPtr.Zero &&
+                NativeMethods.WindowFromPoint(data.Point) == IgnoredWindowHandle)
+            {
+                return NativeMethods.CallNextHookEx(_mouseHook, code, message, dataPointer);
+            }
+
             var isInjected = (data.Flags & InjectedMouseFlag) != 0;
             var isAutoFlowInjected = data.ExtraInfo == InputInjectionMarker.Value;
             var timestamp = GetElapsedMilliseconds();

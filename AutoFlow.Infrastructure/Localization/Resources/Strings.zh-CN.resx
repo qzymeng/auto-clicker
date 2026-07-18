@@ -248,6 +248,22 @@
   <data name="RecordingTestFailedStatusFormat" xml:space="preserve"><value>录制失败：{0}</value></data>
   <data name="RecordingPermissionBoundaryTitle" xml:space="preserve"><value>需要管理员权限</value></data>
   <data name="RecordingPermissionBoundaryMessageFormat" xml:space="preserve"><value>目标程序“{0}”以更高权限运行，Windows 不允许当前 AutoFlow 捕获它的输入。录制已安全停止。是否以管理员身份重新启动 AutoFlow？</value></data>
+  <data name="RecordingStartButton" xml:space="preserve"><value>录制</value></data>
+  <data name="RecordingOptionsWindowTitle" xml:space="preserve"><value>录制选项</value></data>
+  <data name="RecordingOptionsHeading" xml:space="preserve"><value>准备录制键鼠操作</value></data>
+  <data name="RecordingOptionsDescription" xml:space="preserve"><value>选择录制模式与轨迹精度。继续后将显示倒计时，然后隐藏主窗口。</value></data>
+  <data name="RecordingOptionsContinueButton" xml:space="preserve"><value>开始录制</value></data>
+  <data name="RecordingCountdownHeading" xml:space="preserve"><value>请准备，录制即将开始</value></data>
+  <data name="RecordingCountdownDescription" xml:space="preserve"><value>倒计时结束后将开始记录全局键鼠操作</value></data>
+  <data name="RecordingStatusLabel" xml:space="preserve"><value>正在录制</value></data>
+  <data name="RecordingStatusStopButton" xml:space="preserve"><value>停止录制</value></data>
+  <data name="RecordingStatusElapsedFormat" xml:space="preserve"><value>已录制 {0:00}:{1:00}:{2:00}</value></data>
+  <data name="RecordingStatusEventCountFormat" xml:space="preserve"><value>已生成 {0} 个动作</value></data>
+  <data name="RecordingMessageTitle" xml:space="preserve"><value>AutoFlow 录制</value></data>
+  <data name="RecordingFailedFormat" xml:space="preserve"><value>录制失败：{0}</value></data>
+  <data name="RecordingEmptyMessage" xml:space="preserve"><value>本次没有录制到可转换的动作，预设未发生修改。</value></data>
+  <data name="RecordingDroppedWarningFormat" xml:space="preserve"><value>录制期间丢弃了 {0} 个原始事件，已追加 {1} 个动作。请检查结果是否完整。</value></data>
+  <data name="RecordingActionGroupBaseName" xml:space="preserve"><value>录制动作组</value></data>
   <data name="RecordingModeKeyPositions" xml:space="preserve"><value>关键位置</value></data>
   <data name="RecordingModeFullTrajectory" xml:space="preserve"><value>完整轨迹</value></data>
   <data name="RecordingPrecisionHigh" xml:space="preserve"><value>高精度</value></data>

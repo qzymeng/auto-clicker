@@ -82,6 +82,9 @@ internal static partial class NativeMethods
     internal static extern IntPtr GetForegroundWindow();
 
     [DllImport("user32.dll")]
+    internal static extern IntPtr WindowFromPoint(NativePoint point);
+
+    [DllImport("user32.dll")]
     internal static extern uint GetWindowThreadProcessId(IntPtr windowHandle, out uint processId);
 
     [DllImport("kernel32.dll", SetLastError = true)]

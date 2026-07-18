@@ -13,6 +13,7 @@ public sealed class GlobalInputRecorder : IAsyncDisposable
     private Task<RecordingCaptureResult>? _stopTask;
     private RecordingCaptureResult? _lastResult;
     private long _droppedEventCount;
+    private long _capturedEventCount;
     private bool _isRecording;
 
     public GlobalInputRecorder()
@@ -27,6 +28,8 @@ public sealed class GlobalInputRecorder : IAsyncDisposable
 
     public event EventHandler? StopShortcutPressed;
 
+    public event EventHandler<RawInputEvent>? InputCaptured;
+
     public bool IsRecording
     {
         get
@@ -35,6 +38,22 @@ public sealed class GlobalInputRecorder : IAsyncDisposable
             {
                 return _isRecording;
             }
+        }
+    }
+
+    public long CapturedEventCount => Interlocked.Read(ref _capturedEventCount);
+
+    public IntPtr IgnoredWindowHandle
+    {
+        get => _source.IgnoredWindowHandle;
+        set
+        {
+            if (IsRecording)
+            {
+                throw new InvalidOperationException("录制期间不能更改忽略窗口。");
+            }
+
+            _source.IgnoredWindowHandle = value;
         }
     }
 
@@ -55,6 +74,7 @@ public sealed class GlobalInputRecorder : IAsyncDisposable
             });
             _events = [];
             _droppedEventCount = 0;
+            _capturedEventCount = 0;
             _lastResult = null;
             _source.InputReceived += OnInputReceived;
             _source.StopShortcutPressed += OnStopShortcutPressed;
@@ -131,7 +151,11 @@ public sealed class GlobalInputRecorder : IAsyncDisposable
         if (channel is null || !channel.Writer.TryWrite(input))
         {
             Interlocked.Increment(ref _droppedEventCount);
+            return;
         }
+
+        Interlocked.Increment(ref _capturedEventCount);
+        InputCaptured?.Invoke(this, input);
     }
 
     private void OnStopShortcutPressed(object? sender, EventArgs e)

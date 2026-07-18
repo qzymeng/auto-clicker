@@ -1,4 +1,6 @@
 using AutoFlow.App.Presets;
+using AutoFlow.App.Recording;
+using AutoFlow.App.Editor;
 using AutoFlow.Core.Automation.Models;
 using AutoFlow.Core.Automation.Presets;
 using AutoFlow.Infrastructure.Localization;
@@ -8,6 +10,25 @@ namespace AutoFlow.Tests;
 [TestClass]
 public sealed class PresetWorkspaceViewModelTests
 {
+    [TestMethod]
+    public async Task RecordCurrentAsync_DelegatesToWorkflowAndKeepsEditorDirty()
+    {
+        var repository = new InMemoryPresetRepository();
+        var interaction = new FakePresetInteractionService
+        {
+            NewPresetInput = new NewPresetInput("录制测试", null)
+        };
+        var workflow = new FakeRecordingWorkflowService();
+        var workspace = CreateWorkspace(repository, interaction, workflow);
+        await workspace.CreateNewAsync();
+
+        await workspace.RecordCurrentAsync();
+
+        Assert.AreEqual(1, workflow.CallCount);
+        Assert.HasCount(1, workspace.Editor!.Actions);
+        Assert.IsTrue(workspace.IsEditorDirty);
+    }
+
     [TestMethod]
     public async Task CreateNewAsync_WithValidInput_OpensDirtyEmptyEditor()
     {
@@ -130,14 +151,16 @@ public sealed class PresetWorkspaceViewModelTests
 
     private static PresetWorkspaceViewModel CreateWorkspace(
         InMemoryPresetRepository repository,
-        FakePresetInteractionService interaction)
+        FakePresetInteractionService interaction,
+        IRecordingWorkflowService? recordingWorkflowService = null)
     {
         return new PresetWorkspaceViewModel(
             repository,
             new ResourceLocalizationService("zh-CN"),
             interaction,
             timeProvider: new FixedTimeProvider(
-                new DateTimeOffset(2026, 7, 18, 12, 0, 0, TimeSpan.Zero)));
+                new DateTimeOffset(2026, 7, 18, 12, 0, 0, TimeSpan.Zero)),
+            recordingWorkflowService: recordingWorkflowService);
     }
 
     private static FakePresetInteractionService CreateInteractionWithNewPreset(
@@ -164,6 +187,28 @@ public sealed class PresetWorkspaceViewModelTests
     private sealed class FixedTimeProvider(DateTimeOffset utcNow) : TimeProvider
     {
         public override DateTimeOffset GetUtcNow() => utcNow;
+    }
+
+    private sealed class FakeRecordingWorkflowService : IRecordingWorkflowService
+    {
+        public int CallCount { get; private set; }
+
+        public Task RecordAsync(
+            ActionEditorViewModel editor,
+            Func<Task<bool>> saveBeforeElevationAsync)
+        {
+            CallCount++;
+            editor.AppendRecordedActions(
+            [
+                new DelayAction
+                {
+                    Name = "录制等待 1",
+                    Source = ActionSource.Recording,
+                    DurationMs = 100
+                }
+            ]);
+            return Task.CompletedTask;
+        }
     }
 
     private sealed class FakePresetInteractionService : IPresetInteractionService

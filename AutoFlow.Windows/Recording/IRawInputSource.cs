@@ -8,6 +8,8 @@ internal interface IRawInputSource : IDisposable
 
     event EventHandler? StopShortcutPressed;
 
+    IntPtr IgnoredWindowHandle { get; set; }
+
     void Start();
 
     void Stop();

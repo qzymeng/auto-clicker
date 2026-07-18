@@ -18,6 +18,7 @@ public sealed class ActionEditorViewModel : ObservableObject
     private readonly RelayCommand _deleteCommand;
     private readonly RelayCommand _moveUpCommand;
     private readonly RelayCommand _moveDownCommand;
+    private int _nextRecordedGroupNumber;
     private ActionEditorItemViewModel? _selectedItem;
     private bool _hasValidationErrors;
     private bool _isDirty;
@@ -127,6 +128,7 @@ public sealed class ActionEditorViewModel : ObservableObject
         }
 
         InitializeNameCounters();
+        InitializeRecordedGroupCounter();
         RefreshPositions();
         SelectedItem = Actions.FirstOrDefault();
         RefreshValidation();
@@ -346,6 +348,36 @@ public sealed class ActionEditorViewModel : ObservableObject
     public void MarkUnsaved()
     {
         MarkDirty();
+    }
+
+    public int AppendRecordedActions(IReadOnlyList<AutomationAction> actions)
+    {
+        ArgumentNullException.ThrowIfNull(actions);
+
+        if (actions.Count == 0)
+        {
+            return 0;
+        }
+
+        foreach (var action in actions)
+        {
+            ArgumentNullException.ThrowIfNull(action);
+        }
+
+        var group = new ActionGroup
+        {
+            Name = $"{Get("RecordingActionGroupBaseName")} {_nextRecordedGroupNumber++}",
+            Source = ActionSource.Recording,
+            Actions = actions.ToList()
+        };
+        var item = CreateItem(group, parent: null);
+        Actions.Add(item);
+
+        InitializeNameCounters();
+        SyncRootModels();
+        SelectedItem = item;
+        RefreshValidation();
+        return actions.Count;
     }
 
     public void AddAction(EditorActionKind kind)
@@ -652,6 +684,16 @@ public sealed class ActionEditorViewModel : ObservableObject
                 .Max();
             _nextActionNumbers[kind] = Math.Max(maximumNumber, sameKindActions.Count) + 1;
         }
+    }
+
+    private void InitializeRecordedGroupCounter()
+    {
+        var baseName = Get("RecordingActionGroupBaseName");
+        _nextRecordedGroupNumber = EnumerateActions(Preset.Actions)
+            .OfType<ActionGroup>()
+            .Select(action => TryReadNameNumber(action.Name, baseName))
+            .DefaultIfEmpty(0)
+            .Max() + 1;
     }
 
     private string CreateNumberedDefaultName(EditorActionKind kind)

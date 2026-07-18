@@ -16,6 +16,7 @@ public sealed class GlobalInputRecorderTests
         recorder.Start();
         source.Emit(RawInputEvent.KeyDown(0, VirtualKey.A));
         source.Emit(RawInputEvent.KeyUp(25, VirtualKey.A));
+        Assert.AreEqual(2, recorder.CapturedEventCount);
         var first = await recorder.StopAsync();
         var second = await recorder.StopAsync();
 
@@ -34,6 +35,20 @@ public sealed class GlobalInputRecorderTests
         recorder.Start();
 
         Assert.Throws<InvalidOperationException>(recorder.Start);
+    }
+
+    [TestMethod]
+    public async Task IgnoredWindowHandle_IsForwardedAndLockedDuringRecording()
+    {
+        var source = new FakeRawInputSource();
+        await using var recorder = new GlobalInputRecorder(source);
+
+        recorder.IgnoredWindowHandle = new IntPtr(88);
+        recorder.Start();
+
+        Assert.AreEqual(new IntPtr(88), source.IgnoredWindowHandle);
+        Assert.Throws<InvalidOperationException>(
+            () => recorder.IgnoredWindowHandle = new IntPtr(99));
     }
 
     [TestMethod]
@@ -58,6 +73,8 @@ public sealed class GlobalInputRecorderTests
         public event EventHandler<RawInputEvent>? InputReceived;
 
         public event EventHandler? StopShortcutPressed;
+
+        public IntPtr IgnoredWindowHandle { get; set; }
 
         public int StartCount { get; private set; }
 

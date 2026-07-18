@@ -143,7 +143,10 @@ public partial class App : Application
                     LogLevel.Information,
                     "presets.repository.ready",
                     $"预设目录已就绪：{presetRepository.PresetsDirectory}");
-                MainWindow = new MainWindow(localizationService, presetRepository);
+                MainWindow = new MainWindow(
+                    localizationService,
+                    presetRepository,
+                    configuration.Recording);
             }
 
             MainWindow.Show();

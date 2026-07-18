@@ -3,7 +3,9 @@ using System.Windows;
 using System.Windows.Controls;
 using AutoFlow.App.Editor;
 using AutoFlow.App.Presets;
+using AutoFlow.App.Recording;
 using AutoFlow.App.ViewModels;
+using AutoFlow.Core.Configuration;
 using AutoFlow.Core.Automation.Presets;
 using AutoFlow.Core.Localization;
 using AutoFlow.Windows.Displays;
@@ -17,10 +19,12 @@ public partial class MainWindow : Window
 
     public MainWindow(
         ILocalizationService localizationService,
-        IPresetRepository presetRepository)
+        IPresetRepository presetRepository,
+        RecordingConfiguration recordingConfiguration)
     {
         ArgumentNullException.ThrowIfNull(localizationService);
         ArgumentNullException.ThrowIfNull(presetRepository);
+        ArgumentNullException.ThrowIfNull(recordingConfiguration);
 
         InitializeComponent();
         _closeCoordinator = new WindowCloseCoordinator(action =>
@@ -33,11 +37,16 @@ public partial class MainWindow : Window
             new DisplayMonitorService(),
             localizationService,
             new NativeWindowBoundsService());
+        var recordingWorkflowService = new WpfRecordingWorkflowService(
+            this,
+            localizationService,
+            recordingConfiguration);
         var presetWorkspace = new PresetWorkspaceViewModel(
             presetRepository,
             localizationService,
             interactionService,
-            coordinatePickerService);
+            coordinatePickerService,
+            recordingWorkflowService: recordingWorkflowService);
         DataContext = new MainViewModel(localizationService, presetWorkspace);
         Closing += OnClosing;
     }

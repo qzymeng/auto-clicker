@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Windows.Input;
 using AutoFlow.App.Editor;
+using AutoFlow.App.Recording;
 using AutoFlow.App.ViewModels;
 using AutoFlow.Core.Automation.Models;
 using AutoFlow.Core.Automation.Presets;
@@ -17,6 +18,7 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
     private readonly IPresetInteractionService _interactionService;
     private readonly ILocalizationService _localizationService;
     private readonly IPresetRepository _repository;
+    private readonly IRecordingWorkflowService? _recordingWorkflowService;
     private readonly TimeProvider _timeProvider;
     private ActionEditorViewModel? _editor;
     private string _statusMessage = string.Empty;
@@ -26,7 +28,8 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
         ILocalizationService localizationService,
         IPresetInteractionService interactionService,
         ICoordinatePickerService? coordinatePickerService = null,
-        TimeProvider? timeProvider = null)
+        TimeProvider? timeProvider = null,
+        IRecordingWorkflowService? recordingWorkflowService = null)
     {
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
         _localizationService = localizationService
@@ -34,6 +37,7 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
         _interactionService = interactionService
             ?? throw new ArgumentNullException(nameof(interactionService));
         _coordinatePickerService = coordinatePickerService;
+        _recordingWorkflowService = recordingWorkflowService;
         _timeProvider = timeProvider ?? TimeProvider.System;
 
         LibraryHeading = Get("PresetLibraryHeading");
@@ -48,6 +52,7 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
         PresetNameLabel = Get("PresetNameLabel");
         PresetDescriptionLabel = Get("PresetDescriptionLabel");
         UnsavedIndicatorText = Get("PresetUnsavedIndicator");
+        RecordButtonText = Get("RecordingStartButton");
 
         RefreshCommand = new AsyncRelayCommand(RefreshAsync);
         CreateNewCommand = new AsyncRelayCommand(CreateNewAsync);
@@ -57,6 +62,7 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
         SaveCommand = new AsyncRelayCommand(async () => await SaveCurrentAsync());
         ExportCommand = new AsyncRelayCommand(ExportCurrentAsync);
         BackCommand = new AsyncRelayCommand(async () => await TryLeaveEditorAsync());
+        RecordCommand = new AsyncRelayCommand(RecordCurrentAsync);
     }
 
     public ObservableCollection<PresetListItemViewModel> Presets { get; } = [];
@@ -129,6 +135,8 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
 
     public string UnsavedIndicatorText { get; }
 
+    public string RecordButtonText { get; }
+
     public ICommand RefreshCommand { get; }
 
     public ICommand CreateNewCommand { get; }
@@ -142,6 +150,8 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
     public ICommand ExportCommand { get; }
 
     public ICommand BackCommand { get; }
+
+    public ICommand RecordCommand { get; }
 
     public async Task RefreshAsync()
     {
@@ -368,6 +378,17 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
                 Get("PresetExportFailedFormat"),
                 exception.Message));
         }
+    }
+
+    internal async Task RecordCurrentAsync()
+    {
+        if (Editor is null || _recordingWorkflowService is null)
+        {
+            return;
+        }
+
+        await _recordingWorkflowService.RecordAsync(Editor, SaveCurrentAsync);
+        OnPropertyChanged(nameof(IsEditorDirty));
     }
 
     private ActionEditorViewModel CreateEditor(AutomationPreset preset)
