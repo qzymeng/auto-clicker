@@ -7,6 +7,12 @@
         ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner"
         TextOptions.TextFormattingMode="Display">
+    <Window.Resources>
+        <Style x:Key="NoClearTextBox" TargetType="TextBox">
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Padding" Value="4,2,24,2" />
+        </Style>
+    </Window.Resources>
     <Grid Margin="24">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -51,15 +57,13 @@
             <TextBlock Margin="0,0,0,4" Text="执行时间：" />
             <StackPanel Orientation="Horizontal">
                 <TextBox Width="60"
-                         Padding="4,2,22,2"
-                         VerticalContentAlignment="Center"
+                         Style="{StaticResource NoClearTextBox}"
                          Text="{Binding HourText, UpdateSourceTrigger=PropertyChanged}" />
                 <TextBlock Margin="6,0"
                            VerticalAlignment="Center"
                            Text=":" />
                 <TextBox Width="60"
-                         Padding="4,2,22,2"
-                         VerticalContentAlignment="Center"
+                         Style="{StaticResource NoClearTextBox}"
                          Text="{Binding MinuteText, UpdateSourceTrigger=PropertyChanged}" />
             </StackPanel>
         </StackPanel>
@@ -68,15 +72,15 @@
                     Margin="0,0,0,12"
                     Visibility="{Binding ShowDays, Converter={StaticResource BooleanToVisibilityConverter}}">
             <TextBlock Margin="0,0,0,4" Text="星期几：" />
-            <StackPanel Orientation="Horizontal">
-                <CheckBox Margin="0,0,8,0" Content="一" IsChecked="{Binding DayMon}" />
-                <CheckBox Margin="0,0,8,0" Content="二" IsChecked="{Binding DayTue}" />
-                <CheckBox Margin="0,0,8,0" Content="三" IsChecked="{Binding DayWed}" />
-                <CheckBox Margin="0,0,8,0" Content="四" IsChecked="{Binding DayThu}" />
-                <CheckBox Margin="0,0,8,0" Content="五" IsChecked="{Binding DayFri}" />
-                <CheckBox Margin="0,0,8,0" Content="六" IsChecked="{Binding DaySat}" />
-                <CheckBox Margin="0,0,8,0" Content="日" IsChecked="{Binding DaySun}" />
-            </StackPanel>
+            <WrapPanel>
+                <CheckBox Margin="0,0,12,4" Content="周一" IsChecked="{Binding DayMon}" />
+                <CheckBox Margin="0,0,12,4" Content="周二" IsChecked="{Binding DayTue}" />
+                <CheckBox Margin="0,0,12,4" Content="周三" IsChecked="{Binding DayWed}" />
+                <CheckBox Margin="0,0,12,4" Content="周四" IsChecked="{Binding DayThu}" />
+                <CheckBox Margin="0,0,12,4" Content="周五" IsChecked="{Binding DayFri}" />
+                <CheckBox Margin="0,0,12,4" Content="周六" IsChecked="{Binding DaySat}" />
+                <CheckBox Margin="0,0,12,4" Content="周日" IsChecked="{Binding DaySun}" />
+            </WrapPanel>
         </StackPanel>
 
         <StackPanel Grid.Row="5"
@@ -95,18 +99,15 @@
             <TextBlock Margin="0,0,0,4" Text="目标日期时间：" />
             <StackPanel Orientation="Horizontal">
                 <TextBox Width="120"
-                         Padding="4,2,22,2"
-                         VerticalContentAlignment="Center"
+                         Style="{StaticResource NoClearTextBox}"
                          Text="{Binding TargetDateText, UpdateSourceTrigger=PropertyChanged}" />
                 <TextBox Margin="8,0,0,0"
                          Width="60"
-                         Padding="4,2,22,2"
-                         VerticalContentAlignment="Center"
+                         Style="{StaticResource NoClearTextBox}"
                          Text="{Binding TargetHourText, UpdateSourceTrigger=PropertyChanged}" />
                 <TextBlock Margin="6,0" VerticalAlignment="Center" Text=":" />
                 <TextBox Width="60"
-                         Padding="4,2,22,2"
-                         VerticalContentAlignment="Center"
+                         Style="{StaticResource NoClearTextBox}"
                          Text="{Binding TargetMinuteText, UpdateSourceTrigger=PropertyChanged}" />
             </StackPanel>
         </StackPanel>

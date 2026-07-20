@@ -64,8 +64,8 @@ public static class ScheduleCalculator
             return false;
         }
 
-        // 到期窗口：目标时间前后 45 秒
-        return now >= target.AddSeconds(-45) && now <= target.AddSeconds(45);
+        // 到期窗口：目标时间前后 90 秒（覆盖 30 秒轮询间隔）
+        return now >= target.AddSeconds(-90) && now <= target.AddSeconds(90);
     }
 
     private static bool IsDueDaily(ScheduleConfiguration schedule, DateTimeOffset now)
@@ -73,9 +73,9 @@ public static class ScheduleCalculator
         var localNow = now.ToLocalTime();
         var targetTime = schedule.Time;
 
-        // 到期窗口：目标时间前后 45 秒
+        // 到期窗口：目标时间前后 90 秒（覆盖 30 秒轮询间隔）
         var diff = Math.Abs((localNow.TimeOfDay - targetTime.ToTimeSpan()).TotalSeconds);
-        if (diff > 45)
+        if (diff > 90)
         {
             return false;
         }
@@ -105,7 +105,7 @@ public static class ScheduleCalculator
 
         var targetTime = schedule.Time;
         var diff = Math.Abs((localNow.TimeOfDay - targetTime.ToTimeSpan()).TotalSeconds);
-        if (diff > 45)
+        if (diff > 90)
         {
             return false;
         }

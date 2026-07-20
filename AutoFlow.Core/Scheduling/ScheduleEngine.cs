@@ -74,6 +74,11 @@ public sealed class ScheduleEngine : IDisposable
             var now = _timeProvider.GetUtcNow();
             var schedules = await _repository.ListAsync().ConfigureAwait(false);
 
+            _logger?.Log(
+                LogLevel.Debug,
+                "schedule.poll",
+                $"调度轮询：{schedules.Count} 条调度，当前 UTC：{now:O}");
+
             foreach (var schedule in schedules)
             {
                 if (!ScheduleCalculator.IsDue(schedule, now))
