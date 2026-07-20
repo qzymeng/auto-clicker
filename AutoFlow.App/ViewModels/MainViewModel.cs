@@ -80,7 +80,7 @@ public sealed class MainViewModel : ObservableObject
     }
 
     public bool IsOverviewVisible =>
-        !IsPresetLibraryVisible && !IsPresetEditorVisible;
+        !IsPresetLibraryVisible && !IsPresetEditorVisible && !IsScheduleVisible;
 
     public bool IsPresetLibraryVisible =>
         PresetWorkspace is not null &&

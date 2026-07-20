@@ -119,7 +119,7 @@
                                 <CheckBox Grid.Column="2"
                                           Margin="16,0"
                                           VerticalAlignment="Center"
-                                          IsChecked="{Binding IsEnabled}"
+                                          IsChecked="{Binding IsEnabled, Mode=OneWay}"
                                           Command="{Binding DataContext.ToggleEnabledCommand, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
                                           CommandParameter="{Binding}" />
 

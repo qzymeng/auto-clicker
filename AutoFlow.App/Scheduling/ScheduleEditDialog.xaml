@@ -51,12 +51,14 @@
             <TextBlock Margin="0,0,0,4" Text="执行时间：" />
             <StackPanel Orientation="Horizontal">
                 <TextBox Width="60"
+                         Padding="4,2,22,2"
                          VerticalContentAlignment="Center"
                          Text="{Binding HourText, UpdateSourceTrigger=PropertyChanged}" />
                 <TextBlock Margin="6,0"
                            VerticalAlignment="Center"
                            Text=":" />
                 <TextBox Width="60"
+                         Padding="4,2,22,2"
                          VerticalContentAlignment="Center"
                          Text="{Binding MinuteText, UpdateSourceTrigger=PropertyChanged}" />
             </StackPanel>
@@ -82,6 +84,7 @@
                     Visibility="{Binding ShowInterval, Converter={StaticResource BooleanToVisibilityConverter}}">
             <TextBlock Margin="0,0,0,4" Text="间隔（分钟）：" />
             <TextBox Width="120"
+                     Padding="4,2,22,2"
                      VerticalContentAlignment="Center"
                      Text="{Binding IntervalMinutesText, UpdateSourceTrigger=PropertyChanged}" />
         </StackPanel>
@@ -92,14 +95,17 @@
             <TextBlock Margin="0,0,0,4" Text="目标日期时间：" />
             <StackPanel Orientation="Horizontal">
                 <TextBox Width="120"
+                         Padding="4,2,22,2"
                          VerticalContentAlignment="Center"
                          Text="{Binding TargetDateText, UpdateSourceTrigger=PropertyChanged}" />
                 <TextBox Margin="8,0,0,0"
                          Width="60"
+                         Padding="4,2,22,2"
                          VerticalContentAlignment="Center"
                          Text="{Binding TargetHourText, UpdateSourceTrigger=PropertyChanged}" />
                 <TextBlock Margin="6,0" VerticalAlignment="Center" Text=":" />
                 <TextBox Width="60"
+                         Padding="4,2,22,2"
                          VerticalContentAlignment="Center"
                          Text="{Binding TargetMinuteText, UpdateSourceTrigger=PropertyChanged}" />
             </StackPanel>
