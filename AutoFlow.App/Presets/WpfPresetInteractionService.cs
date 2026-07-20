@@ -109,6 +109,20 @@ public sealed class WpfPresetInteractionService : IPresetInteractionService
             MessageBoxImage.Warning) == MessageBoxResult.Yes;
     }
 
+    public bool ConfirmMonitorNotFound(string monitorName)
+    {
+        var message = string.Format(
+            System.Globalization.CultureInfo.CurrentCulture,
+            Get("ExecutionMonitorNotFoundConfirmFormat"),
+            monitorName);
+        return MessageBox.Show(
+            _owner,
+            message,
+            Get("ExecutionMonitorNotFoundTitle"),
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning) == MessageBoxResult.Yes;
+    }
+
     public void ShowError(string message)
     {
         MessageBox.Show(

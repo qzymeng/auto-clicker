@@ -547,6 +547,26 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
             return;
         }
 
+        var preset = Editor.Preset;
+        if (preset.TargetMode != TargetMode.WindowBound)
+        {
+            var currentMonitors = _executionWorkflowService.GetAvailableMonitors();
+            var missingMonitor = preset.Actions
+                .SelectMany(a => a is ActionGroup g ? g.Actions.Prepend(a) : new[] { a })
+                .OfType<AutoFlow.Core.Automation.Models.MouseAction>()
+                .SelectMany(m => new[] { m.Target, m.EndTarget })
+                .Where(t => t is not null && t.CoordinateSpace == CoordinateSpace.Monitor)
+                .Select(t => t!.MonitorDeviceName)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .FirstOrDefault(name => !currentMonitors.Any(
+                    m => string.Equals(m.DeviceName, name, StringComparison.OrdinalIgnoreCase)));
+            if (missingMonitor is not null &&
+                !_interactionService.ConfirmMonitorNotFound(missingMonitor))
+            {
+                return;
+            }
+        }
+
         _executionNotice = Editor.IsDirty
             ? Get("ExecutionUnsavedVersionNotice")
             : string.Empty;
@@ -555,9 +575,18 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
         try
         {
             var result = await _executionWorkflowService.StartAsync(
-                Editor.Preset,
+                preset,
                 confirmInfiniteGroupRisk: hasInfiniteRisk,
                 isUnsavedVersion: Editor.IsDirty);
+            if (!result.Succeeded && !result.WasStopped)
+            {
+                var message = string.Format(
+                    CultureInfo.CurrentCulture,
+                    Get("ExecutionFailedNoticeFormat"),
+                    result.ErrorMessage);
+                _interactionService.ShowError(message);
+            }
+
             _executionNotice = result.Succeeded
                 ? Get("ExecutionCompletedNotice")
                 : result.WasStopped

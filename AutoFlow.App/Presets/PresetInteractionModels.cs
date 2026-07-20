@@ -25,6 +25,8 @@ public interface IPresetInteractionService
 
     bool ConfirmInfiniteExecutionRisk();
 
+    bool ConfirmMonitorNotFound(string monitorName);
+
     void ShowError(string message);
 
     void ShowInformation(string message);

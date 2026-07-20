@@ -19,6 +19,7 @@ public sealed class ActionEditorViewModel : ObservableObject
     private readonly ICoordinatePickerService? _coordinatePickerService;
     private readonly IWindowTargetPickerService? _windowTargetPickerService;
     private readonly IActionCoordinateVisualizationService? _coordinateVisualizationService;
+    private readonly IDisplayMonitorService? _displayMonitorService;
     private readonly AutomationPresetValidator _validator = new();
     private readonly Dictionary<EditorActionKind, int> _nextActionNumbers = [];
     private readonly RelayCommand _deleteCommand;
@@ -57,6 +58,7 @@ public sealed class ActionEditorViewModel : ObservableObject
             : coordinatePickerService;
         _windowTargetPickerService = windowTargetPickerService;
         _coordinateVisualizationService = coordinateVisualizationService;
+        _displayMonitorService = displayMonitorService;
         _presetName = preset.Name;
         _presetDescription = preset.Description ?? string.Empty;
 
@@ -993,7 +995,8 @@ public sealed class ActionEditorViewModel : ObservableObject
 
     private void RefreshValidation()
     {
-        var result = _validator.Validate(Preset);
+        var monitors = _displayMonitorService?.GetMonitors();
+        var result = _validator.Validate(Preset, monitors);
         ValidationMessages.Clear();
 
         var items = EnumerateEditorItems().ToArray();

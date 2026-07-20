@@ -4,6 +4,7 @@ using AutoFlow.App.Editor;
 using AutoFlow.App.Execution;
 using AutoFlow.Core.Automation.Models;
 using AutoFlow.Core.Automation.Presets;
+using AutoFlow.Core.Displays;
 using AutoFlow.Infrastructure.Localization;
 using AutoFlow.Core.Execution;
 
@@ -252,6 +253,9 @@ public sealed class PresetWorkspaceViewModelTests
 
         public bool IsActive => Snapshot.State == ExecutionState.Running;
 
+        public IReadOnlyList<DisplayMonitorSnapshot> GetAvailableMonitors() =>
+            [new("DISPLAY", 0, 0, 1920, 1080, 96, 96)];
+
         public Task<ExecutionResult> StartAsync(
             AutomationPreset preset,
             bool confirmInfiniteGroupRisk,
@@ -317,6 +321,8 @@ public sealed class PresetWorkspaceViewModelTests
         }
 
         public bool ConfirmInfiniteExecutionRisk() => true;
+
+        public bool ConfirmMonitorNotFound(string monitorName) => true;
 
         public void ShowError(string message)
         {

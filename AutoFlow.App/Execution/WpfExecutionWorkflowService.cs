@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Threading;
 using AutoFlow.Core.Automation.Models;
+using AutoFlow.Core.Configuration;
 using AutoFlow.Core.Displays;
 using AutoFlow.Core.Execution;
 using AutoFlow.Core.Input;
@@ -11,10 +12,14 @@ using AutoFlow.Windows.Displays;
 using AutoFlow.Windows.Execution;
 using AutoFlow.Windows.Input;
 using AutoFlow.Windows.Windows;
+using AutoFlow.Storage.Logging;
 
 namespace AutoFlow.App.Execution;
 
-public sealed class WpfExecutionWorkflowService : IExecutionWorkflowService, IExecutionActionLifecycle
+public sealed class WpfExecutionWorkflowService :
+    IExecutionWorkflowService,
+    IExecutionActionLifecycle,
+    IExecutionFailureArtifactService
 {
     private readonly Window _owner;
     private readonly IDisplayMonitorService _displayMonitorService;
@@ -23,6 +28,9 @@ public sealed class WpfExecutionWorkflowService : IExecutionWorkflowService, IEx
     private readonly Dispatcher _dispatcher;
     private readonly DispatcherTimer _timer;
     private readonly ILocalizationService _localizationService;
+    private readonly LogConfiguration _logConfiguration;
+    private readonly IVirtualDesktopCaptureService _desktopCaptureService;
+    private readonly string _executionsRoot;
     private readonly NativeWindowBoundsService _windowBoundsService = new();
     private readonly NativeNoActivateWindowService _noActivateWindowService = new();
     private AutomationExecutionEngine? _engine;
@@ -32,6 +40,7 @@ public sealed class WpfExecutionWorkflowService : IExecutionWorkflowService, IEx
     private bool _statusHiddenForAction;
     private bool _ownerIsClosing;
     private string? _executionNotice;
+    private LocalExecutionLogSession? _executionLogSession;
 
     public WpfExecutionWorkflowService(
         Window owner,
@@ -39,7 +48,10 @@ public sealed class WpfExecutionWorkflowService : IExecutionWorkflowService, IEx
         IWindowCatalogService windowCatalogService,
         IAutoFlowLogger logger,
         ILocalizationService localizationService,
-        Dispatcher dispatcher)
+        Dispatcher dispatcher,
+        LogConfiguration logConfiguration,
+        IVirtualDesktopCaptureService? desktopCaptureService = null,
+        string? executionsRoot = null)
     {
         _owner = owner ?? throw new ArgumentNullException(nameof(owner));
         _displayMonitorService = displayMonitorService
@@ -49,6 +61,12 @@ public sealed class WpfExecutionWorkflowService : IExecutionWorkflowService, IEx
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _localizationService = localizationService
             ?? throw new ArgumentNullException(nameof(localizationService));
+        _logConfiguration = logConfiguration
+            ?? throw new ArgumentNullException(nameof(logConfiguration));
+        _desktopCaptureService = desktopCaptureService
+            ?? new GdiVirtualDesktopCaptureService();
+        _executionsRoot = executionsRoot
+            ?? LocalExecutionLogSession.GetDefaultExecutionsRoot();
         _dispatcher = dispatcher ?? throw new ArgumentNullException(nameof(dispatcher));
         _timer = new DispatcherTimer(
             TimeSpan.FromMilliseconds(250),
@@ -76,6 +94,9 @@ public sealed class WpfExecutionWorkflowService : IExecutionWorkflowService, IEx
         ExecutionState.WaitingForTarget or
         ExecutionState.Stopping;
 
+    public IReadOnlyList<DisplayMonitorSnapshot> GetAvailableMonitors() =>
+        _displayMonitorService.GetMonitors();
+
     public async Task<ExecutionResult> StartAsync(
         AutomationPreset preset,
         bool confirmInfiniteGroupRisk,
@@ -90,6 +111,8 @@ public sealed class WpfExecutionWorkflowService : IExecutionWorkflowService, IEx
 
         try
         {
+            var executionId = Guid.NewGuid();
+            PrepareExecutionLogging(preset, executionId);
             _activeMonitors = _displayMonitorService.GetMonitors();
             _executionNotice = isUnsavedVersion
                 ? _localizationService.GetString("ExecutionUnsavedVersionNotice")
@@ -104,6 +127,7 @@ public sealed class WpfExecutionWorkflowService : IExecutionWorkflowService, IEx
                 preset,
                 new ExecutionRunOptions
                 {
+                    ExecutionId = executionId,
                     ConfirmInfiniteGroupWithFollowingActions = confirmInfiniteGroupRisk
                 },
                 cancellationToken);
@@ -126,6 +150,24 @@ public sealed class WpfExecutionWorkflowService : IExecutionWorkflowService, IEx
             _activeResolver = null;
             _activeMonitors = [];
             _statusHiddenForAction = false;
+            if (_executionLogSession is not null)
+            {
+                try
+                {
+                    await _executionLogSession.DisposeAsync();
+                }
+                catch (Exception exception)
+                {
+                    _logger.Log(
+                        LogLevel.Warning,
+                        "execution.log-session-close-failed",
+                        exception.Message,
+                        exception);
+                }
+
+                _executionLogSession = null;
+            }
+
             RestoreOwner();
         }
     }
@@ -153,7 +195,7 @@ public sealed class WpfExecutionWorkflowService : IExecutionWorkflowService, IEx
         {
             path = ResolveActionPath(action, _activeResolver);
         }
-        catch (ExecutionTargetUnavailableException)
+        catch (Exception)
         {
             path = [];
         }
@@ -206,6 +248,80 @@ public sealed class WpfExecutionWorkflowService : IExecutionWorkflowService, IEx
         }, DispatcherPriority.Send);
     }
 
+    public async ValueTask CaptureAsync(
+        ExecutionFailureContext context,
+        CancellationToken cancellationToken = default)
+    {
+        var session = _executionLogSession;
+        if (session is null)
+        {
+            _logger.Log(
+                LogLevel.Warning,
+                "execution.failure-screenshot-skipped-no-session",
+                "跳过失败截图：执行日志会话未创建。");
+            return;
+        }
+
+        _logger.Log(
+            LogLevel.Information,
+            "execution.failure-screenshot-starting",
+            $"开始截取失败截图，动作序号：{context.ActionIndex}。");
+
+        var restoreWindow = false;
+        try
+        {
+            await _dispatcher.InvokeAsync(() =>
+            {
+                restoreWindow = _statusWindow?.IsVisible == true;
+                if (restoreWindow)
+                {
+                    _statusWindow?.HideForAction();
+                }
+            }, DispatcherPriority.Send);
+
+            await Task.Delay(60, cancellationToken).ConfigureAwait(false);
+            var image = _desktopCaptureService.Capture();
+            _logger.Log(
+                LogLevel.Information,
+                "execution.failure-screenshot-captured",
+                $"虚拟桌面捕获完成，尺寸：{image.Width}x{image.Height}。");
+            var path = session.CreateFailureScreenshotPath(context.ActionIndex);
+            WpfPngScreenshotWriter.Save(image, path);
+            _logger.Log(
+                LogLevel.Information,
+                "execution.failure-screenshot-created",
+                $"动作失败截图已保存：{path}");
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            _logger.Log(
+                LogLevel.Error,
+                "execution.failure-screenshot-failed",
+                $"失败截图保存异常：{exception.GetType().Name}: {exception.Message}",
+                exception);
+        }
+        finally
+        {
+            if (restoreWindow)
+            {
+                try
+                {
+                    await _dispatcher.InvokeAsync(
+                        () => _statusWindow?.RestoreAfterAction(),
+                        DispatcherPriority.Send);
+                }
+                catch (Exception restoreException)
+                {
+                    _logger.Log(
+                        LogLevel.Warning,
+                        "execution.status-window-restore-failed",
+                        $"恢复执行浮窗失败：{restoreException.Message}",
+                        restoreException);
+                }
+            }
+        }
+    }
+
     private AutomationExecutionEngine CreateEngine(AutomationPreset preset)
     {
         ITargetPositionResolver resolver = preset.TargetMode == TargetMode.WindowBound
@@ -230,7 +346,45 @@ public sealed class WpfExecutionWorkflowService : IExecutionWorkflowService, IEx
             targetAvailabilityService: new WindowExecutionTargetAvailabilityService(
                 _windowCatalogService,
                 resolver),
-            actionLifecycle: this);
+            actionLifecycle: this,
+            observer: _executionLogSession,
+            failureArtifactService: this);
+    }
+
+    private void PrepareExecutionLogging(AutomationPreset preset, Guid executionId)
+    {
+        try
+        {
+            var cleanup = new ExecutionLogCleanupService().Clean(
+                _executionsRoot,
+                _logConfiguration,
+                DateTimeOffset.UtcNow);
+            if (cleanup.DeletedExecutionDirectories > 0 || cleanup.DeletedScreenshots > 0)
+            {
+                _logger.Log(
+                    LogLevel.Information,
+                    "execution.logs-cleaned",
+                    $"已清理 {cleanup.DeletedExecutionDirectories} 个过期执行目录和 {cleanup.DeletedScreenshots} 张超量截图。");
+            }
+
+            _executionLogSession = new LocalExecutionLogSession(
+                _executionsRoot,
+                preset,
+                executionId);
+            _logger.Log(
+                LogLevel.Information,
+                "execution.log-session-created",
+                $"执行日志目录：{_executionLogSession.DirectoryPath}");
+        }
+        catch (Exception exception)
+        {
+            _executionLogSession = null;
+            _logger.Log(
+                LogLevel.Warning,
+                "execution.log-session-create-failed",
+                exception.Message,
+                exception);
+        }
     }
 
     private AutomationExecutionEngine RequireEngine() =>

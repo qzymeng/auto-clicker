@@ -26,11 +26,13 @@ public partial class MainWindow : Window
         ILocalizationService localizationService,
         IPresetRepository presetRepository,
         RecordingConfiguration recordingConfiguration,
+        LogConfiguration logConfiguration,
         IAutoFlowLogger logger)
     {
         ArgumentNullException.ThrowIfNull(localizationService);
         ArgumentNullException.ThrowIfNull(presetRepository);
         ArgumentNullException.ThrowIfNull(recordingConfiguration);
+        ArgumentNullException.ThrowIfNull(logConfiguration);
         ArgumentNullException.ThrowIfNull(logger);
 
         InitializeComponent();
@@ -71,7 +73,8 @@ public partial class MainWindow : Window
             windowCatalogService,
             logger,
             localizationService,
-            Dispatcher);
+            Dispatcher,
+            logConfiguration);
         var presetWorkspace = new PresetWorkspaceViewModel(
             presetRepository,
             localizationService,

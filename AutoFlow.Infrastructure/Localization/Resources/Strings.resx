@@ -138,6 +138,9 @@
   <data name="ExecutionCompletedNotice" xml:space="preserve"><value>任务执行完成。</value></data>
   <data name="ExecutionStoppedNotice" xml:space="preserve"><value>任务已停止。</value></data>
   <data name="ExecutionFailedNoticeFormat" xml:space="preserve"><value>任务执行失败：{0}</value></data>
+  <data name="ExecutionMonitorNotFoundFormat" xml:space="preserve"><value>录制时的显示器 '{0}' 已不可用，请重新选择动作位置后再执行。</value></data>
+  <data name="ExecutionMonitorNotFoundTitle" xml:space="preserve"><value>显示器不可用</value></data>
+  <data name="ExecutionMonitorNotFoundConfirmFormat" xml:space="preserve"><value>录制时的显示器 '{0}' 已不可用，仍要继续执行吗？</value></data>
   <data name="ExecutionInfiniteRiskTitle" xml:space="preserve"><value>确认无限循环风险</value></data>
   <data name="ExecutionInfiniteRiskMessage" xml:space="preserve"><value>无限循环分组之后存在不可到达动作。仍要开始执行吗？</value></data>
   <data name="TaskStatusExecutionFormat" xml:space="preserve"><value>当前任务：{0} · {1}</value></data>

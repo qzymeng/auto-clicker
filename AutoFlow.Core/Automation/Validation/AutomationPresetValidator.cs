@@ -1,4 +1,5 @@
 using AutoFlow.Core.Automation.Models;
+using AutoFlow.Core.Displays;
 
 namespace AutoFlow.Core.Automation.Validation;
 
@@ -6,7 +7,9 @@ public sealed class AutomationPresetValidator
 {
     public const string InfiniteGroupBlocksFollowingCode = "infinite-group-blocks-following";
 
-    public AutomationValidationResult Validate(AutomationPreset preset)
+    public AutomationValidationResult Validate(
+        AutomationPreset preset,
+        IReadOnlyList<DisplayMonitorSnapshot>? availableMonitors = null)
     {
         ArgumentNullException.ThrowIfNull(preset);
         var result = new AutomationValidationResult();
@@ -23,7 +26,7 @@ public sealed class AutomationPresetValidator
         }
 
         ValidateLoop(preset.Loop, "预设", null, result);
-        ValidateTargetConfiguration(preset, result);
+        ValidateTargetConfiguration(preset, availableMonitors, result);
 
         if (preset.Actions.Count == 0 && preset.Loop.Mode is LoopMode.Infinite or LoopMode.Duration)
         {
@@ -63,6 +66,7 @@ public sealed class AutomationPresetValidator
 
     private static void ValidateTargetConfiguration(
         AutomationPreset preset,
+        IReadOnlyList<DisplayMonitorSnapshot>? availableMonitors,
         AutomationValidationResult result)
     {
         if (!Enum.IsDefined(preset.TargetMode))
@@ -72,6 +76,7 @@ public sealed class AutomationPresetValidator
         }
 
         ValidateCoordinateSpaces(preset, result);
+        ValidateMonitorAvailability(preset, availableMonitors, result);
 
         if (preset.TargetMode == TargetMode.GlobalScreen)
         {
@@ -120,6 +125,35 @@ public sealed class AutomationPresetValidator
                         : "当前目标模式需要使用显示器坐标，请重新选择动作位置。",
                     actionId);
             }
+        }
+    }
+
+    private static void ValidateMonitorAvailability(
+        AutomationPreset preset,
+        IReadOnlyList<DisplayMonitorSnapshot>? availableMonitors,
+        AutomationValidationResult result)
+    {
+        if (availableMonitors is null || availableMonitors.Count == 0 ||
+            preset.TargetMode == TargetMode.WindowBound)
+        {
+            return;
+        }
+
+        var missingNames = EnumerateTargetPositions(preset.Actions)
+            .Where(pair => pair.Position.CoordinateSpace == CoordinateSpace.Monitor &&
+                           !string.IsNullOrWhiteSpace(pair.Position.MonitorDeviceName))
+            .Select(pair => (pair.Position.MonitorDeviceName, pair.ActionId))
+            .Distinct()
+            .Where(pair => !availableMonitors.Any(m =>
+                string.Equals(m.DeviceName, pair.MonitorDeviceName, StringComparison.OrdinalIgnoreCase)))
+            .ToArray();
+
+        foreach (var (monitorName, actionId) in missingNames)
+        {
+            result.AddError(
+                "monitor-not-available",
+                $"显示器 '{monitorName}' 已不可用，请重新选择位置。",
+                actionId);
         }
     }
 

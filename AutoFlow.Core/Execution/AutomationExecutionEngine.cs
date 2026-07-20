@@ -16,6 +16,9 @@ public sealed class AutomationExecutionEngine
     private readonly IAutoFlowLogger? _logger;
     private readonly IExecutionTargetAvailabilityService _targetAvailabilityService;
     private readonly IExecutionActionLifecycle _actionLifecycle;
+    private readonly IExecutionObserver _observer;
+    private readonly IExecutionFailureArtifactService _failureArtifactService;
+    private readonly TimeProvider _timeProvider;
     private readonly ExecutionGate _gate = new();
     private CancellationTokenSource? _executionCancellation;
     private Task<ExecutionResult>? _activeTask;
@@ -25,6 +28,8 @@ public sealed class AutomationExecutionEngine
     private int _executedActionCount;
     private int _failedActionCount;
     private string? _statusMessage;
+    private DateTimeOffset? _userPauseStartedAt;
+    private DateTimeOffset? _targetWaitStartedAt;
 
     public AutomationExecutionEngine(
         ActionExecutorRegistry executorRegistry,
@@ -33,7 +38,10 @@ public sealed class AutomationExecutionEngine
         Random? random = null,
         IAutoFlowLogger? logger = null,
         IExecutionTargetAvailabilityService? targetAvailabilityService = null,
-        IExecutionActionLifecycle? actionLifecycle = null)
+        IExecutionActionLifecycle? actionLifecycle = null,
+        IExecutionObserver? observer = null,
+        IExecutionFailureArtifactService? failureArtifactService = null,
+        TimeProvider? timeProvider = null)
     {
         _executorRegistry = executorRegistry
             ?? throw new ArgumentNullException(nameof(executorRegistry));
@@ -44,6 +52,10 @@ public sealed class AutomationExecutionEngine
         _targetAvailabilityService = targetAvailabilityService
             ?? new AlwaysAvailableExecutionTargetService();
         _actionLifecycle = actionLifecycle ?? new NullExecutionActionLifecycle();
+        _observer = observer ?? new NullExecutionObserver();
+        _failureArtifactService = failureArtifactService
+            ?? new NullExecutionFailureArtifactService();
+        _timeProvider = timeProvider ?? TimeProvider.System;
     }
 
     public event EventHandler<ExecutionSnapshot>? SnapshotChanged;
@@ -112,12 +124,15 @@ public sealed class AutomationExecutionEngine
             _executedActionCount = 0;
             _failedActionCount = 0;
             _statusMessage = null;
+            _userPauseStartedAt = null;
+            _targetWaitStartedAt = null;
             _state = ExecutionState.Starting;
 
             AutomationExecutionContext? context = null;
             context = new AutomationExecutionContext(
                 preset,
-                (duration, token) => DelayWithPauseAsync(context!, duration, token));
+                (duration, token) => DelayWithPauseAsync(context!, duration, token),
+                options.ExecutionId);
             context.State = ExecutionState.Starting;
             _context = context;
 
@@ -140,8 +155,10 @@ public sealed class AutomationExecutionEngine
 
             _gate.Pause();
             SetStateUnsafe(ExecutionState.Paused);
+            _userPauseStartedAt = _timeProvider.GetUtcNow();
         }
 
+        RecordEvent(ExecutionEventKind.UserPauseStarted);
         PublishSnapshot();
     }
 
@@ -158,6 +175,7 @@ public sealed class AutomationExecutionEngine
             SetStateUnsafe(ExecutionState.Running);
         }
 
+        RecordPauseEnded();
         PublishSnapshot();
     }
 
@@ -206,6 +224,13 @@ public sealed class AutomationExecutionEngine
         try
         {
             SetState(options.StartPaused ? ExecutionState.Paused : ExecutionState.Running);
+            if (options.StartPaused)
+            {
+                _userPauseStartedAt = _timeProvider.GetUtcNow();
+                RecordEvent(ExecutionEventKind.UserPauseStarted);
+            }
+
+            RecordEvent(ExecutionEventKind.TaskStarted);
             Log(LogLevel.Information, "execution.started", $"任务 {context.Preset.Name} 已开始。");
 
             await ExecuteLoopAsync(
@@ -215,18 +240,21 @@ public sealed class AutomationExecutionEngine
                 cancellationToken).ConfigureAwait(false);
 
             SetState(ExecutionState.Completed);
+            RecordEvent(ExecutionEventKind.TaskCompleted);
             Log(LogLevel.Information, "execution.completed", $"任务 {context.Preset.Name} 已完成。");
             return CreateResult(context, ExecutionState.Completed, wasStopped: false);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             SetState(ExecutionState.Completed);
+            RecordEvent(ExecutionEventKind.TaskStopped);
             Log(LogLevel.Information, "execution.stopped", $"任务 {context.Preset.Name} 已停止。");
             return CreateResult(context, ExecutionState.Completed, wasStopped: true);
         }
         catch (ActionExecutionFailedException exception)
         {
             SetState(ExecutionState.Failed);
+            RecordEvent(ExecutionEventKind.TaskFailed, message: exception.Message);
             Log(LogLevel.Error, "execution.failed", exception.Message, exception);
             return CreateResult(
                 context,
@@ -238,6 +266,7 @@ public sealed class AutomationExecutionEngine
         catch (Exception exception)
         {
             SetState(ExecutionState.Failed);
+            RecordEvent(ExecutionEventKind.TaskFailed, message: exception.Message);
             Log(LogLevel.Critical, "execution.crashed", exception.Message, exception);
             return CreateResult(
                 context,
@@ -337,6 +366,7 @@ public sealed class AutomationExecutionEngine
 
         context.CurrentActionIndex = _executedActionCount + 1;
         context.CurrentActionName = action.Name;
+        RecordEvent(ExecutionEventKind.ActionStarted, action);
         PublishSnapshot();
 
         try
@@ -407,6 +437,7 @@ public sealed class AutomationExecutionEngine
 
             if (result.Succeeded)
             {
+                RecordEvent(ExecutionEventKind.ActionSucceeded, action, retryCount);
                 Log(LogLevel.Debug, "action.completed", $"动作 {action.Name} 已完成。");
                 return;
             }
@@ -415,6 +446,11 @@ public sealed class AutomationExecutionEngine
                 retryCount < action.FailurePolicy.MaximumRetries)
             {
                 retryCount++;
+                RecordEvent(
+                    ExecutionEventKind.ActionRetrying,
+                    action,
+                    retryCount,
+                    result.ErrorMessage);
                 Log(
                     LogLevel.Warning,
                     "action.retry",
@@ -433,6 +469,17 @@ public sealed class AutomationExecutionEngine
 
             if (shouldSkip)
             {
+                RecordEvent(
+                    ExecutionEventKind.ActionSkipped,
+                    action,
+                    retryCount,
+                    result.ErrorMessage);
+                await CaptureFailureArtifactAsync(
+                    action,
+                    context,
+                    retryCount,
+                    result.ErrorMessage,
+                    cancellationToken).ConfigureAwait(false);
                 Log(
                     LogLevel.Warning,
                     "action.skipped",
@@ -441,6 +488,17 @@ public sealed class AutomationExecutionEngine
                 return;
             }
 
+            RecordEvent(
+                ExecutionEventKind.ActionFailed,
+                action,
+                retryCount,
+                result.ErrorMessage);
+            await CaptureFailureArtifactAsync(
+                action,
+                context,
+                retryCount,
+                result.ErrorMessage,
+                cancellationToken).ConfigureAwait(false);
             throw new ActionExecutionFailedException(action, result);
         }
     }
@@ -466,25 +524,120 @@ public sealed class AutomationExecutionEngine
 
         if (State == ExecutionState.WaitingForTarget)
         {
+            var durationMs = _targetWaitStartedAt is { } startedAt
+                ? (long)Math.Max(0, (_timeProvider.GetUtcNow() - startedAt).TotalMilliseconds)
+                : 0;
             lock (_sync)
             {
                 _statusMessage = null;
+                _targetWaitStartedAt = null;
                 SetStateUnsafe(ExecutionState.Running);
             }
 
+            RecordEvent(ExecutionEventKind.TargetWaitEnded, durationMs: durationMs);
             PublishSnapshot();
         }
     }
 
     private void SetWaitingState(string? reason)
     {
+        var startedWaiting = false;
         lock (_sync)
         {
+            if (_state != ExecutionState.WaitingForTarget)
+            {
+                _targetWaitStartedAt = _timeProvider.GetUtcNow();
+                startedWaiting = true;
+            }
+
             _statusMessage = reason;
             SetStateUnsafe(ExecutionState.WaitingForTarget);
         }
 
+        if (startedWaiting)
+        {
+            RecordEvent(ExecutionEventKind.TargetWaitStarted, message: reason);
+        }
+
         PublishSnapshot();
+    }
+
+    private async ValueTask CaptureFailureArtifactAsync(
+        AutomationAction action,
+        AutomationExecutionContext context,
+        int retryCount,
+        string? errorMessage,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _failureArtifactService.CaptureAsync(
+                new ExecutionFailureContext(
+                    context.ExecutionId,
+                    context.Preset.Id,
+                    context.Preset.Name,
+                    action.Id,
+                    context.CurrentActionIndex,
+                    action.Name,
+                    action.Type,
+                    retryCount,
+                    errorMessage),
+                cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception exception)
+        {
+            Log(LogLevel.Warning, "execution.failure-artifact-failed", exception.Message, exception);
+        }
+    }
+
+    private void RecordPauseEnded()
+    {
+        var startedAt = _userPauseStartedAt;
+        _userPauseStartedAt = null;
+        var durationMs = startedAt is null
+            ? 0
+            : (long)Math.Max(0, (_timeProvider.GetUtcNow() - startedAt.Value).TotalMilliseconds);
+        RecordEvent(ExecutionEventKind.UserPauseEnded, durationMs: durationMs);
+    }
+
+    private void RecordEvent(
+        ExecutionEventKind kind,
+        AutomationAction? action = null,
+        int retryCount = 0,
+        string? message = null,
+        long? durationMs = null)
+    {
+        var context = _context;
+        if (context is null)
+        {
+            return;
+        }
+
+        try
+        {
+            _observer.Record(new ExecutionEvent(
+                _timeProvider.GetUtcNow(),
+                kind,
+                context.ExecutionId,
+                context.Preset.Id,
+                context.Preset.Name,
+                action?.Id,
+                action is null ? null : context.CurrentActionIndex,
+                action?.Name,
+                action?.Type,
+                retryCount,
+                durationMs,
+                message,
+                context.CurrentLoopIndex));
+        }
+        catch (Exception exception)
+        {
+            Log(LogLevel.Warning, "execution.observer-failed", exception.Message, exception);
+        }
     }
 
     private async Task ExecuteWaitAsync(

@@ -9,11 +9,12 @@ public sealed class AutomationExecutionContext
 
     internal AutomationExecutionContext(
         AutomationPreset preset,
-        Func<TimeSpan, CancellationToken, Task> delayAsync)
+        Func<TimeSpan, CancellationToken, Task> delayAsync,
+        Guid? executionId = null)
     {
         Preset = preset ?? throw new ArgumentNullException(nameof(preset));
         _delayAsync = delayAsync ?? throw new ArgumentNullException(nameof(delayAsync));
-        ExecutionId = Guid.NewGuid();
+        ExecutionId = executionId ?? Guid.NewGuid();
         Stopwatch = Stopwatch.StartNew();
     }
 

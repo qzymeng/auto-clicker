@@ -99,9 +99,22 @@ public sealed class ActionCoordinateVisualizationSession
 
         var monitor = _monitors.FirstOrDefault(candidate =>
             string.Equals(candidate.DeviceName, position.MonitorDeviceName, StringComparison.OrdinalIgnoreCase));
+
+        // 名称不匹配时，尝试通过坐标推断：计算屏幕点是否落在某显示器范围内
         if (monitor is null)
         {
-            throw new InvalidOperationException($"Display monitor '{position.MonitorDeviceName}' was not found.");
+            monitor = _monitors.FirstOrDefault(candidate =>
+            {
+                var screenX = candidate.Left + position.X;
+                var screenY = candidate.Top + position.Y;
+                return _monitors.Any(m => m.Contains(screenX, screenY));
+            });
+        }
+
+        if (monitor is null)
+        {
+            throw new InvalidOperationException(
+                $"显示器 '{position.MonitorDeviceName}' 已不可用，请重新选择位置。");
         }
 
         return new ScreenPoint(monitor.Left + position.X, monitor.Top + position.Y);

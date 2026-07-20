@@ -147,6 +147,7 @@ public partial class App : Application
                     localizationService,
                     presetRepository,
                     configuration.Recording,
+                    configuration.Logs,
                     logger);
             }
 

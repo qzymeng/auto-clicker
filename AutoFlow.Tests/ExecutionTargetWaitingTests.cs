@@ -11,7 +11,12 @@ public sealed class ExecutionTargetWaitingTests
     {
         var availability = new SequenceTargetAvailability(false, false, true);
         var executor = new DelegateActionExecutor();
-        var engine = CreateEngine(executor, availability, new FakeExecutionClock());
+        var observer = new CollectingObserver();
+        var engine = CreateEngine(
+            executor,
+            availability,
+            new FakeExecutionClock(),
+            observer);
         var states = new List<ExecutionState>();
         engine.SnapshotChanged += (_, snapshot) => states.Add(snapshot.State);
 
@@ -21,6 +26,12 @@ public sealed class ExecutionTargetWaitingTests
         Assert.AreEqual(1, executor.CallCount);
         Assert.AreEqual(1, result.ExecutedActionCount);
         CollectionAssert.Contains(states, ExecutionState.WaitingForTarget);
+        CollectionAssert.Contains(
+            observer.Events.Select(item => item.Kind).ToArray(),
+            ExecutionEventKind.TargetWaitStarted);
+        CollectionAssert.Contains(
+            observer.Events.Select(item => item.Kind).ToArray(),
+            ExecutionEventKind.TargetWaitEnded);
     }
 
     [TestMethod]
@@ -70,11 +81,13 @@ public sealed class ExecutionTargetWaitingTests
     private static AutomationExecutionEngine CreateEngine(
         IActionExecutor executor,
         IExecutionTargetAvailabilityService availability,
-        IExecutionClock clock) => new(
+        IExecutionClock clock,
+        IExecutionObserver? observer = null) => new(
             new ActionExecutorRegistry([executor]),
             clock: clock,
             random: new Random(42),
-            targetAvailabilityService: availability);
+            targetAvailabilityService: availability,
+            observer: observer);
 
     private static AutomationPreset CreatePreset() =>
         AutomationPresetValidatorTests.CreatePreset(
@@ -93,5 +106,12 @@ public sealed class ExecutionTargetWaitingTests
                 ? TargetAvailability.Available
                 : TargetAvailability.Unavailable("目标窗口不可用");
         }
+    }
+
+    private sealed class CollectingObserver : IExecutionObserver
+    {
+        public List<ExecutionEvent> Events { get; } = [];
+
+        public void Record(ExecutionEvent executionEvent) => Events.Add(executionEvent);
     }
 }
