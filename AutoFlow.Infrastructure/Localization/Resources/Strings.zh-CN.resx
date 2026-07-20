@@ -18,7 +18,14 @@
   <data name="PresetsTitle" xml:space="preserve"><value>预设</value></data>
   <data name="PresetsDescription" xml:space="preserve"><value>管理、创建和导入自动化预设。此功能将在后续步骤实现。</value></data>
   <data name="SchedulesTitle" xml:space="preserve"><value>定时任务</value></data>
-  <data name="SchedulesDescription" xml:space="preserve"><value>安排预设在指定时间运行。此功能将在后续步骤实现。</value></data>
+  <data name="SchedulesDescription" xml:space="preserve"><value>安排预设在指定时间自动运行。</value></data>
+  <data name="SchedulePageHeading" xml:space="preserve"><value>定时任务</value></data>
+  <data name="SchedulePageDescription" xml:space="preserve"><value>设置预设在每天、每周、指定日期或固定间隔自动运行。</value></data>
+  <data name="ScheduleNewButton" xml:space="preserve"><value>新建定时任务</value></data>
+  <data name="ScheduleNewTitle" xml:space="preserve"><value>新建定时任务</value></data>
+  <data name="ScheduleEditTitle" xml:space="preserve"><value>编辑定时任务</value></data>
+  <data name="ScheduleEmptyTitle" xml:space="preserve"><value>暂无定时任务</value></data>
+  <data name="ScheduleEmptyText" xml:space="preserve"><value>点击"新建定时任务"安排预设在指定时间自动运行。</value></data>
   <data name="SettingsTitle" xml:space="preserve"><value>设置</value></data>
   <data name="SettingsDescription" xml:space="preserve"><value>调整快捷键、录制、日志和启动选项。此功能将在后续步骤实现。</value></data>
   <data name="FoundationReadyTitle" xml:space="preserve"><value>基础工程已就绪</value></data>
@@ -104,6 +111,8 @@
   <data name="ExecutionFailedNoticeFormat" xml:space="preserve"><value>任务执行失败：{0}</value></data>
   <data name="ExecutionMonitorNotFoundFormat" xml:space="preserve"><value>录制时的显示器 '{0}' 已不可用，请重新选择动作位置后再执行。</value></data>
   <data name="ExecutionMonitorNotFoundTitle" xml:space="preserve"><value>显示器不可用</value></data>
+  <data name="ScheduleConflictTitle" xml:space="preserve"><value>定时任务冲突</value></data>
+  <data name="ScheduleConflictMessage" xml:space="preserve"><value>定时任务「{0}」已到期，但当前有任务正在执行。要停止当前任务并执行定时任务吗？</value></data>
   <data name="ExecutionMonitorNotFoundConfirmFormat" xml:space="preserve"><value>录制时的显示器 '{0}' 已不可用，仍要继续执行吗？</value></data>
   <data name="ExecutionInfiniteRiskTitle" xml:space="preserve"><value>确认无限循环风险</value></data>
   <data name="ExecutionInfiniteRiskMessage" xml:space="preserve"><value>无限循环分组之后存在不可到达动作。仍要开始执行吗？</value></data>

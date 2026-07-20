@@ -4,6 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:presets="clr-namespace:AutoFlow.App.Presets"
+        xmlns:scheduling="clr-namespace:AutoFlow.App.Scheduling"
         mc:Ignorable="d"
         Title="AutoFlow"
         Width="1480"
@@ -140,6 +141,9 @@
                 </Grid>
                 <Grid Visibility="{Binding IsPresetEditorVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <presets:PresetEditorPage DataContext="{Binding PresetWorkspace}" />
+                </Grid>
+                <Grid Visibility="{Binding IsScheduleVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <scheduling:SchedulePageView DataContext="{Binding ScheduleWorkspace}" />
                 </Grid>
             </Grid>
         </Grid>

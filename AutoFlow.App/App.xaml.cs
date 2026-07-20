@@ -97,6 +97,11 @@ public partial class App : Application
                     argument,
                     "--recording-test",
                     StringComparison.OrdinalIgnoreCase));
+            var isAutoStart = e.Args.Any(
+                argument => string.Equals(
+                    argument,
+                    "--autostart",
+                    StringComparison.OrdinalIgnoreCase));
 
             if (isRecordingTestMode)
             {

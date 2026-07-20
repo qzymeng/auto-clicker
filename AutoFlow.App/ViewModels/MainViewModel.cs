@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using AutoFlow.App.Presets;
+using AutoFlow.App.Scheduling;
 using AutoFlow.Core.Localization;
 
 namespace AutoFlow.App.ViewModels;
@@ -10,7 +11,8 @@ public sealed class MainViewModel : ObservableObject
 
     public MainViewModel(
         ILocalizationService localizationService,
-        PresetWorkspaceViewModel? presetWorkspace = null)
+        PresetWorkspaceViewModel? presetWorkspace = null,
+        SchedulePageViewModel? scheduleWorkspace = null)
     {
         ArgumentNullException.ThrowIfNull(localizationService);
 
@@ -36,6 +38,7 @@ public sealed class MainViewModel : ObservableObject
 
         _selectedNavigationItem = NavigationItems[0];
         PresetWorkspace = presetWorkspace;
+        ScheduleWorkspace = scheduleWorkspace;
 
         if (PresetWorkspace is not null)
         {
@@ -55,6 +58,8 @@ public sealed class MainViewModel : ObservableObject
     public IReadOnlyList<NavigationItem> NavigationItems { get; }
 
     public PresetWorkspaceViewModel? PresetWorkspace { get; }
+
+    public SchedulePageViewModel? ScheduleWorkspace { get; }
 
     public NavigationItem SelectedNavigationItem
     {
@@ -86,6 +91,10 @@ public sealed class MainViewModel : ObservableObject
         PresetWorkspace is not null &&
         ReferenceEquals(SelectedNavigationItem, NavigationItems[1]) &&
         PresetWorkspace.IsEditing;
+
+    public bool IsScheduleVisible =>
+        ScheduleWorkspace is not null &&
+        ReferenceEquals(SelectedNavigationItem, NavigationItems[2]);
 
     public string AppSubtitle { get; }
 
@@ -136,6 +145,12 @@ public sealed class MainViewModel : ObservableObject
             await PresetWorkspace.RefreshAsync();
         }
 
+        if (ScheduleWorkspace is not null &&
+            ReferenceEquals(navigationItem, NavigationItems[2]))
+        {
+            await ScheduleWorkspace.RefreshAsync();
+        }
+
         return true;
     }
 
@@ -157,5 +172,6 @@ public sealed class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(IsOverviewVisible));
         OnPropertyChanged(nameof(IsPresetLibraryVisible));
         OnPropertyChanged(nameof(IsPresetEditorVisible));
+        OnPropertyChanged(nameof(IsScheduleVisible));
     }
 }

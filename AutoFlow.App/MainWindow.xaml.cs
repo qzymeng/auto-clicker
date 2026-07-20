@@ -4,16 +4,19 @@ using System.Windows.Controls;
 using AutoFlow.App.Editor;
 using AutoFlow.App.Presets;
 using AutoFlow.App.Recording;
+using AutoFlow.App.Scheduling;
 using AutoFlow.App.ViewModels;
 using AutoFlow.Core.Configuration;
 using AutoFlow.Core.Automation.Presets;
 using AutoFlow.Core.Localization;
+using AutoFlow.Core.Scheduling;
 using AutoFlow.Windows.Displays;
 using AutoFlow.App.WindowTargets;
 using AutoFlow.Windows.Windows;
 using AutoFlow.App.Editor.Visualization;
 using AutoFlow.App.Execution;
 using AutoFlow.Core.Logging;
+using AutoFlow.Storage.Scheduling;
 
 namespace AutoFlow.App;
 
@@ -21,6 +24,7 @@ public partial class MainWindow : Window
 {
     private bool _changingNavigation;
     private readonly WindowCloseCoordinator _closeCoordinator;
+    private readonly ScheduleEngine? _scheduleEngine;
 
     public MainWindow(
         ILocalizationService localizationService,
@@ -75,6 +79,33 @@ public partial class MainWindow : Window
             localizationService,
             Dispatcher,
             logConfiguration);
+
+        var scheduleRepository = JsonScheduleRepository.CreateDefault();
+        var scheduleRunner = new ScheduleRunnerService(
+            presetRepository,
+            executionWorkflowService,
+            async (presetId, presetName, reason) =>
+            {
+                var result = MessageBox.Show(
+                    this,
+                    string.Format(
+                        System.Globalization.CultureInfo.CurrentCulture,
+                        localizationService.GetString("ScheduleConflictMessage"),
+                        presetName),
+                    localizationService.GetString("ScheduleConflictTitle"),
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Warning);
+                return result == MessageBoxResult.Yes;
+            });
+        _scheduleEngine = new ScheduleEngine(scheduleRepository, scheduleRunner, logger);
+        _scheduleEngine.Start();
+
+        var scheduleWorkspace = new SchedulePageViewModel(
+            scheduleRepository,
+            presetRepository,
+            localizationService,
+            () => { });
+
         var presetWorkspace = new PresetWorkspaceViewModel(
             presetRepository,
             localizationService,
@@ -86,7 +117,7 @@ public partial class MainWindow : Window
             windowCatalogService: windowCatalogService,
             coordinateVisualizationService: coordinateVisualizationService,
             executionWorkflowService: executionWorkflowService);
-        DataContext = new MainViewModel(localizationService, presetWorkspace);
+        DataContext = new MainViewModel(localizationService, presetWorkspace, scheduleWorkspace);
         Closing += OnClosing;
     }
 
