@@ -261,6 +261,8 @@
   <data name="PresetLibraryDescription" xml:space="preserve"><value>创建、打开或导入本地自动化预设。</value></data>
   <data name="PresetNewButton" xml:space="preserve"><value>新建预设</value></data>
   <data name="PresetImportButton" xml:space="preserve"><value>导入预设</value></data>
+  <data name="PresetRunToolTip" xml:space="preserve"><value>运行</value></data>
+  <data name="PresetLoadFailedMessage" xml:space="preserve"><value>无法加载预设。</value></data>
   <data name="PresetLibraryEmpty" xml:space="preserve"><value>还没有预设。可以新建一个空白预设，或导入 .autoflow 文件。</value></data>
   <data name="PresetLibraryEmptyTitle" xml:space="preserve"><value>创建第一个预设</value></data>
   <data name="PresetNoDescription" xml:space="preserve"><value>暂无说明</value></data>

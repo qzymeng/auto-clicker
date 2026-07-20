@@ -215,19 +215,32 @@
                                     </StackPanel>
                                 </Grid>
 
-                                <Border Grid.Column="2"
-                                        Width="32"
-                                        Height="32"
-                                        Margin="0,0,18,0"
-                                        VerticalAlignment="Center"
-                                        Background="#EDF5FC"
-                                        CornerRadius="16">
-                                    <TextBlock HorizontalAlignment="Center"
-                                               VerticalAlignment="Center"
-                                               FontFamily="Segoe Fluent Icons"
-                                               Foreground="{StaticResource AccentBrush}"
-                                               Text="&#xE76C;" />
-                                </Border>
+                                <StackPanel Grid.Column="2"
+                                            Margin="0,0,18,0"
+                                            VerticalAlignment="Center"
+                                            Orientation="Horizontal">
+                                    <Button Width="32"
+                                            Height="32"
+                                            Padding="0"
+                                            BorderThickness="0"
+                                            Background="Transparent"
+                                            Cursor="Hand"
+                                            FocusVisualStyle="{x:Null}"
+                                            ToolTip="{Binding DataContext.RunPresetToolTip, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                            Command="{Binding DataContext.RunPresetCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                            CommandParameter="{Binding}">
+                                        <Border Width="32"
+                                                Height="32"
+                                                Background="#EDF5FC"
+                                                CornerRadius="16">
+                                            <TextBlock HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center"
+                                                       FontFamily="Segoe Fluent Icons"
+                                                       Foreground="{StaticResource AccentBrush}"
+                                                       Text="&#xE768;" />
+                                        </Border>
+                                    </Button>
+                                </StackPanel>
                             </Grid>
                         </Button>
                     </DataTemplate>

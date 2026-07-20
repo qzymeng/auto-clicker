@@ -74,6 +74,7 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
         LibraryDescription = Get("PresetLibraryDescription");
         NewPresetButtonText = Get("PresetNewButton");
         ImportPresetButtonText = Get("PresetImportButton");
+        RunPresetToolTip = Get("PresetRunToolTip");
         EmptyLibraryText = Get("PresetLibraryEmpty");
         EmptyLibraryTitle = Get("PresetLibraryEmptyTitle");
         BackButtonText = Get("PresetBackButton");
@@ -94,6 +95,8 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
         ImportCommand = new AsyncRelayCommand(ImportAsync);
         OpenPresetCommand = new AsyncRelayCommand<PresetListItemViewModel>(
             item => OpenPresetAsync(item.Summary));
+        RunPresetCommand = new AsyncRelayCommand<PresetListItemViewModel>(
+            item => RunPresetFromListAsync(item));
         SaveCommand = new AsyncRelayCommand(async () => await SaveCurrentAsync());
         ExportCommand = new AsyncRelayCommand(ExportCurrentAsync);
         BackCommand = new AsyncRelayCommand(async () => await TryLeaveEditorAsync());
@@ -165,6 +168,8 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
     public string EmptyLibraryText { get; }
 
     public string EmptyLibraryTitle { get; }
+
+    public string RunPresetToolTip { get; }
 
     public string BackButtonText { get; }
 
@@ -257,6 +262,8 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
     public ICommand ImportCommand { get; }
 
     public ICommand OpenPresetCommand { get; }
+
+    public ICommand RunPresetCommand { get; }
 
     public ICommand SaveCommand { get; }
 
@@ -524,12 +531,46 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
 
     internal async Task StartExecutionAsync()
     {
-        if (Editor is null || _executionWorkflowService is null || IsExecutionActive)
+        if (Editor is null || IsExecutionActive)
         {
             return;
         }
 
-        var validation = new AutomationPresetValidator().Validate(Editor.Preset);
+        await ExecutePresetAsync(Editor.Preset, Editor.IsDirty);
+    }
+
+    private async Task RunPresetFromListAsync(PresetListItemViewModel item)
+    {
+        if (_executionWorkflowService is null || IsExecutionActive)
+        {
+            return;
+        }
+
+        try
+        {
+            var preset = await _repository.LoadAsync(item.Summary.Id);
+            if (preset is null)
+            {
+                _interactionService.ShowError(Get("PresetLoadFailedMessage"));
+                return;
+            }
+
+            await ExecutePresetAsync(preset, isUnsavedVersion: false);
+        }
+        catch (Exception exception)
+        {
+            _interactionService.ShowError(exception.Message);
+        }
+    }
+
+    private async Task ExecutePresetAsync(AutomationPreset preset, bool isUnsavedVersion)
+    {
+        if (_executionWorkflowService is null || IsExecutionActive)
+        {
+            return;
+        }
+
+        var validation = new AutomationPresetValidator().Validate(preset);
         var errors = validation.Issues
             .Where(issue => issue.Severity == ValidationSeverity.Error)
             .Select(issue => issue.Message)
@@ -547,7 +588,6 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
             return;
         }
 
-        var preset = Editor.Preset;
         if (preset.TargetMode != TargetMode.WindowBound)
         {
             var currentMonitors = _executionWorkflowService.GetAvailableMonitors();
@@ -567,7 +607,7 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
             }
         }
 
-        _executionNotice = Editor.IsDirty
+        _executionNotice = isUnsavedVersion
             ? Get("ExecutionUnsavedVersionNotice")
             : string.Empty;
         OnPropertyChanged(nameof(ExecutionNotice));
@@ -577,7 +617,7 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
             var result = await _executionWorkflowService.StartAsync(
                 preset,
                 confirmInfiniteGroupRisk: hasInfiniteRisk,
-                isUnsavedVersion: Editor.IsDirty);
+                isUnsavedVersion: isUnsavedVersion);
             if (!result.Succeeded && !result.WasStopped)
             {
                 var message = string.Format(
