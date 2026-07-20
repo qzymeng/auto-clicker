@@ -96,7 +96,8 @@ public partial class MainWindow : Window
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Warning);
                 return result == MessageBoxResult.Yes;
-            });
+            },
+            logger);
         _scheduleEngine = new ScheduleEngine(scheduleRepository, scheduleRunner, logger);
         _scheduleEngine.Start();
 

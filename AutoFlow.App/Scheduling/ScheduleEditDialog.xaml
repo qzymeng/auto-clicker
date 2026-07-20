@@ -10,7 +10,7 @@
     <Window.Resources>
         <Style x:Key="NoClearTextBox" TargetType="TextBox">
             <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="Padding" Value="4,2,24,2" />
+            <Setter Property="Padding" Value="4,2" />
         </Style>
     </Window.Resources>
     <Grid Margin="24">
