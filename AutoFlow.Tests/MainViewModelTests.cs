@@ -26,8 +26,48 @@ public sealed class MainViewModelTests
         StringAssert.Contains(viewModel.CurrentDescription, "后续步骤实现");
     }
 
+    [TestMethod]
+    public void SelectedNavigationItem_WhenSettingsSelected_ShowsSettingsPage()
+    {
+        var settingsWorkspace = new AutoFlow.App.Settings.SettingsPageViewModel(
+            new AutoFlow.Core.Configuration.AppConfiguration(),
+            new StubConfigurationService(),
+            new StubBootStartupService(),
+            new ResourceLocalizationService("zh-CN"));
+        var viewModel = new MainViewModel(
+            new ResourceLocalizationService("zh-CN"),
+            settingsWorkspace: settingsWorkspace);
+
+        viewModel.SelectedNavigationItem = viewModel.NavigationItems[3];
+
+        Assert.IsTrue(viewModel.IsSettingsVisible);
+        Assert.IsFalse(viewModel.IsOverviewVisible);
+    }
+
     private static MainViewModel CreateViewModel()
     {
         return new MainViewModel(new ResourceLocalizationService("zh-CN"));
+    }
+
+    private sealed class StubConfigurationService : AutoFlow.Core.Configuration.IConfigurationService
+    {
+        public string ConfigurationPath => string.Empty;
+
+        public Task<AutoFlow.Core.Configuration.ConfigurationLoadResult> LoadAsync(
+            CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+
+        public Task SaveAsync(
+            AutoFlow.Core.Configuration.AppConfiguration configuration,
+            CancellationToken cancellationToken = default) => Task.CompletedTask;
+    }
+
+    private sealed class StubBootStartupService : AutoFlow.Core.Scheduling.IBootStartupService
+    {
+        public bool IsRegistered() => false;
+
+        public void Register() { }
+
+        public void Unregister() { }
     }
 }

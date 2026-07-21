@@ -5,6 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:presets="clr-namespace:AutoFlow.App.Presets"
         xmlns:scheduling="clr-namespace:AutoFlow.App.Scheduling"
+        xmlns:settings="clr-namespace:AutoFlow.App.Settings"
         mc:Ignorable="d"
         Title="AutoFlow"
         Width="1480"
@@ -144,6 +145,9 @@
                 </Grid>
                 <Grid Visibility="{Binding IsScheduleVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <scheduling:SchedulePageView DataContext="{Binding ScheduleWorkspace}" />
+                </Grid>
+                <Grid Visibility="{Binding IsSettingsVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <settings:SettingsPageView DataContext="{Binding SettingsWorkspace}" />
                 </Grid>
             </Grid>
         </Grid>

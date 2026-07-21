@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using AutoFlow.App.Presets;
 using AutoFlow.App.Scheduling;
+using AutoFlow.App.Settings;
 using AutoFlow.Core.Localization;
 
 namespace AutoFlow.App.ViewModels;
@@ -12,7 +13,8 @@ public sealed class MainViewModel : ObservableObject
     public MainViewModel(
         ILocalizationService localizationService,
         PresetWorkspaceViewModel? presetWorkspace = null,
-        SchedulePageViewModel? scheduleWorkspace = null)
+        SchedulePageViewModel? scheduleWorkspace = null,
+        SettingsPageViewModel? settingsWorkspace = null)
     {
         ArgumentNullException.ThrowIfNull(localizationService);
 
@@ -39,6 +41,7 @@ public sealed class MainViewModel : ObservableObject
         _selectedNavigationItem = NavigationItems[0];
         PresetWorkspace = presetWorkspace;
         ScheduleWorkspace = scheduleWorkspace;
+        SettingsWorkspace = settingsWorkspace;
 
         if (PresetWorkspace is not null)
         {
@@ -61,6 +64,8 @@ public sealed class MainViewModel : ObservableObject
 
     public SchedulePageViewModel? ScheduleWorkspace { get; }
 
+    public SettingsPageViewModel? SettingsWorkspace { get; }
+
     public NavigationItem SelectedNavigationItem
     {
         get => _selectedNavigationItem;
@@ -80,7 +85,7 @@ public sealed class MainViewModel : ObservableObject
     }
 
     public bool IsOverviewVisible =>
-        !IsPresetLibraryVisible && !IsPresetEditorVisible && !IsScheduleVisible;
+        !IsPresetLibraryVisible && !IsPresetEditorVisible && !IsScheduleVisible && !IsSettingsVisible;
 
     public bool IsPresetLibraryVisible =>
         PresetWorkspace is not null &&
@@ -95,6 +100,10 @@ public sealed class MainViewModel : ObservableObject
     public bool IsScheduleVisible =>
         ScheduleWorkspace is not null &&
         ReferenceEquals(SelectedNavigationItem, NavigationItems[2]);
+
+    public bool IsSettingsVisible =>
+        SettingsWorkspace is not null &&
+        ReferenceEquals(SelectedNavigationItem, NavigationItems[3]);
 
     public string AppSubtitle { get; }
 
@@ -173,5 +182,6 @@ public sealed class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(IsPresetLibraryVisible));
         OnPropertyChanged(nameof(IsPresetEditorVisible));
         OnPropertyChanged(nameof(IsScheduleVisible));
+        OnPropertyChanged(nameof(IsSettingsVisible));
     }
 }

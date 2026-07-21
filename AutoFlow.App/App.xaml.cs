@@ -13,6 +13,7 @@ using AutoFlow.Storage.Configuration;
 using AutoFlow.Storage.Logging;
 using AutoFlow.Storage.Presets;
 using AutoFlow.Windows.Input;
+using AutoFlow.Windows.Scheduling;
 
 namespace AutoFlow.App;
 
@@ -151,9 +152,11 @@ public partial class App : Application
                 MainWindow = new MainWindow(
                     localizationService,
                     presetRepository,
-                    configuration.Recording,
-                    configuration.Logs,
-                    logger);
+                    configuration,
+                    configurationService,
+                    new CurrentUserStartupService(),
+                    logger,
+                    isAutoStart);
             }
 
             MainWindow.Show();

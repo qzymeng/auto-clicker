@@ -39,6 +39,7 @@ public sealed class WpfExecutionWorkflowService :
     private IReadOnlyList<DisplayMonitorSnapshot> _activeMonitors = [];
     private bool _statusHiddenForAction;
     private bool _ownerIsClosing;
+    private bool _ownerWasVisibleBeforeExecution;
     private string? _executionNotice;
     private LocalExecutionLogSession? _executionLogSession;
 
@@ -130,6 +131,7 @@ public sealed class WpfExecutionWorkflowService :
             _executionNotice = isUnsavedVersion
                 ? _localizationService.GetString("ExecutionUnsavedVersionNotice")
                 : null;
+            _ownerWasVisibleBeforeExecution = _owner.IsVisible;
             _owner.Hide();
             _statusWindow = CreateStatusWindow();
             _statusWindow.Show();
@@ -485,7 +487,10 @@ public sealed class WpfExecutionWorkflowService :
             return;
         }
 
-        _owner.Show();
-        _owner.Activate();
+        if (_ownerWasVisibleBeforeExecution)
+        {
+            _owner.Show();
+            _owner.Activate();
+        }
     }
 }

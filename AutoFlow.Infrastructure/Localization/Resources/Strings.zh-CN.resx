@@ -35,7 +35,36 @@
   <data name="ScheduleResultFailed" xml:space="preserve"><value>失败</value></data>
   <data name="ScheduleResultPending" xml:space="preserve"><value>处理中或未完成</value></data>
   <data name="SettingsTitle" xml:space="preserve"><value>设置</value></data>
-  <data name="SettingsDescription" xml:space="preserve"><value>调整快捷键、录制、日志和启动选项。此功能将在后续步骤实现。</value></data>
+  <data name="SettingsDescription" xml:space="preserve"><value>调整录制、日志、关闭行为和启动选项。</value></data>
+  <data name="SettingsPageHeading" xml:space="preserve"><value>设置</value></data>
+  <data name="SettingsPageDescription" xml:space="preserve"><value>管理 AutoFlow 的常用行为。保存后关闭行为立即生效，录制和日志设置在后续任务中使用。</value></data>
+  <data name="SettingsGeneralSectionTitle" xml:space="preserve"><value>常规</value></data>
+  <data name="SettingsRecordingSectionTitle" xml:space="preserve"><value>录制</value></data>
+  <data name="SettingsLogsSectionTitle" xml:space="preserve"><value>日志与截图</value></data>
+  <data name="SettingsStartupSectionTitle" xml:space="preserve"><value>开机启动</value></data>
+  <data name="SettingsCloseBehaviorLabel" xml:space="preserve"><value>关闭主窗口时</value></data>
+  <data name="SettingsCloseExit" xml:space="preserve"><value>退出程序</value></data>
+  <data name="SettingsCloseToTray" xml:space="preserve"><value>最小化到系统托盘</value></data>
+  <data name="SettingsCountdownLabel" xml:space="preserve"><value>录制倒计时（0～10 秒）</value></data>
+  <data name="SettingsRecordingModeLabel" xml:space="preserve"><value>默认录制模式</value></data>
+  <data name="SettingsRecordingPrecisionLabel" xml:space="preserve"><value>默认录制精度</value></data>
+  <data name="SettingsPrecisionHigh" xml:space="preserve"><value>高精度</value></data>
+  <data name="SettingsPrecisionStandard" xml:space="preserve"><value>标准</value></data>
+  <data name="SettingsPrecisionLow" xml:space="preserve"><value>低精度</value></data>
+  <data name="SettingsRetentionDaysLabel" xml:space="preserve"><value>日志保留天数（1～3650）</value></data>
+  <data name="SettingsMaximumScreenshotsLabel" xml:space="preserve"><value>每个预设最多失败截图（1～10000）</value></data>
+  <data name="SettingsStartupLabel" xml:space="preserve"><value>用户登录后启动 AutoFlow</value></data>
+  <data name="SettingsStartupDescription" xml:space="preserve"><value>用户登录后自动启动 AutoFlow，并在托盘中保持定时任务运行。</value></data>
+  <data name="SettingsSaveButton" xml:space="preserve"><value>保存设置</value></data>
+  <data name="SettingsSavedMessage" xml:space="preserve"><value>设置已保存。</value></data>
+  <data name="SettingsInvalidRangeMessage" xml:space="preserve"><value>设置值超出允许范围，请检查后重试。</value></data>
+  <data name="TrayOpen" xml:space="preserve"><value>打开主界面</value></data>
+  <data name="TrayPause" xml:space="preserve"><value>暂停任务</value></data>
+  <data name="TrayResume" xml:space="preserve"><value>继续任务</value></data>
+  <data name="TrayStop" xml:space="preserve"><value>停止任务</value></data>
+  <data name="TrayExit" xml:space="preserve"><value>退出</value></data>
+  <data name="TrayNotificationTitle" xml:space="preserve"><value>AutoFlow 仍在运行</value></data>
+  <data name="TrayNotificationText" xml:space="preserve"><value>主窗口已隐藏到系统托盘，定时任务会继续运行。</value></data>
   <data name="FoundationReadyTitle" xml:space="preserve"><value>基础工程已就绪</value></data>
   <data name="FoundationReadyDescription" xml:space="preserve"><value>当前版本用于验证主窗口、浅色视觉基础和 MVVM 导航。具体功能将在手动验收后逐步开放。</value></data>
   <data name="DevelopmentStatus" xml:space="preserve"><value>开发中</value></data>

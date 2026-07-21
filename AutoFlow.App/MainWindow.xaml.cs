@@ -5,6 +5,8 @@ using AutoFlow.App.Editor;
 using AutoFlow.App.Presets;
 using AutoFlow.App.Recording;
 using AutoFlow.App.Scheduling;
+using AutoFlow.App.Settings;
+using AutoFlow.App.Tray;
 using AutoFlow.App.ViewModels;
 using AutoFlow.Core.Configuration;
 using AutoFlow.Core.Automation.Presets;
@@ -26,18 +28,26 @@ public partial class MainWindow : Window
     private readonly WindowCloseCoordinator _closeCoordinator;
     private readonly ScheduleEngine? _scheduleEngine;
     private readonly SchedulePageViewModel _scheduleWorkspace;
+    private readonly AppConfiguration _configuration;
+    private readonly IExecutionWorkflowService _executionWorkflowService;
+    private readonly ITrayIconService? _trayIconService;
+    private bool _explicitExitRequested;
+    private bool _trayNotificationShown;
 
     public MainWindow(
         ILocalizationService localizationService,
         IPresetRepository presetRepository,
-        RecordingConfiguration recordingConfiguration,
-        LogConfiguration logConfiguration,
-        IAutoFlowLogger logger)
+        AppConfiguration configuration,
+        IConfigurationService configurationService,
+        IBootStartupService startupService,
+        IAutoFlowLogger logger,
+        bool startMinimizedToTray = false)
     {
         ArgumentNullException.ThrowIfNull(localizationService);
         ArgumentNullException.ThrowIfNull(presetRepository);
-        ArgumentNullException.ThrowIfNull(recordingConfiguration);
-        ArgumentNullException.ThrowIfNull(logConfiguration);
+        _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
+        ArgumentNullException.ThrowIfNull(configurationService);
+        ArgumentNullException.ThrowIfNull(startupService);
         ArgumentNullException.ThrowIfNull(logger);
 
         InitializeComponent();
@@ -69,17 +79,32 @@ public partial class MainWindow : Window
         var recordingWorkflowService = new WpfRecordingWorkflowService(
             this,
             localizationService,
-            recordingConfiguration,
+            configuration.Recording,
             displayMonitorService,
             windowCatalogService);
-        var executionWorkflowService = new WpfExecutionWorkflowService(
+        _executionWorkflowService = new WpfExecutionWorkflowService(
             this,
             displayMonitorService,
             windowCatalogService,
             logger,
             localizationService,
             Dispatcher,
-            logConfiguration);
+            configuration.Logs);
+        _executionWorkflowService.SnapshotChanged += OnExecutionSnapshotChanged;
+
+        try
+        {
+            _trayIconService = new NotifyIconTrayService(localizationService);
+            SubscribeTrayEvents(_trayIconService);
+        }
+        catch (Exception exception)
+        {
+            logger.Log(
+                LogLevel.Error,
+                "tray.initialization-failed",
+                $"系统托盘初始化失败：{exception.Message}",
+                exception);
+        }
 
         var scheduleRepository = JsonScheduleRepository.CreateDefault();
         _scheduleWorkspace = new SchedulePageViewModel(
@@ -89,7 +114,7 @@ public partial class MainWindow : Window
             () => { });
         var scheduleRunner = new ScheduleRunnerService(
             presetRepository,
-            executionWorkflowService,
+            _executionWorkflowService,
             async (presetId, presetName, reason) =>
             {
                 var result = MessageBox.Show(
@@ -119,10 +144,23 @@ public partial class MainWindow : Window
             displayMonitorService: displayMonitorService,
             windowCatalogService: windowCatalogService,
             coordinateVisualizationService: coordinateVisualizationService,
-            executionWorkflowService: executionWorkflowService);
-        DataContext = new MainViewModel(localizationService, presetWorkspace, _scheduleWorkspace);
+            executionWorkflowService: _executionWorkflowService);
+        var settingsWorkspace = new SettingsPageViewModel(
+            configuration,
+            configurationService,
+            startupService,
+            localizationService);
+        DataContext = new MainViewModel(
+            localizationService,
+            presetWorkspace,
+            _scheduleWorkspace,
+            settingsWorkspace);
         Closing += OnClosing;
         Closed += OnClosed;
+        if (startMinimizedToTray && _trayIconService is not null)
+        {
+            Loaded += (_, _) => Dispatcher.BeginInvoke(HideToTray);
+        }
     }
 
     private async void OnNavigationSelectionChanged(
@@ -153,6 +191,15 @@ public partial class MainWindow : Window
 
     private async void OnClosing(object? sender, CancelEventArgs e)
     {
+        if (_trayIconService is not null &&
+            WindowClosePolicy.Decide(_configuration.CloseBehavior, _explicitExitRequested) ==
+            WindowCloseAction.HideToTray)
+        {
+            e.Cancel = true;
+            HideToTray();
+            return;
+        }
+
         if (_closeCoordinator.CanCloseImmediately ||
             DataContext is not MainViewModel viewModel)
         {
@@ -161,8 +208,17 @@ public partial class MainWindow : Window
 
         e.Cancel = true;
         await _closeCoordinator.RequestCloseAsync(
-            () => viewModel.PresetWorkspace?.TryLeaveEditorAsync()
-                ?? Task.FromResult(true),
+            async () =>
+            {
+                var canClose = await (viewModel.PresetWorkspace?.TryLeaveEditorAsync()
+                    ?? Task.FromResult(true));
+                if (!canClose)
+                {
+                    _explicitExitRequested = false;
+                }
+
+                return canClose;
+            },
             Close);
     }
 
@@ -173,12 +229,91 @@ public partial class MainWindow : Window
 
     private void OnClosed(object? sender, EventArgs e)
     {
-        if (_scheduleEngine is null)
+        if (_scheduleEngine is not null)
         {
-            return;
+            _scheduleEngine.ScheduleProcessed -= OnScheduleProcessed;
+            _scheduleEngine.Dispose();
         }
 
-        _scheduleEngine.ScheduleProcessed -= OnScheduleProcessed;
-        _scheduleEngine.Dispose();
+        _executionWorkflowService.SnapshotChanged -= OnExecutionSnapshotChanged;
+        if (_trayIconService is not null)
+        {
+            UnsubscribeTrayEvents(_trayIconService);
+            _trayIconService.Dispose();
+        }
+    }
+
+    private void SubscribeTrayEvents(ITrayIconService trayIconService)
+    {
+        trayIconService.OpenRequested += OnTrayOpenRequested;
+        trayIconService.PauseRequested += OnTrayPauseRequested;
+        trayIconService.ResumeRequested += OnTrayResumeRequested;
+        trayIconService.StopRequested += OnTrayStopRequested;
+        trayIconService.ExitRequested += OnTrayExitRequested;
+    }
+
+    private void UnsubscribeTrayEvents(ITrayIconService trayIconService)
+    {
+        trayIconService.OpenRequested -= OnTrayOpenRequested;
+        trayIconService.PauseRequested -= OnTrayPauseRequested;
+        trayIconService.ResumeRequested -= OnTrayResumeRequested;
+        trayIconService.StopRequested -= OnTrayStopRequested;
+        trayIconService.ExitRequested -= OnTrayExitRequested;
+    }
+
+    private void OnTrayOpenRequested(object? sender, EventArgs e) =>
+        _ = Dispatcher.BeginInvoke(ShowFromTray);
+
+    private void OnTrayPauseRequested(object? sender, EventArgs e) =>
+        _ = Dispatcher.BeginInvoke(() => TryControl(_executionWorkflowService.Pause));
+
+    private void OnTrayResumeRequested(object? sender, EventArgs e) =>
+        _ = Dispatcher.BeginInvoke(() => TryControl(_executionWorkflowService.Resume));
+
+    private void OnTrayStopRequested(object? sender, EventArgs e) =>
+        _ = Dispatcher.BeginInvoke(async () => await _executionWorkflowService.StopAsync());
+
+    private void OnTrayExitRequested(object? sender, EventArgs e) =>
+        _ = Dispatcher.BeginInvoke(() =>
+        {
+            _explicitExitRequested = true;
+            Close();
+        });
+
+    private void OnExecutionSnapshotChanged(object? sender, AutoFlow.Core.Execution.ExecutionSnapshot snapshot) =>
+        _ = Dispatcher.BeginInvoke(() =>
+            _trayIconService?.UpdateMenuState(TrayMenuState.FromExecutionState(snapshot.State)));
+
+    private void HideToTray()
+    {
+        Hide();
+        if (!_trayNotificationShown)
+        {
+            _trayNotificationShown = true;
+            _trayIconService?.ShowMinimizedNotification();
+        }
+    }
+
+    private void ShowFromTray()
+    {
+        Show();
+        if (WindowState == WindowState.Minimized)
+        {
+            WindowState = WindowState.Normal;
+        }
+
+        Activate();
+    }
+
+    private static void TryControl(Action action)
+    {
+        try
+        {
+            action();
+        }
+        catch (InvalidOperationException)
+        {
+            // 执行状态可能在托盘菜单点击前已经变化。
+        }
     }
 }
