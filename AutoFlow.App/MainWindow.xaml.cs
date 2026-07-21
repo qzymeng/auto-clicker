@@ -1,12 +1,14 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Interop;
 using AutoFlow.App.Editor;
 using AutoFlow.App.Presets;
 using AutoFlow.App.Recording;
 using AutoFlow.App.Scheduling;
 using AutoFlow.App.Settings;
 using AutoFlow.App.Tray;
+using AutoFlow.App.HotKeys;
 using AutoFlow.App.ViewModels;
 using AutoFlow.Core.Configuration;
 using AutoFlow.Core.Automation.Presets;
@@ -18,7 +20,9 @@ using AutoFlow.Windows.Windows;
 using AutoFlow.App.Editor.Visualization;
 using AutoFlow.App.Execution;
 using AutoFlow.Core.Logging;
+using AutoFlow.Core.HotKeys;
 using AutoFlow.Storage.Scheduling;
+using AutoFlow.Storage.Logging;
 
 namespace AutoFlow.App;
 
@@ -31,6 +35,11 @@ public partial class MainWindow : Window
     private readonly AppConfiguration _configuration;
     private readonly IExecutionWorkflowService _executionWorkflowService;
     private readonly ITrayIconService? _trayIconService;
+    private readonly IHotKeyRegistrationController _hotKeyController;
+    private readonly PresetWorkspaceViewModel _presetWorkspace;
+    private readonly ICoordinatePickerService _coordinatePickerService;
+    private readonly IAutoFlowLogger _logger;
+    private HwndSource? _windowSource;
     private bool _explicitExitRequested;
     private bool _trayNotificationShown;
 
@@ -49,13 +58,20 @@ public partial class MainWindow : Window
         ArgumentNullException.ThrowIfNull(configurationService);
         ArgumentNullException.ThrowIfNull(startupService);
         ArgumentNullException.ThrowIfNull(logger);
+        _logger = logger;
 
         InitializeComponent();
         _closeCoordinator = new WindowCloseCoordinator(action =>
         {
             _ = Dispatcher.BeginInvoke(action);
         });
-        var interactionService = new WpfPresetInteractionService(this, localizationService);
+        var logDirectory = logger is LocalFileLogger localLogger
+            ? System.IO.Path.GetDirectoryName(localLogger.TextLogPath)
+            : null;
+        var interactionService = new WpfPresetInteractionService(
+            this,
+            localizationService,
+            logDirectory);
         var displayMonitorService = new DisplayMonitorService();
         var windowCatalogService = new WindowCatalogService();
         var coordinatePickerService = new OverlayCoordinatePickerService(
@@ -64,6 +80,7 @@ public partial class MainWindow : Window
             localizationService,
             new NativeWindowBoundsService(),
             windowCatalogService);
+        _coordinatePickerService = coordinatePickerService;
         var coordinateVisualizationService = new WpfActionCoordinateVisualizationService(
             this,
             displayMonitorService,
@@ -80,6 +97,7 @@ public partial class MainWindow : Window
             this,
             localizationService,
             configuration.Recording,
+            configuration.HotKeys,
             displayMonitorService,
             windowCatalogService);
         _executionWorkflowService = new WpfExecutionWorkflowService(
@@ -129,12 +147,18 @@ public partial class MainWindow : Window
                 return result == MessageBoxResult.Yes;
             },
             operation => Dispatcher.InvokeAsync(operation).Task.Unwrap(),
-            logger);
+            logger,
+            windowCatalogService,
+            new AutoFlow.Windows.Security.ProcessIntegrityService(),
+            message => _trayIconService?.ShowNotification(
+                "AutoFlow 定时任务",
+                message,
+                isError: true));
         _scheduleEngine = new ScheduleEngine(scheduleRepository, scheduleRunner, logger);
         _scheduleEngine.ScheduleProcessed += OnScheduleProcessed;
         _scheduleEngine.Start();
 
-        var presetWorkspace = new PresetWorkspaceViewModel(
+        _presetWorkspace = new PresetWorkspaceViewModel(
             presetRepository,
             localizationService,
             interactionService,
@@ -145,23 +169,66 @@ public partial class MainWindow : Window
             windowCatalogService: windowCatalogService,
             coordinateVisualizationService: coordinateVisualizationService,
             executionWorkflowService: _executionWorkflowService);
+        _hotKeyController = new HotKeyRegistrationController();
+        _hotKeyController.CommandPressed += OnHotKeyCommandPressed;
         var settingsWorkspace = new SettingsPageViewModel(
             configuration,
             configurationService,
             startupService,
-            localizationService);
+            localizationService,
+            _hotKeyController);
         DataContext = new MainViewModel(
             localizationService,
-            presetWorkspace,
+            _presetWorkspace,
             _scheduleWorkspace,
             settingsWorkspace);
         Closing += OnClosing;
         Closed += OnClosed;
+        SourceInitialized += OnSourceInitialized;
         if (startMinimizedToTray && _trayIconService is not null)
         {
             Loaded += (_, _) => Dispatcher.BeginInvoke(HideToTray);
         }
     }
+
+    private void OnSourceInitialized(object? sender, EventArgs e)
+    {
+        var handle = new WindowInteropHelper(this).Handle;
+        _windowSource = HwndSource.FromHwnd(handle);
+        _windowSource?.AddHook(OnWindowMessage);
+        try
+        {
+            _hotKeyController.Initialize(handle, _configuration.HotKeys.Bindings);
+        }
+        catch (Exception exception)
+        {
+            _logger.Log(LogLevel.Error, "hotkeys.registration-failed", exception.Message, exception);
+            _trayIconService?.ShowNotification("AutoFlow 快捷键", exception.Message, isError: true);
+        }
+    }
+
+    private IntPtr OnWindowMessage(
+        IntPtr windowHandle,
+        int message,
+        IntPtr parameter,
+        IntPtr data,
+        ref bool handled)
+    {
+        handled = _hotKeyController.ProcessMessage(message, parameter);
+        return IntPtr.Zero;
+    }
+
+    private void OnHotKeyCommandPressed(object? sender, HotKeyCommand command) =>
+        _ = Dispatcher.InvokeAsync(async () =>
+        {
+            if (command == HotKeyCommand.ConfirmCoordinate)
+            {
+                _coordinatePickerService.ConfirmCurrentPosition();
+                return;
+            }
+
+            await _presetWorkspace.HandleHotKeyAsync(command);
+        }).Task.Unwrap();
 
     private async void OnNavigationSelectionChanged(
         object sender,
@@ -236,6 +303,10 @@ public partial class MainWindow : Window
         }
 
         _executionWorkflowService.SnapshotChanged -= OnExecutionSnapshotChanged;
+        _windowSource?.RemoveHook(OnWindowMessage);
+        _windowSource = null;
+        _hotKeyController.CommandPressed -= OnHotKeyCommandPressed;
+        _hotKeyController.Dispose();
         if (_trayIconService is not null)
         {
             UnsubscribeTrayEvents(_trayIconService);

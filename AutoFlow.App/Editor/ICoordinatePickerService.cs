@@ -16,9 +16,13 @@ public sealed record CoordinatePickerConstraint(
 
 public interface ICoordinatePickerService
 {
+    bool IsPicking => false;
+
     Task<TargetPosition?> PickAsync(
         string prompt,
         CancellationToken cancellationToken = default,
         CoordinatePickerConstraint? constraint = null,
         bool showWindowLabel = false);
+
+    bool ConfirmCurrentPosition() => false;
 }

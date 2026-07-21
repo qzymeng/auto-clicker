@@ -1,5 +1,7 @@
 namespace AutoFlow.Core.Configuration;
 
+using AutoFlow.Core.HotKeys;
+
 public sealed class AppConfiguration
 {
     public string Language { get; set; } = "zh-CN";
@@ -9,6 +11,13 @@ public sealed class AppConfiguration
     public RecordingConfiguration Recording { get; set; } = new();
 
     public LogConfiguration Logs { get; set; } = new();
+
+    public HotKeyConfiguration HotKeys { get; set; } = new();
+}
+
+public sealed class HotKeyConfiguration
+{
+    public List<HotKeyBinding> Bindings { get; set; } = HotKeyDefaults.Create();
 }
 
 public sealed class RecordingConfiguration

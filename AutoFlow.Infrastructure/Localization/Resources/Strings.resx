@@ -60,6 +60,17 @@
   <data name="SettingsRecordingSectionTitle" xml:space="preserve"><value>录制</value></data>
   <data name="SettingsLogsSectionTitle" xml:space="preserve"><value>日志与截图</value></data>
   <data name="SettingsStartupSectionTitle" xml:space="preserve"><value>开机启动</value></data>
+  <data name="SettingsHotKeysSectionTitle" xml:space="preserve"><value>全局快捷键</value></data>
+  <data name="SettingsHotKeysDescription" xml:space="preserve"><value>点击输入框后按下组合键；Backspace 或 Delete 可清除。至少需要一个修饰键。</value></data>
+  <data name="SettingsHotKeysReset" xml:space="preserve"><value>恢复默认快捷键</value></data>
+  <data name="HotKeyCommandStartTask" xml:space="preserve"><value>开始任务</value></data>
+  <data name="HotKeyCommandPauseTask" xml:space="preserve"><value>暂停任务</value></data>
+  <data name="HotKeyCommandResumeTask" xml:space="preserve"><value>继续任务</value></data>
+  <data name="HotKeyCommandStopTask" xml:space="preserve"><value>停止任务</value></data>
+  <data name="HotKeyCommandStartRecording" xml:space="preserve"><value>开始录制</value></data>
+  <data name="HotKeyCommandStopRecording" xml:space="preserve"><value>停止录制</value></data>
+  <data name="HotKeyCommandConfirmCoordinate" xml:space="preserve"><value>确认坐标</value></data>
+  <data name="HotKeyNoCurrentPreset" xml:space="preserve"><value>请先打开一个预设，再使用“开始任务”快捷键。</value></data>
   <data name="SettingsCloseBehaviorLabel" xml:space="preserve"><value>关闭主窗口时</value></data>
   <data name="SettingsCloseExit" xml:space="preserve"><value>退出程序</value></data>
   <data name="SettingsCloseToTray" xml:space="preserve"><value>最小化到系统托盘</value></data>

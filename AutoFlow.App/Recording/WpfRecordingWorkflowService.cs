@@ -14,6 +14,7 @@ using AutoFlow.Core.Automation.Models;
 using AutoFlow.Core.Displays;
 using AutoFlow.Core.Windows;
 using AutoFlow.Core.Input;
+using AutoFlow.Core.HotKeys;
 using AutoFlow.Windows.Displays;
 using AutoFlow.Windows.Recording;
 using AutoFlow.Windows.Security;
@@ -24,6 +25,7 @@ namespace AutoFlow.App.Recording;
 internal sealed class WpfRecordingWorkflowService : IRecordingWorkflowService
 {
     private readonly RecordingConfiguration _configuration;
+    private readonly HotKeyConfiguration _hotKeyConfiguration;
     private readonly RecordingConverter _converter = new();
     private readonly IDisplayMonitorService _displayMonitorService;
     private readonly IWindowCatalogService _windowCatalogService;
@@ -32,11 +34,9 @@ internal sealed class WpfRecordingWorkflowService : IRecordingWorkflowService
     private readonly Window _owner;
     private readonly DispatcherTimer _integrityTimer;
     private readonly DispatcherTimer _statusTimer;
-    private GlobalHotKeyRegistration? _stopHotKey;
     private GlobalInputRecorder? _recorder;
     private RecordingStatusWindow? _statusWindow;
     private RecordingActionCounter? _actionCounter;
-    private HwndSource? _windowSource;
     private TaskCompletionSource? _stopSignal;
     private ProcessIntegritySnapshot? _blockedProcess;
     private long _startedTimestamp;
@@ -53,6 +53,7 @@ internal sealed class WpfRecordingWorkflowService : IRecordingWorkflowService
         Window owner,
         ILocalizationService localizationService,
         RecordingConfiguration configuration,
+        HotKeyConfiguration hotKeyConfiguration,
         IDisplayMonitorService displayMonitorService,
         IWindowCatalogService windowCatalogService)
     {
@@ -60,6 +61,8 @@ internal sealed class WpfRecordingWorkflowService : IRecordingWorkflowService
         _localizationService = localizationService
             ?? throw new ArgumentNullException(nameof(localizationService));
         _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
+        _hotKeyConfiguration = hotKeyConfiguration
+            ?? throw new ArgumentNullException(nameof(hotKeyConfiguration));
         _displayMonitorService = displayMonitorService
             ?? throw new ArgumentNullException(nameof(displayMonitorService));
         _windowCatalogService = windowCatalogService
@@ -69,6 +72,8 @@ internal sealed class WpfRecordingWorkflowService : IRecordingWorkflowService
         _integrityTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
         _integrityTimer.Tick += OnIntegrityTimerTick;
     }
+
+    public bool IsRecording => _isRunning;
 
     public async Task RecordAsync(
         ActionEditorViewModel editor,
@@ -244,8 +249,9 @@ internal sealed class WpfRecordingWorkflowService : IRecordingWorkflowService
     {
         _stopSignal = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _blockedProcess = null;
-        _stopHotKey = new GlobalHotKeyRegistration();
-        _recorder = new GlobalInputRecorder();
+        var stopBinding = _hotKeyConfiguration.Bindings.FirstOrDefault(binding =>
+            binding.Command == HotKeyCommand.StopRecording);
+        _recorder = new GlobalInputRecorder(stopBinding);
         _actionCounter = new RecordingActionCounter(options, ShouldIgnoreForActionCount);
         _statusWindow = new RecordingStatusWindow(_localizationService);
         _statusWindow.StopRequested += OnStopRequested;
@@ -254,10 +260,6 @@ internal sealed class WpfRecordingWorkflowService : IRecordingWorkflowService
         _recorder.StopShortcutPressed += OnStopShortcutPressed;
         _recorder.InputCaptured += OnInputCaptured;
 
-        var ownerHandle = new WindowInteropHelper(_owner).Handle;
-        _windowSource = HwndSource.FromHwnd(ownerHandle);
-        _windowSource?.AddHook(OnWindowMessage);
-        _stopHotKey.Register(ownerHandle);
         _recorder.Start();
 
         _statusWindow.Show();
@@ -271,10 +273,6 @@ internal sealed class WpfRecordingWorkflowService : IRecordingWorkflowService
     {
         _statusTimer.Stop();
         _integrityTimer.Stop();
-        _windowSource?.RemoveHook(OnWindowMessage);
-        _windowSource = null;
-        _stopHotKey?.Dispose();
-        _stopHotKey = null;
 
         if (_statusWindow is not null)
         {
@@ -317,22 +315,6 @@ internal sealed class WpfRecordingWorkflowService : IRecordingWorkflowService
         _owner.Topmost = wasTopmost;
     }
 
-    private IntPtr OnWindowMessage(
-        IntPtr windowHandle,
-        int message,
-        IntPtr parameter,
-        IntPtr data,
-        ref bool handled)
-    {
-        if (_stopHotKey?.IsStopMessage(message, parameter) == true)
-        {
-            handled = true;
-            RequestStop();
-        }
-
-        return IntPtr.Zero;
-    }
-
     private void OnStopShortcutPressed(object? sender, EventArgs e) =>
         _ = _owner.Dispatcher.InvokeAsync(RequestStop);
 
@@ -352,7 +334,7 @@ internal sealed class WpfRecordingWorkflowService : IRecordingWorkflowService
         }
     }
 
-    private void RequestStop() => _stopSignal?.TrySetResult();
+    public void RequestStop() => _stopSignal?.TrySetResult();
 
     private void OnStatusTimerTick(object? sender, EventArgs e)
     {

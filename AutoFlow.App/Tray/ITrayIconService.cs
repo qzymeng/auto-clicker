@@ -11,4 +11,6 @@ public interface ITrayIconService : IDisposable
     void UpdateMenuState(TrayMenuState state);
 
     void ShowMinimizedNotification();
+
+    void ShowNotification(string title, string message, bool isError = false);
 }

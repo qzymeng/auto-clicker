@@ -1,5 +1,6 @@
 using System.Threading.Channels;
 using AutoFlow.Core.Recording;
+using AutoFlow.Core.HotKeys;
 
 namespace AutoFlow.Windows.Recording;
 
@@ -17,7 +18,13 @@ public sealed class GlobalInputRecorder : IAsyncDisposable
     private bool _isRecording;
 
     public GlobalInputRecorder()
-        : this(new LowLevelInputHookService())
+        : this(HotKeyDefaults.Create().Single(binding =>
+            binding.Command == HotKeyCommand.StopRecording))
+    {
+    }
+
+    public GlobalInputRecorder(HotKeyBinding? stopBinding)
+        : this(new LowLevelInputHookService(stopBinding))
     {
     }
 

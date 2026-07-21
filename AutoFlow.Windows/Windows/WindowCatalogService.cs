@@ -109,6 +109,7 @@ public sealed class WindowCatalogService : IWindowCatalogService
             executablePath,
             clientBounds)
         {
+            ProcessId = checked((int)processId),
             OuterBounds = new WindowClientBounds(
                 outerRectangle.Left,
                 outerRectangle.Top,

@@ -3,6 +3,7 @@ using System.Windows;
 using AutoFlow.Core.Automation.Presets;
 using AutoFlow.Core.Localization;
 using Microsoft.Win32;
+using AutoFlow.App.Notifications;
 
 namespace AutoFlow.App.Presets;
 
@@ -10,14 +11,17 @@ public sealed class WpfPresetInteractionService : IPresetInteractionService
 {
     private readonly ILocalizationService _localizationService;
     private readonly Window _owner;
+    private readonly string? _logDirectory;
 
     public WpfPresetInteractionService(
         Window owner,
-        ILocalizationService localizationService)
+        ILocalizationService localizationService,
+        string? logDirectory = null)
     {
         _owner = owner ?? throw new ArgumentNullException(nameof(owner));
         _localizationService = localizationService
             ?? throw new ArgumentNullException(nameof(localizationService));
+        _logDirectory = logDirectory;
     }
 
     public NewPresetInput? RequestNewPreset()
@@ -125,12 +129,17 @@ public sealed class WpfPresetInteractionService : IPresetInteractionService
 
     public void ShowError(string message)
     {
-        MessageBox.Show(
-            _owner,
-            message,
-            Get("PresetErrorTitle"),
-            MessageBoxButton.OK,
-            MessageBoxImage.Error);
+        var dialog = new UserErrorDialog(
+            new UserFacingError(
+                Get("PresetErrorTitle"),
+                message,
+                "请按提示修正后重试；若问题持续，请复制详情并查看日志。",
+                message),
+            _logDirectory)
+        {
+            Owner = _owner
+        };
+        dialog.ShowDialog();
     }
 
     public void ShowInformation(string message)

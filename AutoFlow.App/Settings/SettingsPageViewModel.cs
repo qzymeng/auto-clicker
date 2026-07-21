@@ -1,9 +1,11 @@
 using System.Windows.Input;
 using AutoFlow.App.Editor;
+using AutoFlow.App.HotKeys;
 using AutoFlow.App.ViewModels;
 using AutoFlow.Core.Configuration;
 using AutoFlow.Core.Localization;
 using AutoFlow.Core.Scheduling;
+using AutoFlow.Core.HotKeys;
 
 namespace AutoFlow.App.Settings;
 
@@ -12,6 +14,7 @@ public sealed class SettingsPageViewModel : ObservableObject
     private readonly AppConfiguration _configuration;
     private readonly IConfigurationService _configurationService;
     private readonly IBootStartupService _startupService;
+    private readonly IHotKeyRegistrationController? _hotKeyController;
     private bool _registeredAtLoad;
     private CloseBehavior _selectedCloseBehavior;
     private int _countdownSeconds;
@@ -27,12 +30,14 @@ public sealed class SettingsPageViewModel : ObservableObject
         AppConfiguration configuration,
         IConfigurationService configurationService,
         IBootStartupService startupService,
-        ILocalizationService localizationService)
+        ILocalizationService localizationService,
+        IHotKeyRegistrationController? hotKeyController = null)
     {
         _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
         _configurationService = configurationService
             ?? throw new ArgumentNullException(nameof(configurationService));
         _startupService = startupService ?? throw new ArgumentNullException(nameof(startupService));
+        _hotKeyController = hotKeyController;
         ArgumentNullException.ThrowIfNull(localizationService);
 
         Heading = localizationService.GetString("SettingsPageHeading");
@@ -41,6 +46,9 @@ public sealed class SettingsPageViewModel : ObservableObject
         RecordingSectionTitle = localizationService.GetString("SettingsRecordingSectionTitle");
         LogsSectionTitle = localizationService.GetString("SettingsLogsSectionTitle");
         StartupSectionTitle = localizationService.GetString("SettingsStartupSectionTitle");
+        HotKeysSectionTitle = localizationService.GetString("SettingsHotKeysSectionTitle");
+        HotKeysDescription = localizationService.GetString("SettingsHotKeysDescription");
+        ResetHotKeysText = localizationService.GetString("SettingsHotKeysReset");
         CloseBehaviorLabel = localizationService.GetString("SettingsCloseBehaviorLabel");
         CountdownLabel = localizationService.GetString("SettingsCountdownLabel");
         RecordingModeLabel = localizationService.GetString("SettingsRecordingModeLabel");
@@ -70,6 +78,13 @@ public sealed class SettingsPageViewModel : ObservableObject
             new(RecordingPrecision.Low, localizationService.GetString("SettingsPrecisionLow"))
         ];
 
+        HotKeyItems = configuration.HotKeys.Bindings
+            .OrderBy(binding => binding.Command)
+            .Select(binding => new HotKeySettingItemViewModel(
+                binding,
+                localizationService.GetString($"HotKeyCommand{binding.Command}")))
+            .ToList();
+
         _selectedCloseBehavior = configuration.CloseBehavior;
         _countdownSeconds = configuration.Recording.CountdownSeconds;
         _selectedRecordingMode = configuration.Recording.DefaultMode;
@@ -89,6 +104,7 @@ public sealed class SettingsPageViewModel : ObservableObject
         }
 
         SaveCommand = new AsyncRelayCommand(async () => await SaveAsync());
+        ResetHotKeysCommand = new RelayCommand(ResetHotKeys);
     }
 
     public string Heading { get; }
@@ -97,6 +113,9 @@ public sealed class SettingsPageViewModel : ObservableObject
     public string RecordingSectionTitle { get; }
     public string LogsSectionTitle { get; }
     public string StartupSectionTitle { get; }
+    public string HotKeysSectionTitle { get; }
+    public string HotKeysDescription { get; }
+    public string ResetHotKeysText { get; }
     public string CloseBehaviorLabel { get; }
     public string CountdownLabel { get; }
     public string RecordingModeLabel { get; }
@@ -111,7 +130,9 @@ public sealed class SettingsPageViewModel : ObservableObject
     public IReadOnlyList<SettingOption<CloseBehavior>> CloseBehaviorOptions { get; }
     public IReadOnlyList<SettingOption<RecordingMode>> RecordingModeOptions { get; }
     public IReadOnlyList<SettingOption<RecordingPrecision>> RecordingPrecisionOptions { get; }
+    public IReadOnlyList<HotKeySettingItemViewModel> HotKeyItems { get; }
     public ICommand SaveCommand { get; }
+    public ICommand ResetHotKeysCommand { get; }
 
     public CloseBehavior SelectedCloseBehavior
     {
@@ -183,6 +204,9 @@ public sealed class SettingsPageViewModel : ObservableObject
 
     public bool HasStatus => !string.IsNullOrWhiteSpace(StatusMessage);
 
+    public void SetHotKeyCaptureActive(bool isActive) =>
+        _hotKeyController?.SetCaptureActive(isActive);
+
     public async Task<bool> SaveAsync(CancellationToken cancellationToken = default)
     {
         ErrorMessage = string.Empty;
@@ -194,12 +218,29 @@ public sealed class SettingsPageViewModel : ObservableObject
             return false;
         }
 
+        var hotKeyValidation = new HotKeyBindingValidator().Validate(
+            HotKeyItems.Select(item => item.ToBinding()).ToArray());
+        if (!hotKeyValidation.IsValid)
+        {
+            SetError(hotKeyValidation.Issues[0].Message);
+            return false;
+        }
+
         var startupChanged = IsStartupEnabled != _registeredAtLoad;
+        var previousHotKeys = _configuration.HotKeys.Bindings
+            .Select(binding => binding.Clone()).ToList();
+        var candidateHotKeys = HotKeyItems.Select(item => item.ToBinding()).ToList();
+        var hotKeysChanged = !BindingsEqual(previousHotKeys, candidateHotKeys);
         try
         {
             if (startupChanged)
             {
                 ApplyStartupState(IsStartupEnabled);
+            }
+
+            if (hotKeysChanged)
+            {
+                _hotKeyController?.Apply(candidateHotKeys);
             }
 
             var candidate = CreateCandidate();
@@ -214,6 +255,11 @@ public sealed class SettingsPageViewModel : ObservableObject
             if (startupChanged)
             {
                 TryRestoreStartupState();
+            }
+
+            if (hotKeysChanged)
+            {
+                TryRestoreHotKeys(previousHotKeys);
             }
 
             IsStartupEnabled = _registeredAtLoad;
@@ -244,6 +290,10 @@ public sealed class SettingsPageViewModel : ObservableObject
         {
             RetentionDays = RetentionDays,
             MaximumFailureScreenshotsPerPreset = MaximumFailureScreenshotsPerPreset
+        },
+        HotKeys = new HotKeyConfiguration
+        {
+            Bindings = HotKeyItems.Select(item => item.ToBinding()).ToList()
         }
     };
 
@@ -257,6 +307,8 @@ public sealed class SettingsPageViewModel : ObservableObject
         target.Logs.RetentionDays = source.Logs.RetentionDays;
         target.Logs.MaximumFailureScreenshotsPerPreset =
             source.Logs.MaximumFailureScreenshotsPerPreset;
+        target.HotKeys.Bindings = source.HotKeys.Bindings
+            .Select(binding => binding.Clone()).ToList();
     }
 
     private void ApplyStartupState(bool enabled)
@@ -287,4 +339,33 @@ public sealed class SettingsPageViewModel : ObservableObject
     {
         ErrorMessage = string.IsNullOrWhiteSpace(message) ? "未知错误。" : message;
     }
+
+    private void ResetHotKeys()
+    {
+        var defaults = HotKeyDefaults.Create().ToDictionary(binding => binding.Command);
+        foreach (var item in HotKeyItems)
+        {
+            item.Reset(defaults[item.Command]);
+        }
+    }
+
+    private void TryRestoreHotKeys(IReadOnlyCollection<HotKeyBinding> bindings)
+    {
+        try
+        {
+            _hotKeyController?.Apply(bindings);
+        }
+        catch
+        {
+            // 原始保存错误优先；恢复失败会在下次设置保存时再次显式报告。
+        }
+    }
+
+    private static bool BindingsEqual(
+        IReadOnlyList<HotKeyBinding> left,
+        IReadOnlyList<HotKeyBinding> right) =>
+        left.Count == right.Count && left.All(binding => right.Any(other =>
+            other.Command == binding.Command &&
+            other.Modifiers == binding.Modifiers &&
+            other.Key == binding.Key));
 }

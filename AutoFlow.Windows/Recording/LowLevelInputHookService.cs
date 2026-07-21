@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using AutoFlow.Core.Input;
 using AutoFlow.Core.Recording;
+using AutoFlow.Core.HotKeys;
 using AutoFlow.Windows.Native;
 
 namespace AutoFlow.Windows.Recording;
@@ -32,13 +33,15 @@ internal sealed class LowLevelInputHookService : IRawInputSource
     private readonly NativeHookCallback _keyboardCallback;
     private readonly NativeHookCallback _mouseCallback;
     private readonly HashSet<VirtualKey> _pressedModifiers = [];
+    private readonly HotKeyBinding? _stopBinding;
     private IntPtr _keyboardHook;
     private IntPtr _mouseHook;
     private long _startedTimestamp;
     private bool _running;
 
-    public LowLevelInputHookService()
+    public LowLevelInputHookService(HotKeyBinding? stopBinding = null)
     {
+        _stopBinding = stopBinding?.Clone();
         _keyboardCallback = OnKeyboardHook;
         _mouseCallback = OnMouseHook;
     }
@@ -161,8 +164,7 @@ internal sealed class LowLevelInputHookService : IRawInputSource
             {
                 UpdateModifiers(kind, key.Value);
                 var isStopShortcut = kind == RawInputEventKind.KeyDown &&
-                    key == VirtualKey.F12 &&
-                    HasControlAndAlt();
+                    MatchesStopShortcut(key.Value);
                 var isInjected = (data.Flags & InjectedKeyboardFlag) != 0;
                 var isAutoFlowInjected = data.ExtraInfo == InputInjectionMarker.Value;
                 var timestamp = GetElapsedMilliseconds();
@@ -213,17 +215,31 @@ internal sealed class LowLevelInputHookService : IRawInputSource
         }
     }
 
-    private bool HasControlAndAlt()
+    private bool MatchesStopShortcut(VirtualKey key)
     {
-        return _pressedModifiers.Any(key => key is VirtualKey.LeftControl or VirtualKey.RightControl) &&
-            _pressedModifiers.Any(key => key is VirtualKey.LeftAlt or VirtualKey.RightAlt);
+        if (_stopBinding?.Key != key)
+        {
+            return false;
+        }
+
+        var actual = HotKeyModifiers.None;
+        if (_pressedModifiers.Any(value => value is VirtualKey.LeftControl or VirtualKey.RightControl))
+            actual |= HotKeyModifiers.Control;
+        if (_pressedModifiers.Any(value => value is VirtualKey.LeftAlt or VirtualKey.RightAlt))
+            actual |= HotKeyModifiers.Alt;
+        if (_pressedModifiers.Any(value => value is VirtualKey.LeftShift or VirtualKey.RightShift))
+            actual |= HotKeyModifiers.Shift;
+        if (_pressedModifiers.Any(value => value is VirtualKey.LeftWindows or VirtualKey.RightWindows))
+            actual |= HotKeyModifiers.Windows;
+        return actual == _stopBinding.Modifiers;
     }
 
     private static bool IsModifier(VirtualKey key)
     {
         return key is VirtualKey.LeftControl or VirtualKey.RightControl or
             VirtualKey.LeftAlt or VirtualKey.RightAlt or
-            VirtualKey.LeftShift or VirtualKey.RightShift;
+            VirtualKey.LeftShift or VirtualKey.RightShift or
+            VirtualKey.LeftWindows or VirtualKey.RightWindows;
     }
 
     private static VirtualKey? MapVirtualKey(uint virtualKey, uint scanCode, uint flags)

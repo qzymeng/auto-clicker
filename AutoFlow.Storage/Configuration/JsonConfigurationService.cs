@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using AutoFlow.Core.Configuration;
+using AutoFlow.Core.HotKeys;
 
 namespace AutoFlow.Storage.Configuration;
 
@@ -190,6 +191,17 @@ public sealed class JsonConfigurationService : IConfigurationService
         {
             throw new InvalidDataException(
                 "logs.maximumFailureScreenshotsPerPreset 必须在 1 到 10000 之间。");
+        }
+
+        if (configuration.HotKeys is null)
+        {
+            throw new InvalidDataException("hotKeys 配置不能为空。");
+        }
+
+        var hotKeyValidation = new HotKeyBindingValidator().Validate(configuration.HotKeys.Bindings);
+        if (!hotKeyValidation.IsValid)
+        {
+            throw new InvalidDataException(hotKeyValidation.Issues[0].Message);
         }
     }
 

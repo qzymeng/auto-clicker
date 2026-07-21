@@ -300,8 +300,11 @@ public sealed class RecordingConverter
     private static bool IsStopShortcutModifier(RawInputEvent input)
     {
         return (input.Kind is RawInputEventKind.KeyDown or RawInputEventKind.KeyUp) &&
-            (input.Key is VirtualKey.LeftControl or VirtualKey.RightControl or
-                VirtualKey.LeftAlt or VirtualKey.RightAlt or VirtualKey.F12);
+            (input.IsStopShortcutEvent || input.Key is
+                VirtualKey.LeftControl or VirtualKey.RightControl or
+                VirtualKey.LeftAlt or VirtualKey.RightAlt or
+                VirtualKey.LeftShift or VirtualKey.RightShift or
+                VirtualKey.LeftWindows or VirtualKey.RightWindows);
     }
 
     private sealed record TimedAction(

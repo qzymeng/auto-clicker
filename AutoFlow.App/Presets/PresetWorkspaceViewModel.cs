@@ -15,6 +15,9 @@ using AutoFlow.Core.Localization;
 using AutoFlow.Core.Displays;
 using AutoFlow.Core.Windows;
 using AutoFlow.Core.Execution;
+using AutoFlow.Core.HotKeys;
+using AutoFlow.Core.Execution.Preflight;
+using AutoFlow.Windows.Security;
 using AutoFlow.Core.Automation.Validation;
 
 namespace AutoFlow.App.Presets;
@@ -539,6 +542,49 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
         await ExecutePresetAsync(Editor.Preset, Editor.IsDirty);
     }
 
+    public async Task HandleHotKeyAsync(HotKeyCommand command)
+    {
+        switch (command)
+        {
+            case HotKeyCommand.StartTask:
+                if (Editor is null)
+                {
+                    _interactionService.ShowError(Get("HotKeyNoCurrentPreset"));
+                    return;
+                }
+
+                await StartExecutionAsync();
+                break;
+            case HotKeyCommand.PauseTask:
+                if (_executionWorkflowService is not null)
+                {
+                    RunExecutionControl(_executionWorkflowService.Pause);
+                }
+                break;
+            case HotKeyCommand.ResumeTask:
+                if (_executionWorkflowService is not null)
+                {
+                    RunExecutionControl(_executionWorkflowService.Resume);
+                }
+                break;
+            case HotKeyCommand.StopTask:
+                await StopExecutionAsync();
+                break;
+            case HotKeyCommand.StartRecording:
+                if (Editor is null)
+                {
+                    _interactionService.ShowError(Get("HotKeyNoCurrentPreset"));
+                    return;
+                }
+
+                await RecordCurrentAsync();
+                break;
+            case HotKeyCommand.StopRecording:
+                _recordingWorkflowService?.RequestStop();
+                break;
+        }
+    }
+
     private async Task RunPresetFromListAsync(PresetListItemViewModel item)
     {
         if (_executionWorkflowService is null || IsExecutionActive)
@@ -570,41 +616,37 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
             return;
         }
 
-        var validation = new AutomationPresetValidator().Validate(preset);
-        var errors = validation.Issues
-            .Where(issue => issue.Severity == ValidationSeverity.Error)
-            .Select(issue => issue.Message)
-            .ToArray();
-        if (errors.Length > 0)
+        var windowMatch = preset.TargetMode == TargetMode.GlobalScreen ||
+            preset.WindowTarget is null || _windowCatalogService is null
+            ? null
+            : WindowTargetMatcher.Match(
+                preset.WindowTarget,
+                _windowCatalogService.GetVisibleWindows());
+        var preflight = new ExecutionPreflightService().Check(
+            preset,
+            new ExecutionPreflightContext(
+                _executionWorkflowService.GetAvailableMonitors(),
+                IsUnsavedVersion: isUnsavedVersion,
+                HasActiveExecution: IsExecutionActive,
+                IsWindowTargetUnavailable: windowMatch?.Status == WindowTargetMatchStatus.NotFound,
+                IsWindowTargetAmbiguous: windowMatch?.Status == WindowTargetMatchStatus.Ambiguous,
+                HasHigherIntegrityTarget: windowMatch?.Window is { ProcessId: > 0 } window &&
+                    new ProcessIntegrityService().IsHigherIntegrityProcess(window.ProcessId)));
+        if (preflight.IsBlocked)
         {
-            _interactionService.ShowError(string.Join(Environment.NewLine, errors));
+            _interactionService.ShowError(string.Join(
+                Environment.NewLine,
+                preflight.Issues
+                    .Where(issue => issue.Severity == PreflightSeverity.Blocking)
+                    .Select(issue => issue.Message)));
             return;
         }
 
-        var hasInfiniteRisk = validation.Issues.Any(issue =>
+        var hasInfiniteRisk = preflight.Issues.Any(issue =>
             issue.Code == AutomationPresetValidator.InfiniteGroupBlocksFollowingCode);
         if (hasInfiniteRisk && !_interactionService.ConfirmInfiniteExecutionRisk())
         {
             return;
-        }
-
-        if (preset.TargetMode != TargetMode.WindowBound)
-        {
-            var currentMonitors = _executionWorkflowService.GetAvailableMonitors();
-            var missingMonitor = preset.Actions
-                .SelectMany(a => a is ActionGroup g ? g.Actions.Prepend(a) : new[] { a })
-                .OfType<AutoFlow.Core.Automation.Models.MouseAction>()
-                .SelectMany(m => new[] { m.Target, m.EndTarget })
-                .Where(t => t is not null && t.CoordinateSpace == CoordinateSpace.Monitor)
-                .Select(t => t!.MonitorDeviceName)
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .FirstOrDefault(name => !currentMonitors.Any(
-                    m => string.Equals(m.DeviceName, name, StringComparison.OrdinalIgnoreCase)));
-            if (missingMonitor is not null &&
-                !_interactionService.ConfirmMonitorNotFound(missingMonitor))
-            {
-                return;
-            }
         }
 
         _executionNotice = isUnsavedVersion

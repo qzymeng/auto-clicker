@@ -86,6 +86,16 @@ public sealed class NotifyIconTrayService : ITrayIconService
             Forms.ToolTipIcon.Info);
     }
 
+    public void ShowNotification(string title, string message, bool isError = false)
+    {
+        if (_disposed) return;
+        _notifyIcon.ShowBalloonTip(
+            5000,
+            title,
+            message,
+            isError ? Forms.ToolTipIcon.Error : Forms.ToolTipIcon.Info);
+    }
+
     public void Dispose()
     {
         if (_disposed)

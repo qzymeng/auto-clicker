@@ -64,6 +64,37 @@
                               IsChecked="{Binding IsStartupEnabled}" />
                 </Grid>
             </Border>
+            <Border Margin="0,14,0,0" Padding="22" Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource DividerBrush}" BorderThickness="1" CornerRadius="10">
+                <StackPanel>
+                    <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding HotKeysSectionTitle}" />
+                    <TextBlock Margin="0,8,0,16" Foreground="{StaticResource SecondaryTextBrush}"
+                               Text="{Binding HotKeysDescription}" TextWrapping="Wrap" />
+                    <ItemsControl ItemsSource="{Binding HotKeyItems}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="180" />
+                                        <ColumnDefinition Width="280" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock VerticalAlignment="Center" Text="{Binding Label}" />
+                                    <TextBox Grid.Column="1" Padding="9,6" IsReadOnly="True"
+                                             Text="{Binding DisplayText, Mode=OneWay}"
+                                             GotKeyboardFocus="OnHotKeyCaptureFocusChanged"
+                                             LostKeyboardFocus="OnHotKeyCaptureFocusChanged"
+                                             PreviewKeyDown="OnHotKeyPreviewKeyDown" />
+                                    <Button Grid.Column="2" Margin="8,0,0,0" Padding="10,5"
+                                            Tag="{Binding}" Click="OnClearHotKeyClick" Content="清除" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Margin="0,12,0,0" Padding="12,6" HorizontalAlignment="Left"
+                            Command="{Binding ResetHotKeysCommand}" Content="{Binding ResetHotKeysText}" />
+                </StackPanel>
+            </Border>
             <Border Margin="0,16,0,0" Padding="12" Background="#FDECEC" CornerRadius="6"
                     Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}">
                 <TextBlock Foreground="#A4262C" Text="{Binding ErrorMessage}" TextWrapping="Wrap" />

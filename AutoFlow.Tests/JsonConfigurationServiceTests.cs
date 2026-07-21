@@ -1,5 +1,6 @@
 using AutoFlow.Core.Configuration;
 using AutoFlow.Storage.Configuration;
+using AutoFlow.Core.HotKeys;
 
 namespace AutoFlow.Tests;
 
@@ -22,6 +23,7 @@ public sealed class JsonConfigurationServiceTests
             Assert.IsNull(result.InvalidBackupPath);
             Assert.AreEqual(3, result.Configuration.Recording.CountdownSeconds);
             Assert.AreEqual(CloseBehavior.Exit, result.Configuration.CloseBehavior);
+            Assert.HasCount(7, result.Configuration.HotKeys.Bindings);
             Assert.IsTrue(File.Exists(configurationPath));
         }
         finally
@@ -52,6 +54,10 @@ public sealed class JsonConfigurationServiceTests
                 {
                     RetentionDays = 60,
                     MaximumFailureScreenshotsPerPreset = 250
+                },
+                HotKeys = new HotKeyConfiguration
+                {
+                    Bindings = HotKeyDefaults.Create()
                 }
             };
 
@@ -63,6 +69,9 @@ public sealed class JsonConfigurationServiceTests
             Assert.AreEqual(5, result.Configuration.Recording.CountdownSeconds);
             Assert.AreEqual(RecordingMode.FullTrajectory, result.Configuration.Recording.DefaultMode);
             Assert.AreEqual(60, result.Configuration.Logs.RetentionDays);
+            Assert.AreEqual(
+                HotKeyCommand.StopRecording,
+                result.Configuration.HotKeys.Bindings[5].Command);
         }
         finally
         {

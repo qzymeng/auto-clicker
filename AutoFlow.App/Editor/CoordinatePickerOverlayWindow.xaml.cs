@@ -60,6 +60,24 @@ public partial class CoordinatePickerOverlayWindow : Window
 
     public event EventHandler? PickingCancelled;
 
+    public bool ContainsScreenPosition(int screenX, int screenY) =>
+        _monitor.Contains(screenX, screenY);
+
+    public bool TryPickScreenPosition(int screenX, int screenY)
+    {
+        if (_constraint is not null && !_constraint.Contains(screenX, screenY))
+        {
+            UpdateConstraintState(screenX, screenY);
+            return false;
+        }
+
+        var localX = Math.Clamp(screenX - _monitor.Left, 0, _monitor.Width - 1);
+        var localY = Math.Clamp(screenY - _monitor.Top, 0, _monitor.Height - 1);
+        var position = _monitor.CreateTargetPosition(_monitor.Left + localX, _monitor.Top + localY);
+        PositionPicked?.Invoke(this, new CoordinatePickedEventArgs(position));
+        return true;
+    }
+
     private void OnSourceInitialized(object? sender, EventArgs e)
     {
         var handle = new WindowInteropHelper(this).Handle;
@@ -93,25 +111,7 @@ public partial class CoordinatePickerOverlayWindow : Window
         var screenPoint = PointToScreen(e.GetPosition(this));
         var screenX = (int)Math.Round(screenPoint.X);
         var screenY = (int)Math.Round(screenPoint.Y);
-        if (_constraint is not null && !_constraint.Contains(screenX, screenY))
-        {
-            UpdateConstraintState(screenX, screenY);
-            e.Handled = true;
-            return;
-        }
-
-        var localX = Math.Clamp(
-            screenX - _monitor.Left,
-            0,
-            _monitor.Width - 1);
-        var localY = Math.Clamp(
-            screenY - _monitor.Top,
-            0,
-            _monitor.Height - 1);
-        var position = _monitor.CreateTargetPosition(
-            _monitor.Left + localX,
-            _monitor.Top + localY);
-        PositionPicked?.Invoke(this, new CoordinatePickedEventArgs(position));
+        TryPickScreenPosition(screenX, screenY);
         e.Handled = true;
     }
 

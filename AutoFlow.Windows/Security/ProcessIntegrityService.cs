@@ -32,6 +32,9 @@ public sealed class ProcessIntegrityService
     public ProcessIntegrityLevel GetCurrentProcessLevel() =>
         GetProcessLevel(Environment.ProcessId);
 
+    public bool IsHigherIntegrityProcess(int processId) =>
+        processId > 0 && IsHigherIntegrity(GetCurrentProcessLevel(), GetProcessLevel(processId));
+
     public bool TryGetHigherIntegrityForegroundProcess(out ProcessIntegritySnapshot? snapshot)
     {
         snapshot = null;

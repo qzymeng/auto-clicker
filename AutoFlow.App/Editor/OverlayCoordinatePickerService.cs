@@ -16,6 +16,7 @@ public sealed class OverlayCoordinatePickerService : ICoordinatePickerService
     private readonly NativeWindowBoundsService _windowBoundsService;
     private readonly IWindowCatalogService? _windowCatalogService;
     private bool _isPicking;
+    private List<CoordinatePickerOverlayWindow> _activeOverlays = [];
 
     public OverlayCoordinatePickerService(
         Window owner,
@@ -32,6 +33,17 @@ public sealed class OverlayCoordinatePickerService : ICoordinatePickerService
         _windowBoundsService = windowBoundsService
             ?? throw new ArgumentNullException(nameof(windowBoundsService));
         _windowCatalogService = windowCatalogService;
+    }
+
+    public bool IsPicking => _isPicking;
+
+    public bool ConfirmCurrentPosition()
+    {
+        if (!_isPicking) return false;
+        var point = System.Windows.Forms.Cursor.Position;
+        var overlay = _activeOverlays.FirstOrDefault(window =>
+            window.ContainsScreenPosition(point.X, point.Y));
+        return overlay?.TryPickScreenPosition(point.X, point.Y) == true;
     }
 
     public Task<TargetPosition?> PickAsync(
@@ -59,6 +71,7 @@ public sealed class OverlayCoordinatePickerService : ICoordinatePickerService
         var completion = new TaskCompletionSource<TargetPosition?>(
             TaskCreationOptions.RunContinuationsAsynchronously);
         var overlays = new List<CoordinatePickerOverlayWindow>();
+        _activeOverlays = overlays;
         CancellationTokenRegistration cancellationRegistration = default;
 
         void Complete(TargetPosition? position)
@@ -76,6 +89,7 @@ public sealed class OverlayCoordinatePickerService : ICoordinatePickerService
             }
 
             _isPicking = false;
+            _activeOverlays = [];
             _owner.Show();
             _owner.Activate();
         }
@@ -127,6 +141,7 @@ public sealed class OverlayCoordinatePickerService : ICoordinatePickerService
             }
 
             _isPicking = false;
+            _activeOverlays = [];
             _owner.Show();
             _owner.Activate();
             throw;

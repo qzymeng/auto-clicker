@@ -2,6 +2,9 @@ using AutoFlow.App.Settings;
 using AutoFlow.Core.Configuration;
 using AutoFlow.Core.Scheduling;
 using AutoFlow.Infrastructure.Localization;
+using AutoFlow.App.HotKeys;
+using AutoFlow.Core.HotKeys;
+using AutoFlow.Core.Input;
 
 namespace AutoFlow.Tests;
 
@@ -96,15 +99,108 @@ public sealed class SettingsPageViewModelTests
         Assert.AreEqual(CloseBehavior.Exit, configuration.CloseBehavior);
     }
 
+    [TestMethod]
+    public async Task SaveAsync_WhenHotKeyRegistrationFails_DoesNotSaveConfiguration()
+    {
+        var configuration = new AppConfiguration();
+        var configurationService = new FakeConfigurationService();
+        var controller = new FakeHotKeyController
+        {
+            ApplyException = new InvalidOperationException("快捷键已被占用")
+        };
+        var viewModel = CreateViewModel(
+            configuration,
+            configurationService,
+            new FakeBootStartupService(),
+            controller);
+        viewModel.HotKeyItems[0].Capture(HotKeyModifiers.Control, VirtualKey.F7);
+
+        var saved = await viewModel.SaveAsync();
+
+        Assert.IsFalse(saved);
+        Assert.AreEqual(0, configurationService.SaveCount);
+        StringAssert.Contains(viewModel.ErrorMessage, "已被占用");
+        Assert.AreEqual(VirtualKey.F8, configuration.HotKeys.Bindings[0].Key);
+    }
+
+    [TestMethod]
+    public async Task SaveAsync_WhenConfigurationSaveFails_RestoresPreviousHotKeys()
+    {
+        var configuration = new AppConfiguration();
+        var configurationService = new FakeConfigurationService
+        {
+            SaveException = new IOException("配置不可写")
+        };
+        var controller = new FakeHotKeyController();
+        var viewModel = CreateViewModel(
+            configuration,
+            configurationService,
+            new FakeBootStartupService(),
+            controller);
+        viewModel.HotKeyItems[0].Capture(HotKeyModifiers.Control, VirtualKey.F7);
+
+        var saved = await viewModel.SaveAsync();
+
+        Assert.IsFalse(saved);
+        Assert.HasCount(2, controller.Applied);
+        Assert.AreEqual(VirtualKey.F7, controller.Applied[0][0].Key);
+        Assert.AreEqual(VirtualKey.F8, controller.Applied[1][0].Key);
+    }
+
+    [TestMethod]
+    public async Task SaveAsync_WithDuplicateHotKeys_ShowsSpecificValidationMessage()
+    {
+        var viewModel = CreateViewModel(
+            new AppConfiguration(),
+            new FakeConfigurationService(),
+            new FakeBootStartupService());
+        var first = viewModel.HotKeyItems[0].ToBinding();
+        viewModel.HotKeyItems[1].Capture(first.Modifiers, first.Key!.Value);
+
+        var saved = await viewModel.SaveAsync();
+
+        Assert.IsFalse(saved);
+        StringAssert.Contains(viewModel.ErrorMessage, "重复");
+    }
+
     private static SettingsPageViewModel CreateViewModel(
         AppConfiguration configuration,
         IConfigurationService configurationService,
-        IBootStartupService startupService) =>
+        IBootStartupService startupService,
+        IHotKeyRegistrationController? hotKeyController = null) =>
         new(
             configuration,
             configurationService,
             startupService,
-            new ResourceLocalizationService("zh-CN"));
+            new ResourceLocalizationService("zh-CN"),
+            hotKeyController);
+
+    private sealed class FakeHotKeyController : IHotKeyRegistrationController
+    {
+        public List<List<HotKeyBinding>> Applied { get; } = [];
+        public Exception? ApplyException { get; init; }
+        public IReadOnlyList<HotKeyBinding> CurrentBindings =>
+            Applied.LastOrDefault() ?? [];
+        public event EventHandler<HotKeyCommand>? CommandPressed
+        {
+            add { }
+            remove { }
+        }
+        public void Initialize(IntPtr windowHandle, IReadOnlyCollection<HotKeyBinding> bindings) =>
+            Apply(bindings);
+        public void Apply(IReadOnlyCollection<HotKeyBinding> bindings)
+        {
+            Applied.Add(bindings.Select(binding => binding.Clone()).ToList());
+            if (ApplyException is not null) throw ApplyException;
+        }
+        public bool ProcessMessage(int message, IntPtr parameter) => false;
+        public void SetCaptureActive(bool isActive)
+        {
+        }
+        public void Dispose()
+        {
+        }
+    }
 
     private sealed class FakeConfigurationService : IConfigurationService
     {

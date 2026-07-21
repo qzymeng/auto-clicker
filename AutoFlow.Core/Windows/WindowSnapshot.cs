@@ -11,4 +11,6 @@ public sealed record WindowSnapshot(
     WindowClientBounds ClientBounds)
 {
     public WindowClientBounds? OuterBounds { get; init; }
+
+    public int ProcessId { get; init; }
 }
