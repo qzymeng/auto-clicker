@@ -73,7 +73,7 @@ public sealed class SchedulePageViewModel : ObservableObject
         Items.Clear();
         foreach (var schedule in schedules.OrderByDescending(s => s.CreatedAtUtc))
         {
-            Items.Add(new ScheduleListItemViewModel(schedule));
+            Items.Add(new ScheduleListItemViewModel(schedule, _localizationService));
         }
 
         OnPropertyChanged(nameof(HasItems));

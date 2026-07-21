@@ -10,22 +10,32 @@ public sealed class ScheduleEngine : IDisposable
     private readonly IScheduleRunner _runner;
     private readonly IAutoFlowLogger? _logger;
     private readonly TimeProvider _timeProvider;
+    private readonly TimeSpan _pollingInterval;
     private readonly Lock _sync = new();
     private Timer? _timer;
+    private int _pollInProgress;
 
     public ScheduleEngine(
         IScheduleRepository repository,
         IScheduleRunner runner,
         IAutoFlowLogger? logger = null,
-        TimeProvider? timeProvider = null)
+        TimeProvider? timeProvider = null,
+        TimeSpan? pollingInterval = null)
     {
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
         _runner = runner ?? throw new ArgumentNullException(nameof(runner));
         _logger = logger;
         _timeProvider = timeProvider ?? TimeProvider.System;
+        _pollingInterval = pollingInterval ?? PollingInterval;
+        if (_pollingInterval <= TimeSpan.Zero)
+        {
+            throw new ArgumentOutOfRangeException(nameof(pollingInterval));
+        }
     }
 
     public bool IsRunning { get; private set; }
+
+    public event EventHandler? ScheduleProcessed;
 
     public void Start()
     {
@@ -41,7 +51,7 @@ public sealed class ScheduleEngine : IDisposable
                 async _ => await PollAsync().ConfigureAwait(false),
                 null,
                 TimeSpan.Zero,
-                PollingInterval);
+                _pollingInterval);
             _logger?.Log(LogLevel.Information, "schedule.engine-started", "调度引擎已启动。");
         }
     }
@@ -69,6 +79,11 @@ public sealed class ScheduleEngine : IDisposable
 
     private async Task PollAsync()
     {
+        if (Interlocked.Exchange(ref _pollInProgress, 1) != 0)
+        {
+            return;
+        }
+
         try
         {
             var now = _timeProvider.GetUtcNow();
@@ -91,32 +106,41 @@ public sealed class ScheduleEngine : IDisposable
                     "schedule.triggered",
                     $"定时任务触发：{schedule.PresetName}（{ScheduleCalculator.GetDescription(schedule)}）");
 
-                var executed = await _runner
-                    .TryExecuteAsync(schedule.PresetId, schedule.PresetName)
-                    .ConfigureAwait(false);
+                schedule.LastTriggeredAtUtc = now;
+                schedule.LastResult = null;
+                await _repository.SaveAsync(schedule).ConfigureAwait(false);
 
-                if (executed)
+                ScheduleRunResult result;
+                try
+                {
+                    result = await _runner
+                        .TryExecuteAsync(schedule.PresetId, schedule.PresetName)
+                        .ConfigureAwait(false);
+                }
+                catch (Exception exception)
+                {
+                    result = ScheduleRunResult.Failed;
+                    _logger?.Log(
+                        LogLevel.Error,
+                        "schedule.execution-failed",
+                        $"定时任务执行异常：{schedule.PresetName}；{exception.Message}",
+                        exception);
+                }
+
+                schedule.LastResult = result;
+                if (result == ScheduleRunResult.Executed)
                 {
                     schedule.LastRunAtUtc = now;
-
-                    if (schedule.Kind == ScheduleKind.Once)
-                    {
-                        schedule.IsEnabled = false;
-                    }
-
-                    await _repository.SaveAsync(schedule).ConfigureAwait(false);
-                    _logger?.Log(
-                        LogLevel.Information,
-                        "schedule.executed",
-                        $"定时任务已执行：{schedule.PresetName}");
                 }
-                else
+
+                if (schedule.Kind == ScheduleKind.Once)
                 {
-                    _logger?.Log(
-                        LogLevel.Warning,
-                        "schedule.conflict",
-                        $"定时任务冲突，等待用户处理：{schedule.PresetName}");
+                    schedule.IsEnabled = false;
                 }
+
+                await _repository.SaveAsync(schedule).ConfigureAwait(false);
+                LogResult(schedule, result);
+                NotifyScheduleProcessed();
             }
         }
         catch (Exception exception)
@@ -125,6 +149,46 @@ public sealed class ScheduleEngine : IDisposable
                 LogLevel.Error,
                 "schedule.poll-failed",
                 $"调度轮询异常：{exception.Message}",
+                exception);
+        }
+        finally
+        {
+            Volatile.Write(ref _pollInProgress, 0);
+        }
+    }
+
+    private void LogResult(ScheduleConfiguration schedule, ScheduleRunResult result)
+    {
+        var (level, eventId, message) = result switch
+        {
+            ScheduleRunResult.Executed => (
+                LogLevel.Information,
+                "schedule.executed",
+                $"定时任务已执行：{schedule.PresetName}"),
+            ScheduleRunResult.Skipped => (
+                LogLevel.Information,
+                "schedule.skipped",
+                $"定时任务已跳过：{schedule.PresetName}"),
+            _ => (
+                LogLevel.Warning,
+                "schedule.failed",
+                $"定时任务执行失败：{schedule.PresetName}")
+        };
+        _logger?.Log(level, eventId, message);
+    }
+
+    private void NotifyScheduleProcessed()
+    {
+        try
+        {
+            ScheduleProcessed?.Invoke(this, EventArgs.Empty);
+        }
+        catch (Exception exception)
+        {
+            _logger?.Log(
+                LogLevel.Warning,
+                "schedule.processed-notification-failed",
+                $"刷新定时任务界面失败：{exception.Message}",
                 exception);
         }
     }

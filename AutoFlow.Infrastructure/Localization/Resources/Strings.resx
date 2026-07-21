@@ -40,6 +40,14 @@
   <data name="ScheduleEditTitle" xml:space="preserve"><value>编辑定时任务</value></data>
   <data name="ScheduleEmptyTitle" xml:space="preserve"><value>暂无定时任务</value></data>
   <data name="ScheduleEmptyText" xml:space="preserve"><value>点击"新建定时任务"安排预设在指定时间自动运行。</value></data>
+  <data name="ScheduleLastExecutionNone" xml:space="preserve"><value>最近执行：尚无记录</value></data>
+  <data name="ScheduleLastExecutionFormat" xml:space="preserve"><value>最近执行：{0} · {1}</value></data>
+  <data name="ScheduleLastSuccessNone" xml:space="preserve"><value>最近成功：-</value></data>
+  <data name="ScheduleLastSuccessFormat" xml:space="preserve"><value>最近成功：{0}</value></data>
+  <data name="ScheduleResultExecuted" xml:space="preserve"><value>成功</value></data>
+  <data name="ScheduleResultSkipped" xml:space="preserve"><value>已跳过</value></data>
+  <data name="ScheduleResultFailed" xml:space="preserve"><value>失败</value></data>
+  <data name="ScheduleResultPending" xml:space="preserve"><value>处理中或未完成</value></data>
   <data name="SettingsTitle" xml:space="preserve">
     <value>设置</value>
   </data>

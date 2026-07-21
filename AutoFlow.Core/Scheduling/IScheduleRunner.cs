@@ -6,7 +6,10 @@ namespace AutoFlow.Core.Scheduling;
 public interface IScheduleRunner
 {
     /// <summary>
-    /// 请求执行指定预设。若当前有任务运行，返回 false 表示冲突。
+    /// 请求执行指定预设，并返回本次触发的明确处理结果。
     /// </summary>
-    Task<bool> TryExecuteAsync(Guid presetId, string presetName, CancellationToken cancellationToken = default);
+    Task<ScheduleRunResult> TryExecuteAsync(
+        Guid presetId,
+        string presetName,
+        CancellationToken cancellationToken = default);
 }

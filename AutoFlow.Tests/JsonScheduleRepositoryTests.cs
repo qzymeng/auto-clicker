@@ -74,6 +74,53 @@ public sealed class JsonScheduleRepositoryTests
     }
 
     [TestMethod]
+    public async Task SaveAsync_ChangedDefinition_ClearsExecutionHistory()
+    {
+        var repo = new JsonScheduleRepository(Path.Combine(_directory, "schedules.json"));
+        var lastTriggered = DateTimeOffset.UtcNow.AddMinutes(-1);
+        var schedule = new ScheduleConfiguration
+        {
+            PresetId = Guid.NewGuid(),
+            PresetName = "测试预设",
+            Kind = ScheduleKind.Daily,
+            Time = new TimeOnly(9, 0),
+            LastTriggeredAtUtc = lastTriggered,
+            LastRunAtUtc = lastTriggered
+        };
+        await repo.SaveAsync(schedule);
+
+        var edited = await repo.GetAsync(schedule.Id);
+        Assert.IsNotNull(edited);
+        edited.Time = new TimeOnly(9, 5);
+        await repo.SaveAsync(edited);
+
+        var saved = await repo.GetAsync(schedule.Id);
+        Assert.IsNotNull(saved);
+        Assert.IsNull(saved.LastTriggeredAtUtc);
+        Assert.IsNull(saved.LastRunAtUtc);
+    }
+
+    [TestMethod]
+    public async Task ListAsync_ReturnsIndependentSnapshots()
+    {
+        var repo = new JsonScheduleRepository(Path.Combine(_directory, "schedules.json"));
+        var schedule = new ScheduleConfiguration
+        {
+            PresetId = Guid.NewGuid(),
+            PresetName = "原始名称",
+            Kind = ScheduleKind.Daily,
+            Time = new TimeOnly(9, 0)
+        };
+        await repo.SaveAsync(schedule);
+
+        var firstList = await repo.ListAsync();
+        firstList[0].PresetName = "仅修改快照";
+        var secondList = await repo.ListAsync();
+
+        Assert.AreEqual("原始名称", secondList[0].PresetName);
+    }
+
+    [TestMethod]
     public async Task GetAsync_ExistingId_ReturnsSchedule()
     {
         var repo = new JsonScheduleRepository(Path.Combine(_directory, "schedules.json"));

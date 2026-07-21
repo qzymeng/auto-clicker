@@ -103,12 +103,14 @@ public sealed class ScheduleEngineTests
     }
 
     [TestMethod]
-    public async Task Engine_RunnerReturnsFalse_DoesNotUpdateSchedule()
+    public async Task Engine_RunnerSkips_RecordsTriggerButNotSuccessfulRun()
     {
         var repo = new JsonScheduleRepository(Path.Combine(_directory, "schedules.json"));
-        var runner = new FakeScheduleRunner { ShouldSucceed = false };
+        var runner = new FakeScheduleRunner { Result = ScheduleRunResult.Skipped };
         var timeProvider = new FakeTimeProvider(DateTimeOffset.UtcNow);
         var engine = new ScheduleEngine(repo, runner, timeProvider: timeProvider);
+        var processedCount = 0;
+        engine.ScheduleProcessed += (_, _) => processedCount++;
 
         var schedule = new ScheduleConfiguration
         {
@@ -126,8 +128,38 @@ public sealed class ScheduleEngineTests
 
         var saved = await repo.GetAsync(schedule.Id);
         Assert.IsNotNull(saved);
-        Assert.IsTrue(saved.IsEnabled, "冲突时不应修改调度状态。");
+        Assert.IsFalse(saved.IsEnabled, "一次性调度被明确跳过后应关闭。 ");
+        Assert.IsNotNull(saved.LastTriggeredAtUtc);
         Assert.IsNull(saved.LastRunAtUtc);
+        Assert.AreEqual(ScheduleRunResult.Skipped, saved.LastResult);
+        Assert.AreEqual(1, processedCount);
+    }
+
+    [TestMethod]
+    public async Task Engine_WhenExecutionOutlastsPollingInterval_DoesNotOverlapPolls()
+    {
+        var repo = new JsonScheduleRepository(Path.Combine(_directory, "schedules.json"));
+        var runner = new FakeScheduleRunner { Delay = TimeSpan.FromMilliseconds(150) };
+        var timeProvider = new FakeTimeProvider(DateTimeOffset.UtcNow);
+        var engine = new ScheduleEngine(
+            repo,
+            runner,
+            timeProvider: timeProvider,
+            pollingInterval: TimeSpan.FromMilliseconds(20));
+        await repo.SaveAsync(new ScheduleConfiguration
+        {
+            PresetId = Guid.NewGuid(),
+            PresetName = "长任务",
+            Kind = ScheduleKind.Once,
+            IsEnabled = true,
+            TargetAtUtc = timeProvider.GetUtcNow()
+        });
+
+        engine.Start();
+        await Task.Delay(250);
+        engine.Stop();
+
+        Assert.AreEqual(1, runner.ExecuteCallCount);
     }
 
     [TestMethod]
@@ -148,15 +180,24 @@ public sealed class ScheduleEngineTests
 
     private sealed class FakeScheduleRunner : IScheduleRunner
     {
-        public bool ShouldSucceed { get; set; } = true;
+        public ScheduleRunResult Result { get; set; } = ScheduleRunResult.Executed;
+        public TimeSpan Delay { get; set; }
         public int ExecuteCallCount { get; private set; }
         public Guid? LastPresetId { get; private set; }
 
-        public Task<bool> TryExecuteAsync(Guid presetId, string presetName, CancellationToken cancellationToken = default)
+        public async Task<ScheduleRunResult> TryExecuteAsync(
+            Guid presetId,
+            string presetName,
+            CancellationToken cancellationToken = default)
         {
             ExecuteCallCount++;
             LastPresetId = presetId;
-            return Task.FromResult(ShouldSucceed);
+            if (Delay > TimeSpan.Zero)
+            {
+                await Task.Delay(Delay, cancellationToken);
+            }
+
+            return Result;
         }
     }
 

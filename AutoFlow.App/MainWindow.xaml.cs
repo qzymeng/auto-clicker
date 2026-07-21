@@ -25,6 +25,7 @@ public partial class MainWindow : Window
     private bool _changingNavigation;
     private readonly WindowCloseCoordinator _closeCoordinator;
     private readonly ScheduleEngine? _scheduleEngine;
+    private readonly SchedulePageViewModel _scheduleWorkspace;
 
     public MainWindow(
         ILocalizationService localizationService,
@@ -81,6 +82,11 @@ public partial class MainWindow : Window
             logConfiguration);
 
         var scheduleRepository = JsonScheduleRepository.CreateDefault();
+        _scheduleWorkspace = new SchedulePageViewModel(
+            scheduleRepository,
+            presetRepository,
+            localizationService,
+            () => { });
         var scheduleRunner = new ScheduleRunnerService(
             presetRepository,
             executionWorkflowService,
@@ -97,15 +103,11 @@ public partial class MainWindow : Window
                     MessageBoxImage.Warning);
                 return result == MessageBoxResult.Yes;
             },
+            operation => Dispatcher.InvokeAsync(operation).Task.Unwrap(),
             logger);
         _scheduleEngine = new ScheduleEngine(scheduleRepository, scheduleRunner, logger);
+        _scheduleEngine.ScheduleProcessed += OnScheduleProcessed;
         _scheduleEngine.Start();
-
-        var scheduleWorkspace = new SchedulePageViewModel(
-            scheduleRepository,
-            presetRepository,
-            localizationService,
-            () => { });
 
         var presetWorkspace = new PresetWorkspaceViewModel(
             presetRepository,
@@ -118,8 +120,9 @@ public partial class MainWindow : Window
             windowCatalogService: windowCatalogService,
             coordinateVisualizationService: coordinateVisualizationService,
             executionWorkflowService: executionWorkflowService);
-        DataContext = new MainViewModel(localizationService, presetWorkspace, scheduleWorkspace);
+        DataContext = new MainViewModel(localizationService, presetWorkspace, _scheduleWorkspace);
         Closing += OnClosing;
+        Closed += OnClosed;
     }
 
     private async void OnNavigationSelectionChanged(
@@ -161,5 +164,21 @@ public partial class MainWindow : Window
             () => viewModel.PresetWorkspace?.TryLeaveEditorAsync()
                 ?? Task.FromResult(true),
             Close);
+    }
+
+    private void OnScheduleProcessed(object? sender, EventArgs e)
+    {
+        _ = Dispatcher.InvokeAsync(_scheduleWorkspace.RefreshAsync).Task.Unwrap();
+    }
+
+    private void OnClosed(object? sender, EventArgs e)
+    {
+        if (_scheduleEngine is null)
+        {
+            return;
+        }
+
+        _scheduleEngine.ScheduleProcessed -= OnScheduleProcessed;
+        _scheduleEngine.Dispose();
     }
 }

@@ -20,7 +20,21 @@ public sealed class ScheduleCalculatorTests
     }
 
     [TestMethod]
-    public void IsDue_Once_InWindow_ReturnsTrue()
+    public void IsDue_Once_AfterTargetWithinWindow_ReturnsTrue()
+    {
+        var now = DateTimeOffset.UtcNow;
+        var schedule = new ScheduleConfiguration
+        {
+            Kind = ScheduleKind.Once,
+            IsEnabled = true,
+            TargetAtUtc = now.AddSeconds(-10)
+        };
+
+        Assert.IsTrue(ScheduleCalculator.IsDue(schedule, now));
+    }
+
+    [TestMethod]
+    public void IsDue_Once_BeforeTarget_ReturnsFalse()
     {
         var now = DateTimeOffset.UtcNow;
         var schedule = new ScheduleConfiguration
@@ -30,7 +44,7 @@ public sealed class ScheduleCalculatorTests
             TargetAtUtc = now.AddSeconds(10)
         };
 
-        Assert.IsTrue(ScheduleCalculator.IsDue(schedule, now));
+        Assert.IsFalse(ScheduleCalculator.IsDue(schedule, now));
     }
 
     [TestMethod]
@@ -76,6 +90,20 @@ public sealed class ScheduleCalculatorTests
     }
 
     [TestMethod]
+    public void IsDue_Daily_BeforeTarget_ReturnsFalse()
+    {
+        var localNow = DateTimeOffset.Now;
+        var schedule = new ScheduleConfiguration
+        {
+            Kind = ScheduleKind.Daily,
+            IsEnabled = true,
+            Time = TimeOnly.FromDateTime(localNow.AddMinutes(1).DateTime)
+        };
+
+        Assert.IsFalse(ScheduleCalculator.IsDue(schedule, localNow));
+    }
+
+    [TestMethod]
     public void IsDue_Daily_AlreadyRunToday_ReturnsFalse()
     {
         var localNow = DateTimeOffset.Now;
@@ -106,6 +134,21 @@ public sealed class ScheduleCalculatorTests
     }
 
     [TestMethod]
+    public void IsDue_Weekly_BeforeTarget_ReturnsFalse()
+    {
+        var localNow = DateTimeOffset.Now;
+        var schedule = new ScheduleConfiguration
+        {
+            Kind = ScheduleKind.Weekly,
+            IsEnabled = true,
+            Time = TimeOnly.FromDateTime(localNow.AddMinutes(1).DateTime),
+            Days = [localNow.DayOfWeek]
+        };
+
+        Assert.IsFalse(ScheduleCalculator.IsDue(schedule, localNow));
+    }
+
+    [TestMethod]
     public void IsDue_Weekly_NonMatchingDay_ReturnsFalse()
     {
         var localNow = DateTimeOffset.Now;
@@ -124,7 +167,7 @@ public sealed class ScheduleCalculatorTests
     }
 
     [TestMethod]
-    public void IsDue_Interval_NeverRun_ReturnsTrue()
+    public void IsDue_Interval_BeforeFirstFullInterval_ReturnsFalse()
     {
         var now = DateTimeOffset.UtcNow;
         var schedule = new ScheduleConfiguration
@@ -132,7 +175,23 @@ public sealed class ScheduleCalculatorTests
             Kind = ScheduleKind.Interval,
             IsEnabled = true,
             IntervalMinutes = 30,
+            CreatedAtUtc = now.AddMinutes(-10),
             LastRunAtUtc = null
+        };
+
+        Assert.IsFalse(ScheduleCalculator.IsDue(schedule, now));
+    }
+
+    [TestMethod]
+    public void IsDue_Interval_AfterFirstFullInterval_ReturnsTrue()
+    {
+        var now = DateTimeOffset.UtcNow;
+        var schedule = new ScheduleConfiguration
+        {
+            Kind = ScheduleKind.Interval,
+            IsEnabled = true,
+            IntervalMinutes = 30,
+            CreatedAtUtc = now.AddMinutes(-31)
         };
 
         Assert.IsTrue(ScheduleCalculator.IsDue(schedule, now));

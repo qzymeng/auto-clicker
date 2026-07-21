@@ -58,7 +58,7 @@ public sealed class JsonScheduleRepository : IScheduleRepository
         lock (_sync)
         {
             return Task.FromResult<IReadOnlyList<ScheduleConfiguration>>(
-                _schedules.ToList().AsReadOnly());
+                _schedules.Select(schedule => schedule.Clone()).ToList().AsReadOnly());
         }
     }
 
@@ -69,7 +69,7 @@ public sealed class JsonScheduleRepository : IScheduleRepository
         lock (_sync)
         {
             return Task.FromResult(
-                _schedules.FirstOrDefault(s => s.Id == id));
+                _schedules.FirstOrDefault(s => s.Id == id)?.Clone());
         }
     }
 
@@ -84,11 +84,18 @@ public sealed class JsonScheduleRepository : IScheduleRepository
             var index = _schedules.FindIndex(s => s.Id == schedule.Id);
             if (index >= 0)
             {
-                _schedules[index] = schedule;
+                if (!_schedules[index].HasSameDefinition(schedule))
+                {
+                    schedule.LastTriggeredAtUtc = null;
+                    schedule.LastRunAtUtc = null;
+                    schedule.LastResult = null;
+                }
+
+                _schedules[index] = schedule.Clone();
             }
             else
             {
-                _schedules.Add(schedule);
+                _schedules.Add(schedule.Clone());
             }
 
             SaveToFile();

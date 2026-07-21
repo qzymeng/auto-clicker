@@ -59,13 +59,13 @@ public static class ScheduleCalculator
 
     private static bool IsDueOnce(ScheduleConfiguration schedule, DateTimeOffset now)
     {
-        if (schedule.TargetAtUtc is not { } target)
+        if (schedule.TargetAtUtc is not { } target || schedule.LastTriggeredAtUtc is not null)
         {
             return false;
         }
 
-        // 到期窗口：目标时间前后 90 秒（覆盖 30 秒轮询间隔）
-        return now >= target.AddSeconds(-90) && now <= target.AddSeconds(90);
+        // 到期后保留 90 秒补偿窗口，覆盖 30 秒轮询间隔，但绝不提前执行。
+        return now >= target && now <= target.AddSeconds(90);
     }
 
     private static bool IsDueDaily(ScheduleConfiguration schedule, DateTimeOffset now)
@@ -73,19 +73,18 @@ public static class ScheduleCalculator
         var localNow = now.ToLocalTime();
         var targetTime = schedule.Time;
 
-        // 到期窗口：目标时间前后 90 秒（覆盖 30 秒轮询间隔）
-        var diff = Math.Abs((localNow.TimeOfDay - targetTime.ToTimeSpan()).TotalSeconds);
-        if (diff > 90)
+        // 到期后保留 90 秒补偿窗口，覆盖 30 秒轮询间隔，但绝不提前执行。
+        var elapsed = (localNow.TimeOfDay - targetTime.ToTimeSpan()).TotalSeconds;
+        if (elapsed < 0 || elapsed > 90)
         {
             return false;
         }
 
         // 检查今天是否已执行过（目标时间前后 2 分钟内）
-        if (schedule.LastRunAtUtc is { } lastRun)
+        if (GetLastHandledAtUtc(schedule) is { } lastRun)
         {
             var localLastRun = lastRun.ToLocalTime();
-            if (localLastRun.Date == localNow.Date &&
-                Math.Abs((localLastRun.TimeOfDay - targetTime.ToTimeSpan()).TotalMinutes) < 2)
+            if (localLastRun.Date == localNow.Date)
             {
                 return false;
             }
@@ -104,18 +103,17 @@ public static class ScheduleCalculator
         }
 
         var targetTime = schedule.Time;
-        var diff = Math.Abs((localNow.TimeOfDay - targetTime.ToTimeSpan()).TotalSeconds);
-        if (diff > 90)
+        var elapsed = (localNow.TimeOfDay - targetTime.ToTimeSpan()).TotalSeconds;
+        if (elapsed < 0 || elapsed > 90)
         {
             return false;
         }
 
         // 检查今天这个时间是否已执行过（目标时间前后 2 分钟内）
-        if (schedule.LastRunAtUtc is { } lastRun)
+        if (GetLastHandledAtUtc(schedule) is { } lastRun)
         {
             var localLastRun = lastRun.ToLocalTime();
-            if (localLastRun.Date == localNow.Date &&
-                Math.Abs((localLastRun.TimeOfDay - targetTime.ToTimeSpan()).TotalMinutes) < 2)
+            if (localLastRun.Date == localNow.Date)
             {
                 return false;
             }
@@ -131,18 +129,16 @@ public static class ScheduleCalculator
             return false;
         }
 
-        if (schedule.LastRunAtUtc is null)
-        {
-            return true;
-        }
-
-        var elapsed = now - schedule.LastRunAtUtc.Value;
+        var anchor = GetLastHandledAtUtc(schedule) ?? schedule.CreatedAtUtc;
+        var elapsed = now - anchor;
         return elapsed.TotalMinutes >= schedule.IntervalMinutes;
     }
 
     private static DateTimeOffset? CalculateNextOnce(ScheduleConfiguration schedule, DateTimeOffset now)
     {
-        return schedule.TargetAtUtc > now ? schedule.TargetAtUtc : null;
+        return schedule.LastTriggeredAtUtc is null && schedule.TargetAtUtc > now
+            ? schedule.TargetAtUtc
+            : null;
     }
 
     private static DateTimeOffset? CalculateNextDaily(ScheduleConfiguration schedule, DateTimeOffset now)
@@ -193,14 +189,13 @@ public static class ScheduleCalculator
             return null;
         }
 
-        if (schedule.LastRunAtUtc is null)
-        {
-            return now;
-        }
-
-        var next = schedule.LastRunAtUtc.Value.AddMinutes(schedule.IntervalMinutes);
+        var anchor = GetLastHandledAtUtc(schedule) ?? schedule.CreatedAtUtc;
+        var next = anchor.AddMinutes(schedule.IntervalMinutes);
         return next > now ? next : now;
     }
+
+    private static DateTimeOffset? GetLastHandledAtUtc(ScheduleConfiguration schedule) =>
+        schedule.LastTriggeredAtUtc ?? schedule.LastRunAtUtc;
 
     private static string FormatLocalTime(DateTimeOffset? utcTime)
     {

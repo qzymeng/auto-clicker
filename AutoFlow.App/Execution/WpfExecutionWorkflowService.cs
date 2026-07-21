@@ -104,6 +104,19 @@ public sealed class WpfExecutionWorkflowService :
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(preset);
+        if (!_dispatcher.CheckAccess())
+        {
+            var dispatchedTask = await _dispatcher.InvokeAsync(
+                () => StartAsync(
+                    preset,
+                    confirmInfiniteGroupRisk,
+                    isUnsavedVersion,
+                    cancellationToken),
+                DispatcherPriority.Send,
+                cancellationToken);
+            return await dispatchedTask.ConfigureAwait(false);
+        }
+
         if (IsActive)
         {
             throw new InvalidOperationException("已有自动化任务正在运行。");
