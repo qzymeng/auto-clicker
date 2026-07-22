@@ -10,3 +10,4 @@ Config/*.local.json
 **/Logs/
 **/Screenshots/
 **/Temp/
+artifacts/

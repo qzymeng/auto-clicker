@@ -4,6 +4,8 @@ using AutoFlow.Core.HotKeys;
 
 public sealed class AppConfiguration
 {
+    public int SchemaVersion { get; set; } = ConfigurationSchema.CurrentVersion;
+
     public string Language { get; set; } = "zh-CN";
 
     public CloseBehavior CloseBehavior { get; set; } = CloseBehavior.Exit;

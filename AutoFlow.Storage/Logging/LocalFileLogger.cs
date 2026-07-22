@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.Channels;
 using AutoFlow.Core.Logging;
+using AutoFlow.Storage.Paths;
 
 namespace AutoFlow.Storage.Logging;
 
@@ -75,6 +76,14 @@ public sealed class LocalFileLogger : IAutoFlowLogger
                 "Logs");
             return new LocalFileLogger(localDirectory, timeProvider);
         }
+    }
+
+    public static LocalFileLogger Create(
+        ApplicationDataPaths paths,
+        TimeProvider? timeProvider = null)
+    {
+        ArgumentNullException.ThrowIfNull(paths);
+        return new LocalFileLogger(paths.LogsDirectory, timeProvider);
     }
 
     public void Log(LogLevel level, string eventId, string message, Exception? exception = null)

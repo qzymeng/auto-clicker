@@ -23,6 +23,10 @@ using AutoFlow.Core.Logging;
 using AutoFlow.Core.HotKeys;
 using AutoFlow.Storage.Scheduling;
 using AutoFlow.Storage.Logging;
+using AutoFlow.Storage.Paths;
+using AutoFlow.Storage.Backup;
+using AutoFlow.Infrastructure.Product;
+using System.Diagnostics;
 
 namespace AutoFlow.App;
 
@@ -50,6 +54,7 @@ public partial class MainWindow : Window
         IConfigurationService configurationService,
         IBootStartupService startupService,
         IAutoFlowLogger logger,
+        ApplicationDataPaths dataPaths,
         bool startMinimizedToTray = false)
     {
         ArgumentNullException.ThrowIfNull(localizationService);
@@ -58,6 +63,7 @@ public partial class MainWindow : Window
         ArgumentNullException.ThrowIfNull(configurationService);
         ArgumentNullException.ThrowIfNull(startupService);
         ArgumentNullException.ThrowIfNull(logger);
+        ArgumentNullException.ThrowIfNull(dataPaths);
         _logger = logger;
 
         InitializeComponent();
@@ -107,7 +113,8 @@ public partial class MainWindow : Window
             logger,
             localizationService,
             Dispatcher,
-            configuration.Logs);
+            configuration.Logs,
+            executionsRoot: dataPaths.ExecutionsDirectory);
         _executionWorkflowService.SnapshotChanged += OnExecutionSnapshotChanged;
 
         try
@@ -124,7 +131,28 @@ public partial class MainWindow : Window
                 exception);
         }
 
-        var scheduleRepository = JsonScheduleRepository.CreateDefault();
+        var scheduleRepository = JsonScheduleRepository.Create(dataPaths);
+        if (scheduleRepository.RecoveryBackupPath is not null)
+        {
+            logger.Log(
+                LogLevel.Warning,
+                "schedules.recovered",
+                $"定时任务配置损坏，已隔离原文件：{scheduleRepository.RecoveryBackupPath}");
+            _trayIconService?.ShowNotification(
+                "AutoFlow 定时任务",
+                "定时任务配置损坏，原文件已备份并加载空列表。",
+                isError: true);
+            if (!startMinimizedToTray)
+            {
+                var recoveryPath = scheduleRepository.RecoveryBackupPath;
+                Loaded += (_, _) => MessageBox.Show(
+                    this,
+                    $"定时任务配置损坏，原文件已隔离到：\n{recoveryPath}\n\n本次已加载空调度列表。",
+                    "定时任务配置已恢复",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
+        }
         _scheduleWorkspace = new SchedulePageViewModel(
             scheduleRepository,
             presetRepository,
@@ -176,7 +204,22 @@ public partial class MainWindow : Window
             configurationService,
             startupService,
             localizationService,
-            _hotKeyController);
+            _hotKeyController,
+            ProductInformationService.Create(
+                typeof(App).Assembly,
+                dataPaths.Mode == ApplicationDataMode.Portable ? "便携模式" : "本机用户模式",
+                dataPaths.RootDirectory,
+                dataPaths.LogsDirectory),
+            new DataBackupService(
+                dataPaths,
+                typeof(App).Assembly.GetName().Version?.ToString(3) ?? "0.0.0"),
+            text => Clipboard.SetText(text),
+            directory => Process.Start(new ProcessStartInfo(
+                "explorer.exe",
+                $"\"{directory}\"")
+            {
+                UseShellExecute = true
+            }));
         DataContext = new MainViewModel(
             localizationService,
             _presetWorkspace,

@@ -4,6 +4,7 @@ using System.Text.Json.Serialization;
 using AutoFlow.Core.Automation.Models;
 using AutoFlow.Core.Automation.Presets;
 using AutoFlow.Core.Automation.Validation;
+using AutoFlow.Storage.Paths;
 
 namespace AutoFlow.Storage.Presets;
 
@@ -70,6 +71,20 @@ public sealed class JsonPresetRepository : IPresetRepository
         }
     }
 
+    public static JsonPresetRepository Create(
+        ApplicationDataPaths paths,
+        string applicationVersion,
+        TimeProvider? timeProvider = null,
+        IEnumerable<IPresetMigration>? migrations = null)
+    {
+        ArgumentNullException.ThrowIfNull(paths);
+        return new JsonPresetRepository(
+            paths.PresetsDirectory,
+            applicationVersion,
+            timeProvider,
+            migrations);
+    }
+
     public string GetPresetPath(Guid presetId)
     {
         if (presetId == Guid.Empty)
@@ -92,7 +107,10 @@ public sealed class JsonPresetRepository : IPresetRepository
 
             try
             {
-                var preset = await ReadFileAsync(path, cancellationToken).ConfigureAwait(false);
+                var preset = await ReadFileAsync(
+                    path,
+                    persistMigration: true,
+                    cancellationToken).ConfigureAwait(false);
                 summaries.Add(new PresetSummary(
                     preset.Id,
                     preset.Name,
@@ -123,7 +141,7 @@ public sealed class JsonPresetRepository : IPresetRepository
             throw new FileNotFoundException("找不到指定的预设文件。", path);
         }
 
-        return ReadFileAsync(path, cancellationToken);
+        return ReadFileAsync(path, persistMigration: true, cancellationToken);
     }
 
     public async Task SaveAsync(
@@ -162,7 +180,10 @@ public sealed class JsonPresetRepository : IPresetRepository
             throw new PresetFileException("只能导入 .autoflow 预设文件。");
         }
 
-        return ReadFileAsync(Path.GetFullPath(sourcePath), cancellationToken);
+        return ReadFileAsync(
+            Path.GetFullPath(sourcePath),
+            persistMigration: false,
+            cancellationToken);
     }
 
     public async Task<PresetImportResult> ImportAsync(
@@ -230,6 +251,7 @@ public sealed class JsonPresetRepository : IPresetRepository
 
     private async Task<AutomationPreset> ReadFileAsync(
         string path,
+        bool persistMigration,
         CancellationToken cancellationToken)
     {
         try
@@ -237,12 +259,19 @@ public sealed class JsonPresetRepository : IPresetRepository
             var json = await File.ReadAllTextAsync(path, cancellationToken).ConfigureAwait(false);
             var source = JsonNode.Parse(json, documentOptions: DocumentOptions)
                 ?? throw new PresetFileException("预设文件内容为空。");
+            var sourceVersion = source["schemaVersion"]?.GetValue<int>() ?? 1;
             var upgraded = _migrationPipeline.Upgrade(source);
             var document = upgraded.Deserialize<PresetDocument>(JsonOptions)
                 ?? throw new PresetFileException("预设文件内容为空。");
             ValidateDocument(document);
             var preset = document.ToDomain();
             ValidateDomain(preset);
+            if (persistMigration && sourceVersion < PresetSchema.CurrentVersion)
+            {
+                document.ApplicationVersion = _applicationVersion;
+                await WriteDocumentAsync(document, path, cancellationToken).ConfigureAwait(false);
+            }
+
             return preset;
         }
         catch (PresetFileException)

@@ -180,6 +180,32 @@ public sealed class JsonPresetRepositoryTests
     }
 
     [TestMethod]
+    public async Task LoadAsync_WithSchemaThree_PersistsMigrationForInternalPreset()
+    {
+        var directory = CreateTestDirectory();
+
+        try
+        {
+            var repository = new JsonPresetRepository(directory, "1.0.0");
+            var preset = CreateCompletePreset();
+            await repository.SaveAsync(preset);
+            var path = repository.GetPresetPath(preset.Id);
+            var source = JsonNode.Parse(await File.ReadAllTextAsync(path))!;
+            source["schemaVersion"] = 3;
+            await File.WriteAllTextAsync(path, source.ToJsonString());
+
+            _ = await repository.LoadAsync(preset.Id);
+
+            var migrated = JsonNode.Parse(await File.ReadAllTextAsync(path))!;
+            Assert.AreEqual(4, migrated["schemaVersion"]!.GetValue<int>());
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [TestMethod]
     public async Task ReadExternalAsync_WithSchemaTwo_MigratesToGlobalMonitorCoordinates()
     {
         var directory = CreateTestDirectory();

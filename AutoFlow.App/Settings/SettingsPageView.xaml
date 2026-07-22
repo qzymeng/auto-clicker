@@ -95,6 +95,39 @@
                             Command="{Binding ResetHotKeysCommand}" Content="{Binding ResetHotKeysText}" />
                 </StackPanel>
             </Border>
+            <Border Margin="0,14,0,0" Padding="22" Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource DividerBrush}" BorderThickness="1" CornerRadius="10"
+                    Visibility="{Binding HasProductDiagnostics, Converter={StaticResource BoolToVis}}">
+                <StackPanel>
+                    <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding AboutSectionTitle}" />
+                    <Grid Margin="0,14,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="150" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Foreground="{StaticResource SecondaryTextBrush}" Text="产品版本" />
+                            <TextBlock Margin="0,4,0,0" Text="{Binding ProductDiagnostics.ProductVersion}" />
+                            <TextBlock Margin="0,12,0,0" Foreground="{StaticResource SecondaryTextBrush}" Text="数据模式" />
+                            <TextBlock Margin="0,4,0,0" Text="{Binding ProductDiagnostics.DataMode}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Foreground="{StaticResource SecondaryTextBrush}" Text="数据目录" />
+                            <TextBlock Margin="0,4,0,0" Text="{Binding ProductDiagnostics.DataDirectory}" TextWrapping="Wrap" />
+                            <TextBlock Margin="0,12,0,0" Foreground="{StaticResource SecondaryTextBrush}" Text="运行环境" />
+                            <TextBlock Margin="0,4,0,0" Text="{Binding ProductDiagnostics.RuntimeVersion}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Grid>
+                    <WrapPanel Margin="0,16,0,0">
+                        <Button Margin="0,0,8,0" Padding="12,6" Command="{Binding CopyDiagnosticsCommand}"
+                                Content="{Binding CopyDiagnosticsText}" />
+                        <Button Margin="0,0,8,0" Padding="12,6" Command="{Binding OpenDataDirectoryCommand}"
+                                Content="{Binding OpenDataDirectoryText}" />
+                        <Button Padding="12,6" Command="{Binding CreateBackupCommand}"
+                                Content="{Binding CreateBackupText}" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
             <Border Margin="0,16,0,0" Padding="12" Background="#FDECEC" CornerRadius="6"
                     Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}">
                 <TextBlock Foreground="#A4262C" Text="{Binding ErrorMessage}" TextWrapping="Wrap" />

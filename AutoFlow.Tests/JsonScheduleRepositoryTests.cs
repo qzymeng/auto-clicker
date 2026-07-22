@@ -203,6 +203,8 @@ public sealed class JsonScheduleRepositoryTests
         var list = await repo.ListAsync();
 
         Assert.IsEmpty(list);
+        Assert.IsNotNull(repo.RecoveryBackupPath);
+        Assert.IsTrue(File.Exists(repo.RecoveryBackupPath));
 
         var backupFiles = Directory.GetFiles(_directory, "schedules.json.*.bak");
         Assert.IsNotEmpty(backupFiles, "损坏文件应被备份。");

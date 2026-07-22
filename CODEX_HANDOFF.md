@@ -2,7 +2,7 @@
 
 ## 1. 当前任务目标
 
-AutoFlow 的 **Milestone 11B：快捷键、预检与错误体验** 已完成实现并通过用户手动验收。全局快捷键、执行前预检、统一错误提示、托盘后台通知和相关回归修复均已落地；下一阶段为 Milestone 11C 的绿色版发布与稳定性验证设计。
+AutoFlow 的 **Milestone 11C：绿色版发布与稳定性验证** 已完成实现并通过用户手动验收。统一数据路径、Schema 迁移与升级备份、产品诊断、异常恢复、绿色版发布脚本和稳定性验证均已落地；Milestone 11 产品化工作已完成。
 
 用户长期协作要求：按 `开发文档.md` 逐步开发；在根目录维护 `开发进度.md`；小功能可合并测试，高风险功能需要暂停手测；每次用户确认测试成功后更新进度并提交一次 Git；提交主题使用中文 Conventional Commit；不要创建与项目无关的独立输出文档。
 
@@ -10,12 +10,13 @@ AutoFlow 的 **Milestone 11B：快捷键、预检与错误体验** 已完成实�
 
 项目是 .NET 10 WPF 桌面自动化工具，目前可以构建和运行。Milestone 1～10 已开发、手动验收并提交，已具备基础工程、配置、国际化、日志底座、键鼠输入、动作模型与执行引擎、动作编辑器、预设导入导出、全局录制、窗口绑定、多显示器坐标、动作坐标可视化、正式执行、目标等待恢复、执行浮窗、执行日志与失败截图和定时任务。
 
-Milestone 11B 已实现并完成手动验收。最近一次完整验证：格式化成功；单节点构建 0 警告、0 错误；255/255 测试通过。
+Milestone 11C 已实现并完成手动验收。最近一次完整验证：格式化成功；单节点构建 0 警告、0 错误；270/270 测试通过。
 
 - 当前分支：`main`
 - Milestone 10 提交：`6a3b883 feat(scheduling): 完成定时任务调度系统`
 - Milestone 11A 提交：`be01648 feat(product): 完成系统托盘与设置基础功能`
 - Milestone 11B：已验收，提交状态以 `git log -1` 和 `git status --short` 的实时输出为准
+- Milestone 11C：已验收，提交状态以 `git log -1` 和 `git status --short` 的实时输出为准
 - README：仓库当前没有 README；以 `开发文档.md`、`AGENTS.md`、`CLAUDE.md`、`开发进度.md` 为准
 
 ## 3. 已完成的工作
@@ -35,8 +36,9 @@ Milestone 11B 已实现并完成手动验收。最近一次完整验证：格式
 - 完成定时任务系统（Core 调度引擎、Storage JSON 持久化、App 冲突弹窗、定时任务管理页面和执行记录）。
 - 完成产品化 11A（设置页面、系统托盘、关闭行为、托盘任务控制、当前用户登录启动和 `--autostart` 隐藏启动）。
 - 完成产品化 11B（七项可配置全局快捷键、事务式冲突回滚、统一执行预检、错误对话框和后台托盘通知）。
+- 完成产品化 11C（统一数据根目录、Schema 升级与备份、产品诊断、异常恢复和 1.0.0 绿色版发布验证）。
 
-### 已完成并验收的 Milestone 10、11A 与 11B
+### 已完成并验收的 Milestone 10、11A、11B 与 11C
 
 - Core 定义 `ScheduleConfiguration` 模型（Once/Daily/Weekly/Interval 四种类型）、`ScheduleKind` 枚举。
 - Core 定义 `IScheduleRepository` 持久化契约、`IScheduleRunner` 执行契约、`IBootStartupService` 开机启动契约。
@@ -53,10 +55,15 @@ Milestone 11B 已实现并完成手动验收。最近一次完整验证：格式
 - Windows 使用 `RegisterHotKey` 事务式替换全部组合，失败时恢复旧集合；输入框聚焦期间以低层 Hook 只捕获下一组组合且不抑制其他输入。
 - App 将快捷键路由到任务、录制与坐标拾取流程；手动、快捷键和定时入口统一使用预检，后台失败通过托盘通知。
 - 统一错误对话框提供友好摘要、建议、可展开技术详情、复制详情和打开日志目录。
+- Storage 一次解析便携/本机用户数据根目录，并统一注入配置、预设、调度、日志、执行日志与备份服务。
+- 配置和调度使用 Schema 2，支持高版本拒绝、原子迁移、损坏隔离及升级前 Config/Presets 一致备份。
+- 设置页提供关于与诊断信息、复制诊断、打开数据目录和手动 ZIP 数据备份。
+- 异常会话标记与全局异常日志边界支持下次启动一次性恢复提示，不恢复或补跑任务。
+- 发布脚本生成 AutoFlow 1.0.0 win-x64 self-contained 多文件 ZIP、manifest、SHA-256，并运行无输入冒烟测试。
 
 ## 4. 文件变更说明
 
-以下列出 Milestone 10、11A 和 11B 的关键文件；提交后的实际状态以 Git 命令为准。
+以下列出 Milestone 10、11A、11B 和 11C 的关键文件；提交后的实际状态以 Git 命令为准。
 
 ### 新增文件
 
@@ -78,6 +85,10 @@ Milestone 11B 已实现并完成手动验收。最近一次完整验证：格式
 - `AutoFlow.Core/Execution/Preflight/`：统一执行前预检。
 - `AutoFlow.App/Notifications/`：统一错误映射、对话框和托盘通知。
 - `docs/design/2026-07-21-产品化11B-design.md` 与 `docs/plans/2026-07-21-产品化11B.md`：11B 设计和实施记录。
+- `AutoFlow.Storage/Paths/`、`Backup/`、`Recovery/`：统一数据路径、升级/手动备份和异常会话标记。
+- `AutoFlow.Core/Product/` 与 `AutoFlow.Infrastructure/Product/`：发布策略和产品诊断信息。
+- `AutoFlow.App/Release/` 与 `scripts/`：发布冒烟入口、发布打包和稳定性监控脚本。
+- `docs/design/2026-07-22-产品化11C-design.md` 与 `docs/plans/2026-07-22-产品化11C.md`：11C 设计和实施记录。
 - `AutoFlow.App/Scheduling/ScheduleRunnerService.cs`：App 层调度执行服务（冲突协调）。
 - `AutoFlow.App/Scheduling/SchedulePageViewModel.cs`：定时任务页面 ViewModel。
 - `AutoFlow.App/Scheduling/ScheduleListItemViewModel.cs`：调度列表项 ViewModel。
@@ -99,6 +110,10 @@ Milestone 11B 已实现并完成手动验收。最近一次完整验证：格式
 - `AutoFlow.Infrastructure/Localization/Resources/Strings.zh-CN.resx`：新增定时任务相关中文资源。
 - `AutoFlow.Infrastructure/Localization/Resources/Strings.resx`：新增定时任务相关默认资源。
 - `开发进度.md`：更新 Milestone 10 实现状态。
+- `AutoFlow.App/App.xaml.cs`、`MainWindow.xaml.cs` 与设置页：接入统一路径、升级备份、异常恢复和产品诊断操作。
+- `AutoFlow.Storage/Configuration/JsonConfigurationService.cs`、`Presets/JsonPresetRepository.cs` 与 `Scheduling/JsonScheduleRepository.cs`：接入 Schema、迁移持久化和损坏隔离。
+- `Directory.Build.props` 与 `.gitignore`：固定 1.0.0 版本并排除发布产物。
+- `开发进度.md`：更新至 Milestone 11C 验收完成状态。
 
 ## 5. 关键技术决策
 
@@ -114,12 +129,15 @@ Milestone 11B 已实现并完成手动验收。最近一次完整验证：格式
 - 全局快捷键使用 `RegisterHotKey` 和稳定命令 ID；保存采用“注册候选集合 → 保存配置”的事务，任一步失败均恢复旧集合。
 - 快捷键捕获 Hook 仅在设置输入框聚焦期间存在，检测一组组合后立即结束，不抑制、不存储也不记录其他输入。
 - 预检将目标窗口缺失视为警告并继续进入既有等待恢复流程；无效预设、显示器缺失、权限边界和活动执行为阻断项。
+- 数据模式在启动时只解析一次：程序目录可写时使用便携模式，否则整套数据回退到 `%LocalAppData%\AutoFlow`，不混用根目录。
+- 升级迁移先创建 Config/Presets 一致快照和 manifest；高版本 Schema 拒绝加载且不改写原文件。
+- Release 仅支持 win-x64 self-contained 多文件绿色 ZIP；当前不加入安装器、自动更新、联网、遥测或代码签名。
 
 ## 6. 未完成事项
 
-### P0：规划 Milestone 11C
+### P0：规划下一里程碑
 
-11B 已完成。下一批设计绿色版发布、版本信息、配置迁移/备份和长时间稳定性验证；仍需先提交设计方案并等待用户确认，再编写实施计划和代码。
+Milestone 11 已完成。下一项产品目标尚未确定；继续开发前应先与用户确认范围，提交设计方案并等待确认，再编写实施计划和代码。
 
 ## 7. 当前问题和风险
 
@@ -127,6 +145,7 @@ Milestone 11B 已实现并完成手动验收。最近一次完整验证：格式
 - **调度配置不包含预设快照。** 如果预设被删除或重命名，调度仍引用旧的 `PresetId`，执行时会静默失败（`preset is null` → 返回 false）。
 - **登录启动依赖可执行文件路径。** 移动绿色版目录后，设置页会将旧路径视为未注册，用户重新开启即可覆盖为新路径。
 - **Windows 不能可靠返回全局快捷键的占用程序名称。** 当前可准确提示组合被其他应用占用并恢复旧配置，但不能展示占用者。
+- **活动主日志使用缓冲写入。** 运行中直接读取 `.log`/`.jsonl` 可能暂时看到尚未刷新的半行；正常退出会完整刷新，不影响执行结果和会话日志。
 - Git 命令会出现 `unable to access C:\Users\a1880/.config/git/ignore: Permission denied`，目前不影响仓库状态、提交或测试。
 - Git 会显示 LF/CRLF 转换警告，目前不影响编译；不要为此做无关的全仓库换行重写。
 
@@ -142,7 +161,8 @@ Milestone 11B 已实现并完成手动验收。最近一次完整验证：格式
 - 登录启动：当前用户注册表 `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run`，不需要管理员权限。
 - 本地运行配置（被 `.gitignore` 排除）：`AutoFlow.App/bin/Debug/net10.0-windows/Config/appsettings.json`、`schedules.json`。
 - 当前配置：语言 `zh-CN`；关闭行为 `Exit`；录制倒计时 0 秒；默认录制模式 `KeyPositions`；精度 `Standard`；日志保留 30 天；每预设最多 100 张失败截图。
-- 默认执行日志：`AutoFlow.App/bin/Debug/net10.0-windows/Logs/Executions/`；若程序目录不可写则回退到 `%LocalAppData%/AutoFlow/Logs/Executions/`。
+- 默认数据根目录：程序目录可写时为可执行文件目录；否则为 `%LocalAppData%/AutoFlow/`。Config、Presets、Logs、Executions 与 Backups 始终同根。
+- 默认执行日志：数据根目录下的 `Logs/Executions/`。
 - 默认调度配置：`AutoFlow.App/bin/Debug/net10.0-windows/Config/schedules.json`。
 - 不应提交：`bin/`、`obj/`、`.vs/`、运行配置、日志、截图、临时文件、密钥或用户录制内容。
 
@@ -162,7 +182,7 @@ dotnet build AutoFlow.sln --no-restore --maxcpucount:1
 dotnet test AutoFlow.sln --no-build --no-restore --maxcpucount:1
 ```
 
-最近结果：格式化成功；构建 0 警告、0 错误；255/255 测试通过。使用 `--maxcpucount:1` 是因为此前并行 MSBuild 曾偶发子节点崩溃，单节点稳定。
+最近结果：格式化成功；构建 0 警告、0 错误；270/270 测试通过。使用 `--maxcpucount:1` 是因为此前并行 MSBuild 曾偶发子节点崩溃，单节点稳定。
 
 ```powershell
 dotnet run --project AutoFlow.App --no-build
@@ -190,26 +210,26 @@ dotnet run --project AutoFlow.App -- --recording-test
 dotnet run --project AutoFlow.App -- --autostart
 ```
 
-最近完整自动验证：格式化成功；单节点构建 0 警告、0 错误；255/255 测试通过，其中包含快捷键事务、低层捕获、执行预检、错误映射和真实 WPF 设置页构造回归测试。
+最近完整自动验证：格式化成功；单节点构建 0 警告、0 错误；270/270 测试通过，其中包含统一路径、Schema 迁移、升级/手动备份、产品诊断、异常会话和发布策略测试。
 
 ## 10. 下一步建议
 
-1. 先阅读本文件、`AGENTS.md`、`CLAUDE.md`、`开发进度.md` 和 Milestone 11B 的设计/计划文档。
+1. 先阅读本文件、`AGENTS.md`、`CLAUDE.md`、`开发进度.md` 和 Milestone 11C 的设计/计划文档。
 2. 运行 `git status --short`、`git diff --check` 与 `git log -1`，核对工作区和最新提交。
-3. 运行完整单节点构建和测试，确认环境仍为 0 警告且 255 项测试通过。
-4. 为 Milestone 11C 提出绿色版发布、版本信息、配置升级/备份与稳定性验证的产品和技术设计，等待用户确认。
-5. 用户确认设计后再写实施计划并开始测试驱动实现；不要未经确认加入安装器、自动更新或联网能力。
+3. 运行完整单节点构建和测试，确认环境仍为 0 警告且 270 项测试通过。
+4. 核对 `scripts/Publish-Release.ps1` 的正式发布产物、manifest 和 SHA-256；发布产物位于被忽略的 `artifacts/release/`。
+5. 与用户确认下一里程碑范围后提出设计方案；用户确认设计后再写实施计划并开始测试驱动实现。
 
 ## 11. 给下一个 Codex 的继续提示词
 
 ```text
-请先完整阅读项目根目录的 CODEX_HANDOFF.md、AGENTS.md、CLAUDE.md、开发进度.md，以及 docs/design/2026-07-21-产品化11B-design.md 和 docs/plans/2026-07-21-产品化11B.md。随后实际运行 git status --short、git diff --check、git log -1，并核对代码与交接文件是否一致，不要重置、清理或覆盖任何未提交修改。
+请先完整阅读项目根目录的 CODEX_HANDOFF.md、AGENTS.md、CLAUDE.md、开发进度.md，以及 docs/design/2026-07-22-产品化11C-design.md 和 docs/plans/2026-07-22-产品化11C.md。随后实际运行 git status --short、git diff --check、git log -1，并核对代码与交接文件是否一致，不要重置、清理或覆盖任何未提交修改。
 
-Milestone 11B 的全局快捷键、执行前预检与统一错误体验已完成并通过手动验收，最近完整构建 0 警告、0 错误，255/255 测试通过。请先核对 11B 提交与工作区，然后为 Milestone 11C 的绿色版发布、版本信息、配置迁移/备份和长时间稳定性验证提出设计方案，等待我确认后再编写实施计划和代码。不要未经确认加入安装器、自动更新或联网能力。
+Milestone 11C 的统一数据路径、Schema 迁移与备份、产品诊断、异常恢复、绿色版发布和稳定性验证已完成并通过手动验收，最近完整构建 0 警告、0 错误，270/270 测试通过。请先核对 11C 提交与工作区，再与我确认下一里程碑范围并提出设计方案，等待确认后再编写实施计划和代码。
 ```
 
 ---
 
-生成时间：2026-07-22（Milestone 11B 验收后）
+生成时间：2026-07-22（Milestone 11C 验收后）
 当前分支：`main`
 最新提交与工作区状态：以 `git log -1` 和 `git status --short` 的实时输出为准。

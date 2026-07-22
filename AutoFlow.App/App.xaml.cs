@@ -12,6 +12,11 @@ using AutoFlow.Infrastructure.Localization;
 using AutoFlow.Storage.Configuration;
 using AutoFlow.Storage.Logging;
 using AutoFlow.Storage.Presets;
+using AutoFlow.Storage.Paths;
+using AutoFlow.Storage.Backup;
+using AutoFlow.Storage.Recovery;
+using System.Windows.Threading;
+using AutoFlow.App.Release;
 using AutoFlow.Windows.Input;
 using AutoFlow.Windows.Scheduling;
 
@@ -20,22 +25,57 @@ namespace AutoFlow.App;
 public partial class App : Application
 {
     private IAutoFlowLogger? _logger;
+    private ApplicationSessionMarker? _sessionMarker;
+    private bool _startupCompleted;
+    private bool _fatalExceptionSeen;
 
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        DispatcherUnhandledException += OnDispatcherUnhandledException;
+        AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
+        TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
         ILocalizationService localizationService = new ResourceLocalizationService("zh-CN");
+
+        if (e.Args.Any(argument => string.Equals(
+                argument,
+                "--release-smoke-test",
+                StringComparison.OrdinalIgnoreCase)))
+        {
+            var exitCode = ReleaseSmokeTest.RunAsync().GetAwaiter().GetResult();
+            // 诊断模式没有窗口；显式结束进程，避免 WPF Dispatcher 在宿主环境中继续等待消息。
+            Environment.Exit(exitCode);
+            return;
+        }
 
         try
         {
-            var logger = LocalFileLogger.CreateDefault();
+            var dataPaths = ApplicationDataPathResolver.ResolveDefault();
+            _sessionMarker = new ApplicationSessionMarker(
+                Path.Combine(dataPaths.ConfigDirectory, ".session.json"));
+            var sessionStart = _sessionMarker.Start();
+            var logger = LocalFileLogger.Create(dataPaths);
             _logger = logger;
             logger.Log(
                 LogLevel.Information,
                 "app.started",
                 $"AutoFlow 已启动。日志目录：{Path.GetDirectoryName(logger.TextLogPath)}");
 
-            var configurationService = JsonConfigurationService.CreateDefault();
+            var configurationService = JsonConfigurationService.Create(dataPaths);
+            var applicationVersion = typeof(App).Assembly.GetName().Version?.ToString(3)
+                ?? "0.0.0";
+            var upgradeBackup = new UpgradeBackupService().CreateIfNeeded(
+                dataPaths,
+                "legacy",
+                applicationVersion);
+            if (upgradeBackup is not null)
+            {
+                logger.Log(
+                    LogLevel.Information,
+                    "data.upgrade-backup-created",
+                    $"升级前数据备份已创建：{upgradeBackup}");
+            }
+
             var loadResult = configurationService.LoadAsync().GetAwaiter().GetResult();
 
             if (loadResult.InvalidBackupPath is not null)
@@ -142,9 +182,9 @@ public partial class App : Application
             }
             else
             {
-                var applicationVersion = typeof(App).Assembly.GetName().Version?.ToString(3)
-                    ?? "0.0.0";
-                var presetRepository = JsonPresetRepository.CreateDefault(applicationVersion);
+                var presetRepository = JsonPresetRepository.Create(
+                    dataPaths,
+                    applicationVersion);
                 logger.Log(
                     LogLevel.Information,
                     "presets.repository.ready",
@@ -156,13 +196,50 @@ public partial class App : Application
                     configurationService,
                     new CurrentUserStartupService(),
                     logger,
+                    dataPaths,
                     isAutoStart);
             }
 
             MainWindow.Show();
+            _startupCompleted = true;
+            if (loadResult.InvalidBackupPath is not null)
+            {
+                _ = Dispatcher.BeginInvoke(() => MessageBox.Show(
+                    MainWindow,
+                    string.Format(
+                        CultureInfo.CurrentCulture,
+                        localizationService.GetString("ConfigurationRecoveredMessage"),
+                        loadResult.InvalidBackupPath),
+                    localizationService.GetString("ConfigurationRecoveredTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning));
+            }
+            else if (sessionStart.PreviousSessionCrashed)
+            {
+                _ = Dispatcher.BeginInvoke(() => MessageBox.Show(
+                    MainWindow,
+                    localizationService.GetString("PreviousCrashMessage"),
+                    localizationService.GetString("PreviousCrashTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning));
+            }
+            else if (dataPaths.HasReadOnlyPortableData)
+            {
+                _ = Dispatcher.BeginInvoke(() => MessageBox.Show(
+                    MainWindow,
+                    string.Format(
+                        CultureInfo.CurrentCulture,
+                        localizationService.GetString("ReadOnlyPortableDataMessage"),
+                        dataPaths.ReadOnlyPortableRoot,
+                        dataPaths.RootDirectory),
+                    localizationService.GetString("ReadOnlyPortableDataTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning));
+            }
         }
         catch (Exception exception)
         {
+            _fatalExceptionSeen = true;
             Trace.TraceError("AutoFlow 启动失败：{0}", exception);
             MessageBox.Show(
                 localizationService.GetString("StartupFailureMessage"),
@@ -188,6 +265,62 @@ public partial class App : Application
             }
         }
 
+        if (_startupCompleted && !_fatalExceptionSeen)
+        {
+            try
+            {
+                _sessionMarker?.Complete();
+            }
+            catch (Exception exception)
+            {
+                Trace.TraceError("AutoFlow 会话标记清理失败：{0}", exception);
+            }
+        }
+
+        DispatcherUnhandledException -= OnDispatcherUnhandledException;
+        AppDomain.CurrentDomain.UnhandledException -= OnDomainUnhandledException;
+        TaskScheduler.UnobservedTaskException -= OnUnobservedTaskException;
+
         base.OnExit(e);
+    }
+
+    private void OnDispatcherUnhandledException(
+        object sender,
+        DispatcherUnhandledExceptionEventArgs e)
+    {
+        _fatalExceptionSeen = true;
+        TryLogUnhandled("app.dispatcher-unhandled", e.Exception);
+    }
+
+    private void OnDomainUnhandledException(object sender, UnhandledExceptionEventArgs e)
+    {
+        _fatalExceptionSeen = true;
+        TryLogUnhandled(
+            "app.domain-unhandled",
+            e.ExceptionObject as Exception ?? new Exception(e.ExceptionObject?.ToString()));
+    }
+
+    private void OnUnobservedTaskException(
+        object? sender,
+        UnobservedTaskExceptionEventArgs e)
+    {
+        TryLogUnhandled("app.task-unobserved", e.Exception);
+        e.SetObserved();
+    }
+
+    private void TryLogUnhandled(string eventId, Exception exception)
+    {
+        try
+        {
+            _logger?.Log(
+                LogLevel.Error,
+                eventId,
+                $"AutoFlow 捕获到未处理异常。版本：{typeof(App).Assembly.GetName().Version}",
+                exception);
+        }
+        catch
+        {
+            Trace.TraceError("AutoFlow 未处理异常：{0}", exception);
+        }
     }
 }

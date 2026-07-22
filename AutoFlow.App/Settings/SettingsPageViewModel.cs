@@ -6,6 +6,7 @@ using AutoFlow.Core.Configuration;
 using AutoFlow.Core.Localization;
 using AutoFlow.Core.Scheduling;
 using AutoFlow.Core.HotKeys;
+using AutoFlow.Core.Product;
 
 namespace AutoFlow.App.Settings;
 
@@ -15,6 +16,9 @@ public sealed class SettingsPageViewModel : ObservableObject
     private readonly IConfigurationService _configurationService;
     private readonly IBootStartupService _startupService;
     private readonly IHotKeyRegistrationController? _hotKeyController;
+    private readonly IDataBackupService? _dataBackupService;
+    private readonly Action<string>? _copyText;
+    private readonly Action<string>? _openDirectory;
     private bool _registeredAtLoad;
     private CloseBehavior _selectedCloseBehavior;
     private int _countdownSeconds;
@@ -31,13 +35,21 @@ public sealed class SettingsPageViewModel : ObservableObject
         IConfigurationService configurationService,
         IBootStartupService startupService,
         ILocalizationService localizationService,
-        IHotKeyRegistrationController? hotKeyController = null)
+        IHotKeyRegistrationController? hotKeyController = null,
+        ProductDiagnostics? productDiagnostics = null,
+        IDataBackupService? dataBackupService = null,
+        Action<string>? copyText = null,
+        Action<string>? openDirectory = null)
     {
         _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
         _configurationService = configurationService
             ?? throw new ArgumentNullException(nameof(configurationService));
         _startupService = startupService ?? throw new ArgumentNullException(nameof(startupService));
         _hotKeyController = hotKeyController;
+        ProductDiagnostics = productDiagnostics;
+        _dataBackupService = dataBackupService;
+        _copyText = copyText;
+        _openDirectory = openDirectory;
         ArgumentNullException.ThrowIfNull(localizationService);
 
         Heading = localizationService.GetString("SettingsPageHeading");
@@ -60,6 +72,11 @@ public sealed class SettingsPageViewModel : ObservableObject
         SaveButtonText = localizationService.GetString("SettingsSaveButton");
         SavedMessage = localizationService.GetString("SettingsSavedMessage");
         InvalidRangeMessage = localizationService.GetString("SettingsInvalidRangeMessage");
+        AboutSectionTitle = localizationService.GetString("SettingsAboutSectionTitle");
+        CopyDiagnosticsText = localizationService.GetString("SettingsCopyDiagnostics");
+        OpenDataDirectoryText = localizationService.GetString("SettingsOpenDataDirectory");
+        CreateBackupText = localizationService.GetString("SettingsCreateBackup");
+        DiagnosticsCopiedMessage = localizationService.GetString("SettingsDiagnosticsCopied");
 
         CloseBehaviorOptions =
         [
@@ -105,6 +122,9 @@ public sealed class SettingsPageViewModel : ObservableObject
 
         SaveCommand = new AsyncRelayCommand(async () => await SaveAsync());
         ResetHotKeysCommand = new RelayCommand(ResetHotKeys);
+        CopyDiagnosticsCommand = new RelayCommand(CopyDiagnostics);
+        OpenDataDirectoryCommand = new RelayCommand(OpenDataDirectory);
+        CreateBackupCommand = new AsyncRelayCommand(CreateBackupAsync);
     }
 
     public string Heading { get; }
@@ -127,12 +147,22 @@ public sealed class SettingsPageViewModel : ObservableObject
     public string SaveButtonText { get; }
     public string SavedMessage { get; }
     public string InvalidRangeMessage { get; }
+    public string AboutSectionTitle { get; }
+    public string CopyDiagnosticsText { get; }
+    public string OpenDataDirectoryText { get; }
+    public string CreateBackupText { get; }
+    public string DiagnosticsCopiedMessage { get; }
+    public ProductDiagnostics? ProductDiagnostics { get; }
+    public bool HasProductDiagnostics => ProductDiagnostics is not null;
     public IReadOnlyList<SettingOption<CloseBehavior>> CloseBehaviorOptions { get; }
     public IReadOnlyList<SettingOption<RecordingMode>> RecordingModeOptions { get; }
     public IReadOnlyList<SettingOption<RecordingPrecision>> RecordingPrecisionOptions { get; }
     public IReadOnlyList<HotKeySettingItemViewModel> HotKeyItems { get; }
     public ICommand SaveCommand { get; }
     public ICommand ResetHotKeysCommand { get; }
+    public ICommand CopyDiagnosticsCommand { get; }
+    public ICommand OpenDataDirectoryCommand { get; }
+    public ICommand CreateBackupCommand { get; }
 
     public CloseBehavior SelectedCloseBehavior
     {
@@ -299,6 +329,7 @@ public sealed class SettingsPageViewModel : ObservableObject
 
     private static void CopyConfiguration(AppConfiguration source, AppConfiguration target)
     {
+        target.SchemaVersion = source.SchemaVersion;
         target.Language = source.Language;
         target.CloseBehavior = source.CloseBehavior;
         target.Recording.CountdownSeconds = source.Recording.CountdownSeconds;
@@ -309,6 +340,61 @@ public sealed class SettingsPageViewModel : ObservableObject
             source.Logs.MaximumFailureScreenshotsPerPreset;
         target.HotKeys.Bindings = source.HotKeys.Bindings
             .Select(binding => binding.Clone()).ToList();
+    }
+
+    private void CopyDiagnostics()
+    {
+        if (ProductDiagnostics is null || _copyText is null)
+        {
+            return;
+        }
+
+        try
+        {
+            _copyText(ProductDiagnostics.ToClipboardText());
+            StatusMessage = DiagnosticsCopiedMessage;
+            ErrorMessage = string.Empty;
+        }
+        catch (Exception exception)
+        {
+            SetError(exception.Message);
+        }
+    }
+
+    private void OpenDataDirectory()
+    {
+        if (ProductDiagnostics is null || _openDirectory is null)
+        {
+            return;
+        }
+
+        try
+        {
+            _openDirectory(ProductDiagnostics.DataDirectory);
+        }
+        catch (Exception exception)
+        {
+            SetError(exception.Message);
+        }
+    }
+
+    private async Task CreateBackupAsync()
+    {
+        if (_dataBackupService is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var result = await _dataBackupService.CreateAsync();
+            StatusMessage = $"数据备份已创建：{result.ArchivePath}";
+            ErrorMessage = string.Empty;
+        }
+        catch (Exception exception)
+        {
+            SetError(exception.Message);
+        }
     }
 
     private void ApplyStartupState(bool enabled)

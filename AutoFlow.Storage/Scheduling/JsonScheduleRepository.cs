@@ -1,6 +1,8 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using AutoFlow.Core.Scheduling;
+using AutoFlow.Storage.Paths;
+using AutoFlow.Storage.Configuration;
 
 namespace AutoFlow.Storage.Scheduling;
 
@@ -28,7 +30,12 @@ public sealed class JsonScheduleRepository : IScheduleRepository
             ?? throw new ArgumentException("调度配置文件路径必须包含目录。", nameof(filePath));
         Directory.CreateDirectory(directory);
 
-        _schedules = LoadFromFile();
+        var loadResult = LoadFromFile();
+        _schedules = loadResult.Schedules;
+        if (loadResult.RequiresSave)
+        {
+            SaveToFile();
+        }
     }
 
     public static JsonScheduleRepository CreateDefault()
@@ -51,6 +58,15 @@ public sealed class JsonScheduleRepository : IScheduleRepository
                 Path.Combine(localDirectory, "schedules.json"));
         }
     }
+
+    public static JsonScheduleRepository Create(ApplicationDataPaths paths)
+    {
+        ArgumentNullException.ThrowIfNull(paths);
+        return new JsonScheduleRepository(
+            Path.Combine(paths.ConfigDirectory, "schedules.json"));
+    }
+
+    public string? RecoveryBackupPath { get; private set; }
 
     public Task<IReadOnlyList<ScheduleConfiguration>> ListAsync(
         CancellationToken cancellationToken = default)
@@ -118,18 +134,29 @@ public sealed class JsonScheduleRepository : IScheduleRepository
         return Task.CompletedTask;
     }
 
-    private List<ScheduleConfiguration> LoadFromFile()
+    private ScheduleLoadResult LoadFromFile()
     {
         if (!File.Exists(_filePath))
         {
-            return [];
+            return new ScheduleLoadResult([], RequiresSave: false);
         }
 
         try
         {
             var json = File.ReadAllText(_filePath);
             var wrapper = JsonSerializer.Deserialize<SchedulesWrapper>(json, JsonOptions);
-            return wrapper?.Schedules?.ToList() ?? [];
+            var foundSchema = wrapper?.SchemaVersion ?? 1;
+            if (foundSchema > ScheduleSchema.CurrentVersion)
+            {
+                throw new UnsupportedDataSchemaException(
+                    "定时任务配置",
+                    foundSchema,
+                    ScheduleSchema.CurrentVersion);
+            }
+
+            return new ScheduleLoadResult(
+                wrapper?.Schedules?.ToList() ?? [],
+                foundSchema < ScheduleSchema.CurrentVersion);
         }
         catch (Exception exception) when (exception is JsonException or IOException)
         {
@@ -137,20 +164,25 @@ public sealed class JsonScheduleRepository : IScheduleRepository
             try
             {
                 File.Copy(_filePath, backupPath, overwrite: true);
+                RecoveryBackupPath = backupPath;
             }
             catch (IOException)
             {
                 // 忽略备份失败
             }
 
-            return [];
+            return new ScheduleLoadResult([], RequiresSave: false);
         }
     }
 
     private void SaveToFile()
     {
         var temporaryPath = $"{_filePath}.{Guid.NewGuid():N}.tmp";
-        var wrapper = new SchedulesWrapper { Schedules = _schedules };
+        var wrapper = new SchedulesWrapper
+        {
+            SchemaVersion = ScheduleSchema.CurrentVersion,
+            Schedules = _schedules
+        };
         var json = JsonSerializer.Serialize(wrapper, JsonOptions);
         File.WriteAllText(temporaryPath, json);
         File.Move(temporaryPath, _filePath, overwrite: true);
@@ -169,6 +201,12 @@ public sealed class JsonScheduleRepository : IScheduleRepository
 
     private sealed class SchedulesWrapper
     {
+        public int? SchemaVersion { get; set; }
+
         public List<ScheduleConfiguration> Schedules { get; set; } = [];
     }
+
+    private sealed record ScheduleLoadResult(
+        List<ScheduleConfiguration> Schedules,
+        bool RequiresSave);
 }

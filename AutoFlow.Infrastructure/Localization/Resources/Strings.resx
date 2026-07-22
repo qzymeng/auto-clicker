@@ -430,4 +430,15 @@
   <data name="CoordinatePickerNoWindow" xml:space="preserve"><value>当前位置未识别到可选窗口</value></data>
   <data name="CoordinatePickerTargetRegionFormat" xml:space="preserve"><value>绿色区域为目标窗口客户区：{0}</value></data>
   <data name="CoordinatePickerOutsideTargetFormat" xml:space="preserve"><value>当前位置不在目标窗口客户区：{0}</value></data>
+  <data name="SettingsAboutSectionTitle" xml:space="preserve"><value>关于 AutoFlow</value></data>
+  <data name="SettingsCopyDiagnostics" xml:space="preserve"><value>复制诊断信息</value></data>
+  <data name="SettingsOpenDataDirectory" xml:space="preserve"><value>打开数据目录</value></data>
+  <data name="SettingsCreateBackup" xml:space="preserve"><value>创建数据备份</value></data>
+  <data name="SettingsDiagnosticsCopied" xml:space="preserve"><value>诊断信息已复制。</value></data>
+  <data name="PreviousCrashTitle" xml:space="preserve"><value>检测到上次异常退出</value></data>
+  <data name="PreviousCrashMessage" xml:space="preserve"><value>AutoFlow 上次未正常退出。为避免重复输入，本次不会自动恢复或补跑任务。你可以在“设置 → 关于 AutoFlow”中复制诊断信息或打开日志目录。</value></data>
+  <data name="ReadOnlyPortableDataTitle" xml:space="preserve"><value>检测到只读便携数据</value></data>
+  <data name="ReadOnlyPortableDataMessage" xml:space="preserve"><value>程序目录中的现有数据当前不可写：{0}。本次统一使用本机用户数据目录：{1}。AutoFlow 不会自动移动或删除原数据，请先保留备份后再人工复制。</value></data>
+  <data name="ConfigurationRecoveredTitle" xml:space="preserve"><value>应用配置已恢复</value></data>
+  <data name="ConfigurationRecoveredMessage" xml:space="preserve"><value>应用配置无法读取，已保留原文件并恢复默认设置。备份位置：{0}</value></data>
 </root>

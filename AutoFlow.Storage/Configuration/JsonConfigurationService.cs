@@ -1,8 +1,10 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.Json.Nodes;
 using AutoFlow.Core.Configuration;
 using AutoFlow.Core.HotKeys;
+using AutoFlow.Storage.Paths;
 
 namespace AutoFlow.Storage.Configuration;
 
@@ -57,6 +59,16 @@ public sealed class JsonConfigurationService : IConfigurationService
         }
     }
 
+    public static JsonConfigurationService Create(
+        ApplicationDataPaths paths,
+        TimeProvider? timeProvider = null)
+    {
+        ArgumentNullException.ThrowIfNull(paths);
+        return new JsonConfigurationService(
+            Path.Combine(paths.ConfigDirectory, "appsettings.json"),
+            timeProvider);
+    }
+
     public async Task<ConfigurationLoadResult> LoadAsync(CancellationToken cancellationToken = default)
     {
         if (!File.Exists(ConfigurationPath))
@@ -68,19 +80,35 @@ public sealed class JsonConfigurationService : IConfigurationService
 
         try
         {
-            await using var stream = new FileStream(
-                ConfigurationPath,
-                FileMode.Open,
-                FileAccess.Read,
-                FileShare.Read,
-                bufferSize: 4096,
-                FileOptions.Asynchronous | FileOptions.SequentialScan);
-            var configuration = await JsonSerializer.DeserializeAsync<AppConfiguration>(
-                stream,
-                JsonOptions,
-                cancellationToken).ConfigureAwait(false);
+            var json = await File.ReadAllTextAsync(ConfigurationPath, cancellationToken)
+                .ConfigureAwait(false);
+            var root = JsonNode.Parse(
+                json,
+                documentOptions: new JsonDocumentOptions
+                {
+                    AllowTrailingCommas = true,
+                    CommentHandling = JsonCommentHandling.Skip
+                })?.AsObject()
+                ?? throw new InvalidDataException("配置文件内容为空。");
+            var foundSchema = root["schemaVersion"]?.GetValue<int>() ?? 1;
+            if (foundSchema > ConfigurationSchema.CurrentVersion)
+            {
+                throw new UnsupportedDataSchemaException(
+                    "应用配置",
+                    foundSchema,
+                    ConfigurationSchema.CurrentVersion);
+            }
+
+            var requiresMigration = foundSchema < ConfigurationSchema.CurrentVersion;
+            root["schemaVersion"] = ConfigurationSchema.CurrentVersion;
+            var configuration = root.Deserialize<AppConfiguration>(JsonOptions);
 
             Validate(configuration);
+            if (requiresMigration)
+            {
+                await SaveAsync(configuration!, cancellationToken).ConfigureAwait(false);
+            }
+
             return new ConfigurationLoadResult(configuration!, CreatedDefault: false, InvalidBackupPath: null);
         }
         catch (Exception exception) when (exception is JsonException or InvalidDataException)
@@ -136,6 +164,12 @@ public sealed class JsonConfigurationService : IConfigurationService
         if (configuration is null)
         {
             throw new InvalidDataException("配置文件内容为空。");
+        }
+
+        if (configuration.SchemaVersion != ConfigurationSchema.CurrentVersion)
+        {
+            throw new InvalidDataException(
+                $"schemaVersion 必须为 {ConfigurationSchema.CurrentVersion}。");
         }
 
         if (string.IsNullOrWhiteSpace(configuration.Language))

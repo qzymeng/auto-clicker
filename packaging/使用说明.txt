@@ -1,0 +1,7 @@
+AutoFlow 1.0.0 绿色版
+
+1. 解压完整 ZIP 后双击 AutoFlow.App.exe，无需另行安装 .NET。
+2. 请勿在 AutoFlow 运行时覆盖升级。退出后，将新版本程序文件覆盖到原目录；发布包不包含 Config、Presets、Logs 和 Backups，不会覆盖用户数据。
+3. 程序目录可写时，用户数据保存在程序目录；不可写时统一保存在 %LocalAppData%\AutoFlow。可在“设置 → 关于 AutoFlow”查看实际目录。
+4. 升级迁移前会自动备份 Config 和 Presets。也可在“关于 AutoFlow”中手动创建数据备份。
+5. 如需人工恢复备份，请先完全退出 AutoFlow，再将备份 ZIP 中的 Config 和 Presets 复制回“数据目录”。恢复会覆盖同名文件，请先保留当前数据副本。
