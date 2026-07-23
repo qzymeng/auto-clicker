@@ -88,57 +88,6 @@
             </Border>
 
             <Grid Grid.Column="1">
-                <ScrollViewer VerticalScrollBarVisibility="Auto"
-                              Visibility="{Binding IsOverviewVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
-                    <StackPanel Margin="48,42,48,36">
-                        <TextBlock FontSize="30"
-                                   FontWeight="SemiBold"
-                                   Text="{Binding CurrentTitle}" />
-                        <TextBlock MaxWidth="700"
-                                   Margin="0,10,0,30"
-                                   HorizontalAlignment="Left"
-                                   Foreground="{StaticResource SecondaryTextBrush}"
-                                   FontSize="15"
-                                   LineHeight="23"
-                                   Text="{Binding CurrentDescription}"
-                                   TextWrapping="Wrap" />
-
-                        <Border MaxWidth="760"
-                                Padding="26"
-                                HorizontalAlignment="Stretch"
-                                Background="{StaticResource SurfaceBrush}"
-                                BorderBrush="{StaticResource DividerBrush}"
-                                BorderThickness="1"
-                                CornerRadius="10">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel>
-                                    <TextBlock FontSize="18"
-                                               FontWeight="SemiBold"
-                                               Text="{Binding FoundationReadyTitle}" />
-                                    <TextBlock Margin="0,8,24,0"
-                                               Foreground="{StaticResource SecondaryTextBrush}"
-                                               LineHeight="21"
-                                               Text="{Binding FoundationReadyDescription}"
-                                               TextWrapping="Wrap" />
-                                </StackPanel>
-                                <Border Grid.Column="1"
-                                        Padding="12,6"
-                                        VerticalAlignment="Center"
-                                        Background="#E7F4EA"
-                                        CornerRadius="12">
-                                    <TextBlock Foreground="#187A38"
-                                               FontWeight="SemiBold"
-                                               Text="{Binding DevelopmentStatus}" />
-                                </Border>
-                            </Grid>
-                        </Border>
-                    </StackPanel>
-                </ScrollViewer>
-
                 <Grid Visibility="{Binding IsPresetLibraryVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <presets:PresetLibraryView DataContext="{Binding PresetWorkspace}" />
                 </Grid>
@@ -148,11 +97,11 @@
                 <Grid Visibility="{Binding IsScheduleVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <scheduling:SchedulePageView DataContext="{Binding ScheduleWorkspace}" />
                 </Grid>
-                <Grid Visibility="{Binding IsSettingsVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
-                    <settings:SettingsPageView DataContext="{Binding SettingsWorkspace}" />
-                </Grid>
                 <Grid Visibility="{Binding IsLogBrowserVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <logs:LogBrowserView DataContext="{Binding LogWorkspace}" />
+                </Grid>
+                <Grid Visibility="{Binding IsSettingsVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <settings:SettingsPageView DataContext="{Binding SettingsWorkspace}" />
                 </Grid>
             </Grid>
         </Grid>
@@ -162,9 +111,35 @@
                 Background="{StaticResource SurfaceBrush}"
                 BorderBrush="{StaticResource DividerBrush}"
                 BorderThickness="0,1,0,0">
-            <TextBlock VerticalAlignment="Center"
-                       Foreground="{StaticResource SecondaryTextBrush}"
-                       Text="{Binding TaskStatus}" />
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0"
+                           VerticalAlignment="Center"
+                           Foreground="{StaticResource SecondaryTextBrush}"
+                           Text="{Binding TaskStatus}" />
+                <StackPanel Grid.Column="1"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center">
+                    <TextBlock Margin="12,0,0,0"
+                               VerticalAlignment="Center"
+                               Foreground="{StaticResource SecondaryTextBrush}"
+                               Text="{Binding AdminStatusLabel}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="#A4262C" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsRunningAsAdmin}" Value="True">
+                                        <Setter Property="Foreground" Value="#187A38" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </StackPanel>
+            </Grid>
         </Border>
     </Grid>
 </Window>

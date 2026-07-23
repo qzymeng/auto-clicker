@@ -228,7 +228,9 @@ public partial class MainWindow : Window
             _hotKeyController,
             ProductInformationService.Create(
                 typeof(App).Assembly,
-                dataPaths.Mode == ApplicationDataMode.Portable ? "便携模式" : "本机用户模式",
+                dataPaths.Mode == ApplicationDataMode.Portable
+                    ? localizationService.GetString("SettingsPortableMode")
+                    : localizationService.GetString("SettingsLocalUserMode"),
                 dataPaths.RootDirectory,
                 dataPaths.LogsDirectory),
             new DataBackupService(
@@ -251,7 +253,8 @@ public partial class MainWindow : Window
             _presetWorkspace,
             _scheduleWorkspace,
             settingsWorkspace,
-            logWorkspace);
+            logWorkspace,
+            isAdmin: App.IsRunningAsAdministrator());
         Closing += OnClosing;
         Closed += OnClosed;
         SourceInitialized += OnSourceInitialized;

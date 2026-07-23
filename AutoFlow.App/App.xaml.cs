@@ -26,6 +26,7 @@ public partial class App : Application
 {
     private IAutoFlowLogger? _logger;
     private ApplicationSessionMarker? _sessionMarker;
+    internal static string? SessionMarkerPath { get; private set; }
     private bool _startupCompleted;
     private bool _fatalExceptionSeen;
 
@@ -51,8 +52,8 @@ public partial class App : Application
         try
         {
             var dataPaths = ApplicationDataPathResolver.ResolveDefault();
-            _sessionMarker = new ApplicationSessionMarker(
-                Path.Combine(dataPaths.ConfigDirectory, ".session.json"));
+            SessionMarkerPath = Path.Combine(dataPaths.ConfigDirectory, ".session.json");
+            _sessionMarker = new ApplicationSessionMarker(SessionMarkerPath);
             var sessionStart = _sessionMarker.Start();
             var logger = LocalFileLogger.Create(dataPaths);
             _logger = logger;
@@ -148,6 +149,19 @@ public partial class App : Application
                     argument,
                     "--admin",
                     StringComparison.OrdinalIgnoreCase));
+
+            // Check if RunAsAdministrator is enabled in config and restart with elevation if needed.
+            // Skip if --admin flag was already processed (to avoid double UAC prompt).
+            if (configuration.RunAsAdministrator && !IsRunningAsAdministrator() && !isAdminStart)
+            {
+                logger.Log(
+                    LogLevel.Information,
+                    "startup.admin-config-elevation",
+                    "配置要求管理员权限，正在请求提升。");
+                RestartAsAdministrator();
+                Shutdown();
+                return;
+            }
 
             // Request elevation if --admin flag is present and not already running as admin.
             if (isAdminStart && !IsRunningAsAdministrator())
@@ -341,7 +355,7 @@ public partial class App : Application
         }
     }
 
-    private static bool IsRunningAsAdministrator()
+    internal static bool IsRunningAsAdministrator()
     {
         using var identity = System.Security.Principal.WindowsIdentity.GetCurrent();
         var principal = new System.Security.Principal.WindowsPrincipal(identity);
@@ -350,6 +364,19 @@ public partial class App : Application
 
     private static void RestartAsAdministrator()
     {
+        // Clean up session marker before restart to avoid false "abnormal exit" detection.
+        try
+        {
+            if (SessionMarkerPath is not null && System.IO.File.Exists(SessionMarkerPath))
+            {
+                System.IO.File.Delete(SessionMarkerPath);
+            }
+        }
+        catch
+        {
+            // Best effort - don't prevent restart if cleanup fails.
+        }
+
         var exePath = Process.GetCurrentProcess().MainModule?.FileName;
         if (exePath is not null)
         {

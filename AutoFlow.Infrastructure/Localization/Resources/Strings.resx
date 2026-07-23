@@ -148,6 +148,22 @@
   <data name="TaskStatusIdle" xml:space="preserve">
     <value>当前任务：无任务运行</value>
   </data>
+  <data name="HomeStatusSectionTitle" xml:space="preserve"><value>程序状态</value></data>
+  <data name="HomeAdminStatusLabel" xml:space="preserve"><value>管理员权限</value></data>
+  <data name="HomeAdminStatusYes" xml:space="preserve"><value>管理员</value></data>
+  <data name="HomeAdminStatusNo" xml:space="preserve"><value>普通权限</value></data>
+  <data name="HomeDataModeLabel" xml:space="preserve"><value>数据模式</value></data>
+  <data name="HomeDataDirectoryLabel" xml:space="preserve"><value>数据目录</value></data>
+  <data name="HomeVersionLabel" xml:space="preserve"><value>版本</value></data>
+  <data name="HomeQuickStatsTitle" xml:space="preserve"><value>快捷统计</value></data>
+  <data name="HomePresetsLabel" xml:space="preserve"><value>预设</value></data>
+  <data name="HomeSchedulesLabel" xml:space="preserve"><value>定时任务</value></data>
+  <data name="HomeQuickActionsTitle" xml:space="preserve"><value>快捷操作</value></data>
+  <data name="HomeGoToPresets" xml:space="preserve"><value>管理预设</value></data>
+  <data name="HomeGoToSchedules" xml:space="preserve"><value>定时任务</value></data>
+  <data name="HomeGoToSettings" xml:space="preserve"><value>打开设置</value></data>
+  <data name="SettingsPortableMode" xml:space="preserve"><value>便携模式</value></data>
+  <data name="SettingsLocalUserMode" xml:space="preserve"><value>本机用户模式</value></data>
   <data name="StartupFailureTitle" xml:space="preserve">
     <value>AutoFlow 启动失败</value>
   </data>

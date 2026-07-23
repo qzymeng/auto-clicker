@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows.Input;
 using AutoFlow.App.Editor;
 using AutoFlow.App.HotKeys;
@@ -329,8 +330,9 @@ public sealed class SettingsPageViewModel : ObservableObject
 
             StatusMessage = SavedMessage;
 
-            // Prompt restart if language or admin startup changed.
-            if (languageChanged || adminStartupChanged)
+            // Prompt restart if language changed, or admin startup is enabled but not running as admin.
+            var needsRestart = languageChanged || (IsAdminStartup && !App.IsRunningAsAdministrator());
+            if (needsRestart)
             {
                 var restartResult = System.Windows.MessageBox.Show(
                     System.Windows.Application.Current.MainWindow,
@@ -341,7 +343,7 @@ public sealed class SettingsPageViewModel : ObservableObject
 
                 if (restartResult == System.Windows.MessageBoxResult.Yes)
                 {
-                    RestartApplication();
+                    RestartApplication(asAdmin: IsAdminStartup);
                 }
             }
 
@@ -622,16 +624,34 @@ public sealed class SettingsPageViewModel : ObservableObject
             other.Modifiers == binding.Modifiers &&
             other.Key == binding.Key));
 
-    private static void RestartApplication()
+    private static void RestartApplication(bool asAdmin = false)
     {
         var exePath = System.Diagnostics.Process.GetCurrentProcess().MainModule?.FileName;
         if (exePath is not null)
         {
-            System.Windows.Application.Current.Shutdown();
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exePath)
+            // Clean up session marker before restart to avoid false "abnormal exit" detection.
+            try
+            {
+                if (App.SessionMarkerPath is not null && File.Exists(App.SessionMarkerPath))
+                {
+                    File.Delete(App.SessionMarkerPath);
+                }
+            }
+            catch
+            {
+                // Best effort - don't prevent restart if cleanup fails.
+            }
+
+            var startInfo = new System.Diagnostics.ProcessStartInfo(exePath)
             {
                 UseShellExecute = true
-            });
+            };
+            if (asAdmin)
+            {
+                startInfo.Verb = "runas";
+            }
+            System.Windows.Application.Current.Shutdown();
+            System.Diagnostics.Process.Start(startInfo);
         }
     }
 }

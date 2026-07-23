@@ -7,11 +7,11 @@ namespace AutoFlow.Tests;
 public sealed class MainViewModelTests
 {
     [TestMethod]
-    public void Constructor_DefaultsToHomePage()
+    public void Constructor_DefaultsToPresetsPage()
     {
         var viewModel = CreateViewModel();
 
-        Assert.AreEqual("首页", viewModel.CurrentTitle);
+        Assert.AreEqual("预设", viewModel.CurrentTitle);
         Assert.AreEqual("当前任务：无任务运行", viewModel.TaskStatus);
     }
 
@@ -22,8 +22,8 @@ public sealed class MainViewModelTests
 
         viewModel.SelectedNavigationItem = viewModel.NavigationItems[1];
 
-        Assert.AreEqual("预设", viewModel.CurrentTitle);
-        StringAssert.Contains(viewModel.CurrentDescription, "后续步骤实现");
+        Assert.AreEqual("定时任务", viewModel.CurrentTitle);
+        StringAssert.Contains(viewModel.CurrentDescription, "安排预设");
     }
 
     [TestMethod]
@@ -38,10 +38,31 @@ public sealed class MainViewModelTests
             new ResourceLocalizationService("zh-CN"),
             settingsWorkspace: settingsWorkspace);
 
-        viewModel.SelectedNavigationItem = viewModel.NavigationItems[4];
+        viewModel.SelectedNavigationItem = viewModel.NavigationItems[3];
 
         Assert.IsTrue(viewModel.IsSettingsVisible);
-        Assert.IsFalse(viewModel.IsOverviewVisible);
+    }
+
+    [TestMethod]
+    public void Constructor_WhenAdmin_ShowsAdminStatus()
+    {
+        var viewModel = new MainViewModel(
+            new ResourceLocalizationService("zh-CN"),
+            isAdmin: true);
+
+        Assert.IsTrue(viewModel.IsRunningAsAdmin);
+        Assert.AreEqual("管理员", viewModel.AdminStatusLabel);
+    }
+
+    [TestMethod]
+    public void Constructor_WhenNotAdmin_ShowsNonAdminStatus()
+    {
+        var viewModel = new MainViewModel(
+            new ResourceLocalizationService("zh-CN"),
+            isAdmin: false);
+
+        Assert.IsFalse(viewModel.IsRunningAsAdmin);
+        Assert.AreEqual("普通权限", viewModel.AdminStatusLabel);
     }
 
     private static MainViewModel CreateViewModel()

@@ -47,7 +47,6 @@ public sealed class ResourceLocalizationServiceTests
         var viewModel = new MainViewModel(service);
 
         Assert.AreEqual("桌面自动化工具", viewModel.AppSubtitle);
-        Assert.AreEqual("基础工程已就绪", viewModel.FoundationReadyTitle);
         Assert.AreEqual("当前任务：无任务运行", viewModel.TaskStatus);
     }
 
