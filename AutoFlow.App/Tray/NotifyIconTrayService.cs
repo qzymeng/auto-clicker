@@ -1,3 +1,4 @@
+using System.IO;
 using AutoFlow.Core.Localization;
 using AutoFlow.Core.Execution;
 using Drawing = System.Drawing;
@@ -40,10 +41,15 @@ public sealed class NotifyIconTrayService : ITrayIconService
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add(exitItem);
 
+        var trayIconPath = Path.Combine(AppContext.BaseDirectory, "Resources", "tray.ico");
+        var trayIcon = File.Exists(trayIconPath)
+            ? new Drawing.Icon(trayIconPath)
+            : Drawing.SystemIcons.Application;
+
         _notifyIcon = new Forms.NotifyIcon
         {
             Text = "AutoFlow",
-            Icon = Drawing.SystemIcons.Application,
+            Icon = trayIcon,
             ContextMenuStrip = menu,
             Visible = true
         };

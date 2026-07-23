@@ -67,6 +67,27 @@ public partial class MainWindow : Window
         _logger = logger;
 
         InitializeComponent();
+
+        // Set window icon with all sizes from ICO file for proper taskbar display.
+        try
+        {
+            var iconUri = new Uri("pack://application:,,,/Resources/app.ico", UriKind.Absolute);
+            var streamInfo = System.Windows.Application.GetResourceStream(iconUri);
+            if (streamInfo?.Stream is not null)
+            {
+                var decoder = new System.Windows.Media.Imaging.IconBitmapDecoder(
+                    streamInfo.Stream,
+                    System.Windows.Media.Imaging.BitmapCreateOptions.PreservePixelFormat,
+                    System.Windows.Media.Imaging.BitmapCacheOption.OnLoad);
+                Icon = decoder.Frames[^1]; // Use the largest frame (256x256)
+                streamInfo.Stream.Dispose();
+            }
+        }
+        catch
+        {
+            // Fall back to default icon if custom icon fails to load.
+        }
+
         _closeCoordinator = new WindowCloseCoordinator(action =>
         {
             _ = Dispatcher.BeginInvoke(action);

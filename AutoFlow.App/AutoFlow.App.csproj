@@ -22,6 +22,21 @@
     <!-- WPF owns process DPI awareness through app.manifest; WinForms is used only for NotifyIcon. -->
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Resources\app.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- app.ico is embedded as Resource for WPF window icon -->
+    <Resource Include="Resources\app.ico" />
+    <!-- tray.ico must be Content (copied to output) because NotifyIcon loads from file path -->
+    <Content Include="Resources\tray.ico" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Other images are Content for potential runtime use -->
+    <Content Include="Resources\empty-state.png" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Resources\status\running.png" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Resources\status\paused.png" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Resources\status\completed.png" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Resources\status\failed.png" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Resources\status\waiting.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 
 </Project>

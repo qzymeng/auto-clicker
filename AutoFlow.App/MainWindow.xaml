@@ -9,6 +9,7 @@
         xmlns:settings="clr-namespace:AutoFlow.App.Settings"
         mc:Ignorable="d"
         Title="AutoFlow"
+        Icon="pack://application:,,,/Resources/app.ico"
         Width="1480"
         Height="860"
         MinWidth="1180"
