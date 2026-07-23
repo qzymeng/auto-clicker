@@ -350,14 +350,27 @@ public partial class MainWindow : Window
         await _closeCoordinator.RequestCloseAsync(
             async () =>
             {
+                // Check preset editor unsaved changes
                 var canClose = await (viewModel.PresetWorkspace?.TryLeaveEditorAsync()
                     ?? Task.FromResult(true));
                 if (!canClose)
                 {
                     _explicitExitRequested = false;
+                    return false;
                 }
 
-                return canClose;
+                // Check settings page unsaved changes
+                if (viewModel.SettingsWorkspace is not null)
+                {
+                    canClose = await viewModel.SettingsWorkspace.ConfirmUnsavedChangesAsync();
+                    if (!canClose)
+                    {
+                        _explicitExitRequested = false;
+                        return false;
+                    }
+                }
+
+                return true;
             },
             Close);
     }

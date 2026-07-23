@@ -117,6 +117,15 @@
   <data name="SettingsAdminStartupDescription" xml:space="preserve"><value>以管理员权限启动 AutoFlow，可控制高权限目标窗口。需要 UAC 确认。</value></data>
   <data name="SettingsRestartPromptTitle" xml:space="preserve"><value>需要重启应用</value></data>
   <data name="SettingsRestartPromptMessage" xml:space="preserve"><value>部分设置需要重启应用才能生效。是否立即重启？</value></data>
+  <data name="SettingsRestartRequired" xml:space="preserve"><value>需要重启</value></data>
+  <data name="SettingsRestartBannerMessage" xml:space="preserve"><value>部分设置需要重启应用后才能生效。</value></data>
+  <data name="SettingsRestartNow" xml:space="preserve"><value>立即重启</value></data>
+  <data name="SettingsRestartLater" xml:space="preserve"><value>稍后重启</value></data>
+  <data name="SettingsChangeCountFormat" xml:space="preserve"><value>检测到 {0} 项修改</value></data>
+  <data name="SettingsDiscardButton" xml:space="preserve"><value>放弃修改</value></data>
+  <data name="SettingsSaving" xml:space="preserve"><value>正在保存…</value></data>
+  <data name="SettingsUnsavedChangesTitle" xml:space="preserve"><value>未保存的设置</value></data>
+  <data name="SettingsUnsavedChangesMessage" xml:space="preserve"><value>设置已修改但尚未保存。是否保存？</value></data>
   <data name="SettingsSaveButton" xml:space="preserve"><value>保存设置</value></data>
   <data name="SettingsSavedMessage" xml:space="preserve"><value>设置已保存。</value></data>
   <data name="SettingsInvalidRangeMessage" xml:space="preserve"><value>设置值超出允许范围，请检查后重试。</value></data>

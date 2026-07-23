@@ -12,149 +12,227 @@
             <Setter Property="HorizontalAlignment" Value="Left" />
         </Style>
     </UserControl.Resources>
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel MaxWidth="920" Margin="48,42,48,36">
-            <TextBlock FontSize="30" FontWeight="SemiBold" Text="{Binding Heading}" />
-            <TextBlock MaxWidth="700" Margin="0,8,0,26" HorizontalAlignment="Left"
-                       Foreground="{StaticResource SecondaryTextBrush}" FontSize="15"
-                       Text="{Binding Description}" TextWrapping="Wrap" />
-            <Border Margin="0,0,0,14" Padding="22" Background="{StaticResource SurfaceBrush}"
-                    BorderBrush="{StaticResource DividerBrush}" BorderThickness="1" CornerRadius="10">
-                <StackPanel>
-                    <TextBlock Margin="0,0,0,18" FontSize="18" FontWeight="SemiBold" Text="{Binding GeneralSectionTitle}" />
-                    <TextBlock Style="{StaticResource SettingsLabel}" Text="{Binding LanguageLabel}" />
-                    <ComboBox Style="{StaticResource SettingsInput}" ItemsSource="{Binding LanguageOptions}"
-                              DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding SelectedLanguage}" />
-                    <TextBlock Margin="0,16,0,7" FontWeight="SemiBold" Text="{Binding CloseBehaviorLabel}" />
-                    <ComboBox Style="{StaticResource SettingsInput}" ItemsSource="{Binding CloseBehaviorOptions}"
-                              DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding SelectedCloseBehavior}" />
-                </StackPanel>
-            </Border>
-            <Border Margin="0,0,0,14" Padding="22" Background="{StaticResource SurfaceBrush}"
-                    BorderBrush="{StaticResource DividerBrush}" BorderThickness="1" CornerRadius="10">
-                <StackPanel>
-                    <TextBlock Margin="0,0,0,18" FontSize="18" FontWeight="SemiBold" Text="{Binding RecordingSectionTitle}" />
-                    <TextBlock Style="{StaticResource SettingsLabel}" Text="{Binding CountdownLabel}" />
-                    <TextBox Style="{StaticResource SettingsInput}" Text="{Binding CountdownSeconds}" />
-                    <TextBlock Margin="0,16,0,7" FontWeight="SemiBold" Text="{Binding RecordingModeLabel}" />
-                    <ComboBox Style="{StaticResource SettingsInput}" ItemsSource="{Binding RecordingModeOptions}"
-                              DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding SelectedRecordingMode}" />
-                    <TextBlock Margin="0,16,0,7" FontWeight="SemiBold" Text="{Binding RecordingPrecisionLabel}" />
-                    <ComboBox Style="{StaticResource SettingsInput}" ItemsSource="{Binding RecordingPrecisionOptions}"
-                              DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding SelectedRecordingPrecision}" />
-                </StackPanel>
-            </Border>
-            <Border Margin="0,0,0,14" Padding="22" Background="{StaticResource SurfaceBrush}"
-                    BorderBrush="{StaticResource DividerBrush}" BorderThickness="1" CornerRadius="10">
-                <StackPanel>
-                    <TextBlock Margin="0,0,0,18" FontSize="18" FontWeight="SemiBold" Text="{Binding LogsSectionTitle}" />
-                    <TextBlock Style="{StaticResource SettingsLabel}" Text="{Binding RetentionDaysLabel}" />
-                    <TextBox Style="{StaticResource SettingsInput}" Text="{Binding RetentionDays}" />
-                    <TextBlock Margin="0,16,0,7" FontWeight="SemiBold" Text="{Binding MaximumScreenshotsLabel}" />
-                    <TextBox Style="{StaticResource SettingsInput}" Text="{Binding MaximumFailureScreenshotsPerPreset}" />
-                </StackPanel>
-            </Border>
-            <Border Padding="22" Background="{StaticResource SurfaceBrush}"
-                    BorderBrush="{StaticResource DividerBrush}" BorderThickness="1" CornerRadius="10">
-                <StackPanel>
-                    <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding StartupSectionTitle}" />
-                    <Grid Margin="0,12,0,0">
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                        <StackPanel>
-                            <TextBlock FontWeight="SemiBold" Text="{Binding StartupLabel}" />
-                            <TextBlock Margin="0,4,28,0" Foreground="{StaticResource SecondaryTextBrush}"
-                                       Text="{Binding StartupDescription}" TextWrapping="Wrap" />
-                        </StackPanel>
-                        <CheckBox Grid.Column="1" VerticalAlignment="Center"
-                                  IsChecked="{Binding IsStartupEnabled}" />
-                    </Grid>
-                    <Grid Margin="0,12,0,0">
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                        <StackPanel>
-                            <TextBlock FontWeight="SemiBold" Text="{Binding AdminStartupLabel}" />
-                            <TextBlock Margin="0,4,28,0" Foreground="{StaticResource SecondaryTextBrush}"
-                                       Text="{Binding AdminStartupDescription}" TextWrapping="Wrap" />
-                        </StackPanel>
-                        <CheckBox Grid.Column="1" VerticalAlignment="Center"
-                                  IsChecked="{Binding IsAdminStartup}" />
-                    </Grid>
-                </StackPanel>
-            </Border>
-            <Border Margin="0,14,0,0" Padding="22" Background="{StaticResource SurfaceBrush}"
-                    BorderBrush="{StaticResource DividerBrush}" BorderThickness="1" CornerRadius="10">
-                <StackPanel>
-                    <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding HotKeysSectionTitle}" />
-                    <TextBlock Margin="0,8,0,16" Foreground="{StaticResource SecondaryTextBrush}"
-                               Text="{Binding HotKeysDescription}" TextWrapping="Wrap" />
-                    <ItemsControl ItemsSource="{Binding HotKeyItems}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Grid Margin="0,4">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="180" />
-                                        <ColumnDefinition Width="280" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock VerticalAlignment="Center" Text="{Binding Label}" />
-                                    <TextBox Grid.Column="1" Padding="9,6" IsReadOnly="True"
-                                             Text="{Binding DisplayText, Mode=OneWay}"
-                                             GotKeyboardFocus="OnHotKeyCaptureFocusChanged"
-                                             LostKeyboardFocus="OnHotKeyCaptureFocusChanged"
-                                             PreviewKeyDown="OnHotKeyPreviewKeyDown" />
-                                    <Button Grid.Column="2" Margin="8,0,0,0" Padding="10,5"
-                                            Tag="{Binding}" Click="OnClearHotKeyClick"
-                                            Content="{Binding DataContext.HotKeyClearText, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                    <Button Margin="0,12,0,0" Padding="12,6" HorizontalAlignment="Left"
-                            Command="{Binding ResetHotKeysCommand}" Content="{Binding ResetHotKeysText}" />
-                </StackPanel>
-            </Border>
-            <Border Margin="0,14,0,0" Padding="22" Background="{StaticResource SurfaceBrush}"
-                    BorderBrush="{StaticResource DividerBrush}" BorderThickness="1" CornerRadius="10"
-                    Visibility="{Binding HasProductDiagnostics, Converter={StaticResource BoolToVis}}">
-                <StackPanel>
-                    <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding AboutSectionTitle}" />
-                    <Grid Margin="0,14,0,0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="150" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel>
-                            <TextBlock Foreground="{StaticResource SecondaryTextBrush}" Text="{Binding AboutProductVersionLabel}" />
-                            <TextBlock Margin="0,4,0,0" Text="{Binding ProductDiagnostics.ProductVersion}" />
-                            <TextBlock Margin="0,12,0,0" Foreground="{StaticResource SecondaryTextBrush}" Text="{Binding AboutDataModeLabel}" />
-                            <TextBlock Margin="0,4,0,0" Text="{Binding ProductDiagnostics.DataMode}" />
-                        </StackPanel>
-                        <StackPanel Grid.Column="1">
-                            <TextBlock Foreground="{StaticResource SecondaryTextBrush}" Text="{Binding AboutDataDirectoryLabel}" />
-                            <TextBlock Margin="0,4,0,0" Text="{Binding ProductDiagnostics.DataDirectory}" TextWrapping="Wrap" />
-                            <TextBlock Margin="0,12,0,0" Foreground="{StaticResource SecondaryTextBrush}" Text="{Binding AboutRuntimeLabel}" />
-                            <TextBlock Margin="0,4,0,0" Text="{Binding ProductDiagnostics.RuntimeVersion}" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </Grid>
-                    <WrapPanel Margin="0,16,0,0">
-                        <Button Margin="0,0,8,0" Padding="12,6" Command="{Binding CopyDiagnosticsCommand}"
-                                Content="{Binding CopyDiagnosticsText}" />
-                        <Button Margin="0,0,8,0" Padding="12,6" Command="{Binding OpenDataDirectoryCommand}"
-                                Content="{Binding OpenDataDirectoryText}" />
-                        <Button Padding="12,6" Command="{Binding CreateBackupCommand}"
-                                Content="{Binding CreateBackupText}" />
-                    </WrapPanel>
-                </StackPanel>
-            </Border>
-            <Border Margin="0,16,0,0" Padding="12" Background="#FDECEC" CornerRadius="6"
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Main content -->
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto"
+                      Margin="0,0,0,0">
+            <StackPanel MaxWidth="920" Margin="48,42,48,36">
+                <TextBlock FontSize="30" FontWeight="SemiBold" Text="{Binding Heading}" />
+                <TextBlock MaxWidth="700" Margin="0,8,0,26" HorizontalAlignment="Left"
+                           Foreground="{StaticResource SecondaryTextBrush}" FontSize="15"
+                           Text="{Binding Description}" TextWrapping="Wrap" />
+
+                <!-- General Section -->
+                <Border Margin="0,0,0,14" Padding="22" Background="{StaticResource SurfaceBrush}"
+                        BorderBrush="{StaticResource DividerBrush}" BorderThickness="1" CornerRadius="10">
+                    <StackPanel>
+                        <TextBlock Margin="0,0,0,18" FontSize="18" FontWeight="SemiBold" Text="{Binding GeneralSectionTitle}" />
+                        <TextBlock Style="{StaticResource SettingsLabel}" Text="{Binding LanguageLabel}" />
+                        <ComboBox Style="{StaticResource SettingsInput}" ItemsSource="{Binding LanguageOptions}"
+                                  DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding SelectedLanguage}" />
+                        <TextBlock Margin="0,4,0,0" FontSize="12" Foreground="#E8A838"
+                                   Visibility="{Binding LanguageNeedsRestart, Converter={StaticResource BoolToVis}}"
+                                   Text="{Binding RestartRequiredLabel}" />
+                        <TextBlock Margin="0,16,0,7" FontWeight="SemiBold" Text="{Binding CloseBehaviorLabel}" />
+                        <ComboBox Style="{StaticResource SettingsInput}" ItemsSource="{Binding CloseBehaviorOptions}"
+                                  DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding SelectedCloseBehavior}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Recording Section -->
+                <Border Margin="0,0,0,14" Padding="22" Background="{StaticResource SurfaceBrush}"
+                        BorderBrush="{StaticResource DividerBrush}" BorderThickness="1" CornerRadius="10">
+                    <StackPanel>
+                        <TextBlock Margin="0,0,0,18" FontSize="18" FontWeight="SemiBold" Text="{Binding RecordingSectionTitle}" />
+                        <TextBlock Style="{StaticResource SettingsLabel}" Text="{Binding CountdownLabel}" />
+                        <TextBox Style="{StaticResource SettingsInput}" Text="{Binding CountdownSeconds}" />
+                        <TextBlock Margin="0,16,0,7" FontWeight="SemiBold" Text="{Binding RecordingModeLabel}" />
+                        <ComboBox Style="{StaticResource SettingsInput}" ItemsSource="{Binding RecordingModeOptions}"
+                                  DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding SelectedRecordingMode}" />
+                        <TextBlock Margin="0,16,0,7" FontWeight="SemiBold" Text="{Binding RecordingPrecisionLabel}" />
+                        <ComboBox Style="{StaticResource SettingsInput}" ItemsSource="{Binding RecordingPrecisionOptions}"
+                                  DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding SelectedRecordingPrecision}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Logs Section -->
+                <Border Margin="0,0,0,14" Padding="22" Background="{StaticResource SurfaceBrush}"
+                        BorderBrush="{StaticResource DividerBrush}" BorderThickness="1" CornerRadius="10">
+                    <StackPanel>
+                        <TextBlock Margin="0,0,0,18" FontSize="18" FontWeight="SemiBold" Text="{Binding LogsSectionTitle}" />
+                        <TextBlock Style="{StaticResource SettingsLabel}" Text="{Binding RetentionDaysLabel}" />
+                        <TextBox Style="{StaticResource SettingsInput}" Text="{Binding RetentionDays}" />
+                        <TextBlock Margin="0,16,0,7" FontWeight="SemiBold" Text="{Binding MaximumScreenshotsLabel}" />
+                        <TextBox Style="{StaticResource SettingsInput}" Text="{Binding MaximumFailureScreenshotsPerPreset}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Startup Section -->
+                <Border Padding="22" Background="{StaticResource SurfaceBrush}"
+                        BorderBrush="{StaticResource DividerBrush}" BorderThickness="1" CornerRadius="10">
+                    <StackPanel>
+                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding StartupSectionTitle}" />
+                        <Grid Margin="0,12,0,0">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock FontWeight="SemiBold" Text="{Binding StartupLabel}" />
+                                <TextBlock Margin="0,4,28,0" Foreground="{StaticResource SecondaryTextBrush}"
+                                           Text="{Binding StartupDescription}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <CheckBox Grid.Column="1" VerticalAlignment="Center"
+                                      IsChecked="{Binding IsStartupEnabled}" />
+                        </Grid>
+                        <Grid Margin="0,12,0,0">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock FontWeight="SemiBold" Text="{Binding AdminStartupLabel}" />
+                                <TextBlock Margin="0,4,28,0" Foreground="{StaticResource SecondaryTextBrush}"
+                                           Text="{Binding AdminStartupDescription}" TextWrapping="Wrap" />
+                                <TextBlock Margin="0,4,0,0" FontSize="12" Foreground="#E8A838"
+                                           Visibility="{Binding AdminStartupNeedsRestart, Converter={StaticResource BoolToVis}}"
+                                           Text="{Binding RestartRequiredLabel}" />
+                            </StackPanel>
+                            <CheckBox Grid.Column="1" VerticalAlignment="Center"
+                                      IsChecked="{Binding IsAdminStartup}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- HotKeys Section -->
+                <Border Margin="0,14,0,0" Padding="22" Background="{StaticResource SurfaceBrush}"
+                        BorderBrush="{StaticResource DividerBrush}" BorderThickness="1" CornerRadius="10">
+                    <StackPanel>
+                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding HotKeysSectionTitle}" />
+                        <TextBlock Margin="0,8,0,16" Foreground="{StaticResource SecondaryTextBrush}"
+                                   Text="{Binding HotKeysDescription}" TextWrapping="Wrap" />
+                        <ItemsControl ItemsSource="{Binding HotKeyItems}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="180" />
+                                            <ColumnDefinition Width="280" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock VerticalAlignment="Center" Text="{Binding Label}" />
+                                        <TextBox Grid.Column="1" Padding="9,6" IsReadOnly="True"
+                                                 Text="{Binding DisplayText, Mode=OneWay}"
+                                                 GotKeyboardFocus="OnHotKeyCaptureFocusChanged"
+                                                 LostKeyboardFocus="OnHotKeyCaptureFocusChanged"
+                                                 PreviewKeyDown="OnHotKeyPreviewKeyDown" />
+                                        <Button Grid.Column="2" Margin="8,0,0,0" Padding="10,5"
+                                                Tag="{Binding}" Click="OnClearHotKeyClick"
+                                                Content="{Binding DataContext.HotKeyClearText, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button Margin="0,12,0,0" Padding="12,6" HorizontalAlignment="Left"
+                                Command="{Binding ResetHotKeysCommand}" Content="{Binding ResetHotKeysText}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- About Section -->
+                <Border Margin="0,14,0,0" Padding="22" Background="{StaticResource SurfaceBrush}"
+                        BorderBrush="{StaticResource DividerBrush}" BorderThickness="1" CornerRadius="10"
+                        Visibility="{Binding HasProductDiagnostics, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding AboutSectionTitle}" />
+                        <Grid Margin="0,14,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Foreground="{StaticResource SecondaryTextBrush}" Text="{Binding AboutProductVersionLabel}" />
+                                <TextBlock Margin="0,4,0,0" Text="{Binding ProductDiagnostics.ProductVersion}" />
+                                <TextBlock Margin="0,12,0,0" Foreground="{StaticResource SecondaryTextBrush}" Text="{Binding AboutDataModeLabel}" />
+                                <TextBlock Margin="0,4,0,0" Text="{Binding ProductDiagnostics.DataMode}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Foreground="{StaticResource SecondaryTextBrush}" Text="{Binding AboutDataDirectoryLabel}" />
+                                <TextBlock Margin="0,4,0,0" Text="{Binding ProductDiagnostics.DataDirectory}" TextWrapping="Wrap" />
+                                <TextBlock Margin="0,12,0,0" Foreground="{StaticResource SecondaryTextBrush}" Text="{Binding AboutRuntimeLabel}" />
+                                <TextBlock Margin="0,4,0,0" Text="{Binding ProductDiagnostics.RuntimeVersion}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
+                        <WrapPanel Margin="0,16,0,0">
+                            <Button Margin="0,0,8,0" Padding="12,6" Command="{Binding CopyDiagnosticsCommand}"
+                                    Content="{Binding CopyDiagnosticsText}" />
+                            <Button Margin="0,0,8,0" Padding="12,6" Command="{Binding OpenDataDirectoryCommand}"
+                                    Content="{Binding OpenDataDirectoryText}" />
+                            <Button Padding="12,6" Command="{Binding CreateBackupCommand}"
+                                    Content="{Binding CreateBackupText}" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Bottom Area: Restart Banner + Action Bar -->
+        <StackPanel Grid.Row="1">
+            <!-- Validation Error Banner -->
+            <Border MaxHeight="120"
+                    Padding="12,10"
+                    Background="#FDECEC" BorderBrush="#A4262C" BorderThickness="0,1,0,0"
                     Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}">
-                <TextBlock Foreground="#A4262C" Text="{Binding ErrorMessage}" TextWrapping="Wrap" />
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <TextBlock Foreground="#A4262C" Text="{Binding ErrorMessage}" TextWrapping="Wrap" />
+                </ScrollViewer>
             </Border>
-            <Border Margin="0,16,0,0" Padding="12" Background="#E7F4EA" CornerRadius="6"
-                    Visibility="{Binding HasStatus, Converter={StaticResource BoolToVis}}">
-                <TextBlock Foreground="#187A38" Text="{Binding StatusMessage}" />
+
+            <!-- Restart Banner -->
+            <Border Padding="16,12"
+                    Background="#FFF8E1" BorderBrush="#FFD54F" BorderThickness="0,1,0,0"
+                    Visibility="{Binding ShowRestartBanner, Converter={StaticResource BoolToVis}}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center"
+                               Foreground="#F57F17" Text="{Binding RestartBannerMessage}" />
+                    <Button Grid.Column="1" Margin="12,0,0,0" Padding="12,6"
+                            Command="{Binding RestartLaterCommand}" Content="{Binding RestartLaterText}" />
+                    <Button Grid.Column="2" Margin="8,0,0,0" Padding="12,6"
+                            Background="#1976D2" Foreground="White"
+                            Command="{Binding RestartNowCommand}" Content="{Binding RestartNowText}" />
+                </Grid>
             </Border>
-            <Button Margin="0,20,0,0" Padding="20,10" HorizontalAlignment="Left"
-                    Command="{Binding SaveCommand}" Content="{Binding SaveButtonText}" />
+
+            <!-- Fixed Bottom Action Bar -->
+            <Border Padding="18,12"
+                    Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,1,0,0"
+                    Visibility="{Binding ShowActionBar, Converter={StaticResource BoolToVis}}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Orientation="Horizontal">
+                        <TextBlock VerticalAlignment="Center" Foreground="{StaticResource SecondaryTextBrush}"
+                                   Text="{Binding ChangeCountText}" />
+                        <TextBlock Margin="12,0,0,0" VerticalAlignment="Center" Foreground="#E8A838"
+                                   Visibility="{Binding NeedsRestart, Converter={StaticResource BoolToVis}}"
+                                   Text="{Binding RestartRequiredLabel}" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Margin="12,0,0,0" Padding="16,8"
+                            Command="{Binding DiscardCommand}" Content="{Binding DiscardButtonText}" />
+                    <Button Grid.Column="2" Margin="8,0,0,0" Padding="16,8"
+                            Background="{StaticResource AccentBrush}" Foreground="White"
+                            Command="{Binding SaveCommand}" Content="{Binding SaveButtonText}" />
+                </Grid>
+            </Border>
         </StackPanel>
-    </ScrollViewer>
+    </Grid>
 </UserControl>

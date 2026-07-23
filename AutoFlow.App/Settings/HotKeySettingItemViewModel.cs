@@ -24,11 +24,17 @@ public sealed class HotKeySettingItemViewModel : ObservableObject
 
     public string DisplayText => ToBinding().ToString();
 
+    /// <summary>
+    /// Raised when the hotkey binding changes (Capture, Clear, or Reset).
+    /// </summary>
+    public event Action? BindingChanged;
+
     public void Capture(HotKeyModifiers modifiers, VirtualKey key)
     {
         _modifiers = modifiers;
         _key = key;
         OnPropertyChanged(nameof(DisplayText));
+        BindingChanged?.Invoke();
     }
 
     public void Clear()
@@ -36,6 +42,7 @@ public sealed class HotKeySettingItemViewModel : ObservableObject
         _modifiers = HotKeyModifiers.None;
         _key = null;
         OnPropertyChanged(nameof(DisplayText));
+        BindingChanged?.Invoke();
     }
 
     public void Reset(HotKeyBinding binding)
@@ -43,6 +50,7 @@ public sealed class HotKeySettingItemViewModel : ObservableObject
         _modifiers = binding.Modifiers;
         _key = binding.Key;
         OnPropertyChanged(nameof(DisplayText));
+        BindingChanged?.Invoke();
     }
 
     public HotKeyBinding ToBinding() => new()

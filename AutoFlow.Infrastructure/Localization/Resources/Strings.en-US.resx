@@ -117,6 +117,15 @@
   <data name="SettingsAdminStartupDescription" xml:space="preserve"><value>Start AutoFlow with administrator privileges to control high-privilege target windows. Requires UAC confirmation.</value></data>
   <data name="SettingsRestartPromptTitle" xml:space="preserve"><value>Restart Required</value></data>
   <data name="SettingsRestartPromptMessage" xml:space="preserve"><value>Some settings require a restart to take effect. Restart now?</value></data>
+  <data name="SettingsRestartRequired" xml:space="preserve"><value>Restart required</value></data>
+  <data name="SettingsRestartBannerMessage" xml:space="preserve"><value>Some settings require a restart to take effect.</value></data>
+  <data name="SettingsRestartNow" xml:space="preserve"><value>Restart Now</value></data>
+  <data name="SettingsRestartLater" xml:space="preserve"><value>Restart Later</value></data>
+  <data name="SettingsChangeCountFormat" xml:space="preserve"><value>{0} change(s) detected</value></data>
+  <data name="SettingsDiscardButton" xml:space="preserve"><value>Discard</value></data>
+  <data name="SettingsSaving" xml:space="preserve"><value>Saving…</value></data>
+  <data name="SettingsUnsavedChangesTitle" xml:space="preserve"><value>Unsaved Settings</value></data>
+  <data name="SettingsUnsavedChangesMessage" xml:space="preserve"><value>Settings have been modified but not saved. Save now?</value></data>
   <data name="SettingsSaveButton" xml:space="preserve"><value>Save Settings</value></data>
   <data name="SettingsSavedMessage" xml:space="preserve"><value>Settings saved.</value></data>
   <data name="SettingsInvalidRangeMessage" xml:space="preserve"><value>Settings value out of allowed range, please check and retry.</value></data>
