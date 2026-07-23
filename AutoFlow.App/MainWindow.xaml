@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:logs="clr-namespace:AutoFlow.App.Logs"
         xmlns:presets="clr-namespace:AutoFlow.App.Presets"
         xmlns:scheduling="clr-namespace:AutoFlow.App.Scheduling"
         xmlns:settings="clr-namespace:AutoFlow.App.Settings"
@@ -148,6 +149,9 @@
                 </Grid>
                 <Grid Visibility="{Binding IsSettingsVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <settings:SettingsPageView DataContext="{Binding SettingsWorkspace}" />
+                </Grid>
+                <Grid Visibility="{Binding IsLogBrowserVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <logs:LogBrowserView DataContext="{Binding LogWorkspace}" />
                 </Grid>
             </Grid>
         </Grid>

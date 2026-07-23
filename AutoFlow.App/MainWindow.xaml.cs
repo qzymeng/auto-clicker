@@ -220,11 +220,17 @@ public partial class MainWindow : Window
             {
                 UseShellExecute = true
             }));
+        var logRepository = new AutoFlow.Storage.Logging.JsonExecutionLogRepository(
+            dataPaths.ExecutionsDirectory);
+        var logWorkspace = new AutoFlow.App.Logs.LogBrowserViewModel(
+            logRepository,
+            localizationService);
         DataContext = new MainViewModel(
             localizationService,
             _presetWorkspace,
             _scheduleWorkspace,
-            settingsWorkspace);
+            settingsWorkspace,
+            logWorkspace);
         Closing += OnClosing;
         Closed += OnClosed;
         SourceInitialized += OnSourceInitialized;

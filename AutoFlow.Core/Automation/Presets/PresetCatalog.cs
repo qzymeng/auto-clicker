@@ -4,6 +4,7 @@ public sealed record PresetSummary(
     Guid Id,
     string Name,
     string? Description,
+    string Category,
     DateTimeOffset CreatedAtUtc,
     DateTimeOffset UpdatedAtUtc);
 

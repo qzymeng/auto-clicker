@@ -165,6 +165,7 @@ public sealed class ActionEditorViewModel : ObservableObject
         RefreshPositions();
         SelectedItem = Actions.FirstOrDefault();
         RefreshValidation();
+        localizationService.CultureChanged += OnCultureChanged;
     }
 
     public AutomationPreset Preset { get; }
@@ -173,27 +174,27 @@ public sealed class ActionEditorViewModel : ObservableObject
 
     public ObservableCollection<string> ValidationMessages { get; } = [];
 
-    public IReadOnlyList<ActionPaletteItem> Palette { get; }
+    public IReadOnlyList<ActionPaletteItem> Palette { get; private set; }
 
-    public IReadOnlyList<EditorOption<MouseOperation>> MouseOperations { get; }
+    public IReadOnlyList<EditorOption<MouseOperation>> MouseOperations { get; private set; }
 
-    public IReadOnlyList<EditorOption<AutomationMouseButton>> MouseButtons { get; }
+    public IReadOnlyList<EditorOption<AutomationMouseButton>> MouseButtons { get; private set; }
 
-    public IReadOnlyList<EditorOption<KeyboardOperation>> KeyboardOperations { get; }
+    public IReadOnlyList<EditorOption<KeyboardOperation>> KeyboardOperations { get; private set; }
 
     public IReadOnlyList<EditorOption<VirtualKey>> VirtualKeys { get; }
 
-    public IReadOnlyList<EditorOption<WaitMode>> WaitModes { get; }
+    public IReadOnlyList<EditorOption<WaitMode>> WaitModes { get; private set; }
 
-    public IReadOnlyList<EditorOption<FailureMode>> FailureModes { get; }
+    public IReadOnlyList<EditorOption<FailureMode>> FailureModes { get; private set; }
 
-    public IReadOnlyList<EditorOption<RetryFailureBehavior>> RetryFailureBehaviors { get; }
+    public IReadOnlyList<EditorOption<RetryFailureBehavior>> RetryFailureBehaviors { get; private set; }
 
-    public IReadOnlyList<EditorOption<LoopMode>> LoopModes { get; }
+    public IReadOnlyList<EditorOption<LoopMode>> LoopModes { get; private set; }
 
-    public IReadOnlyList<EditorOption<TargetMode>> TargetModes { get; }
+    public IReadOnlyList<EditorOption<TargetMode>> TargetModes { get; private set; }
 
-    public IReadOnlyList<EditorOption<WindowTitleMatchMode>> WindowTitleMatchModes { get; }
+    public IReadOnlyList<EditorOption<WindowTitleMatchMode>> WindowTitleMatchModes { get; private set; }
 
     public ICommand AddActionCommand { get; }
 
@@ -205,111 +206,111 @@ public sealed class ActionEditorViewModel : ObservableObject
 
     public ICommand SelectWindowCommand { get; }
 
-    public string WindowTitle { get; }
+    public string WindowTitle { get; private set; }
 
-    public string Heading { get; }
+    public string Heading { get; private set; }
 
-    public string Description { get; }
+    public string Description { get; private set; }
 
-    public string PaletteHeading { get; }
+    public string PaletteHeading { get; private set; }
 
-    public string ActionListHeading { get; }
+    public string ActionListHeading { get; private set; }
 
-    public string PropertiesHeading { get; }
+    public string PropertiesHeading { get; private set; }
 
-    public string NoSelectionText { get; }
+    public string NoSelectionText { get; private set; }
 
-    public string DeleteButtonText { get; }
+    public string DeleteButtonText { get; private set; }
 
-    public string MoveUpButtonText { get; }
+    public string MoveUpButtonText { get; private set; }
 
-    public string MoveDownButtonText { get; }
+    public string MoveDownButtonText { get; private set; }
 
-    public string DragHint { get; }
+    public string DragHint { get; private set; }
 
-    public string CommonPropertiesHeading { get; }
+    public string CommonPropertiesHeading { get; private set; }
 
-    public string NameLabel { get; }
+    public string NameLabel { get; private set; }
 
-    public string EnabledLabel { get; }
+    public string EnabledLabel { get; private set; }
 
-    public string BeforeWaitHeading { get; }
+    public string BeforeWaitHeading { get; private set; }
 
-    public string AfterWaitHeading { get; }
+    public string AfterWaitHeading { get; private set; }
 
-    public string WaitModeLabel { get; }
+    public string WaitModeLabel { get; private set; }
 
-    public string DurationLabel { get; }
+    public string DurationLabel { get; private set; }
 
-    public string MinimumLabel { get; }
+    public string MinimumLabel { get; private set; }
 
-    public string MaximumLabel { get; }
+    public string MaximumLabel { get; private set; }
 
-    public string FailureHeading { get; }
+    public string FailureHeading { get; private set; }
 
-    public string FailureModeLabel { get; }
+    public string FailureModeLabel { get; private set; }
 
-    public string RetryCountLabel { get; }
+    public string RetryCountLabel { get; private set; }
 
-    public string RetryIntervalLabel { get; }
+    public string RetryIntervalLabel { get; private set; }
 
-    public string RetryFinalLabel { get; }
+    public string RetryFinalLabel { get; private set; }
 
-    public string TypePropertiesHeading { get; }
+    public string TypePropertiesHeading { get; private set; }
 
-    public string OperationLabel { get; }
+    public string OperationLabel { get; private set; }
 
-    public string MouseButtonLabel { get; }
+    public string MouseButtonLabel { get; private set; }
 
-    public string ClickCountLabel { get; }
+    public string ClickCountLabel { get; private set; }
 
-    public string WheelDeltaLabel { get; }
+    public string WheelDeltaLabel { get; private set; }
 
-    public string DragDurationLabel { get; }
+    public string DragDurationLabel { get; private set; }
 
-    public string MonitorLabel { get; }
+    public string MonitorLabel { get; private set; }
 
-    public string XLabel { get; }
+    public string XLabel { get; private set; }
 
-    public string YLabel { get; }
+    public string YLabel { get; private set; }
 
-    public string RecordedWidthLabel { get; }
+    public string RecordedWidthLabel { get; private set; }
 
-    public string RecordedHeightLabel { get; }
+    public string RecordedHeightLabel { get; private set; }
 
-    public string DpiXLabel { get; }
+    public string DpiXLabel { get; private set; }
 
-    public string DpiYLabel { get; }
+    public string DpiYLabel { get; private set; }
 
-    public string EndXLabel { get; }
+    public string EndXLabel { get; private set; }
 
-    public string EndYLabel { get; }
+    public string EndYLabel { get; private set; }
 
-    public string KeyLabel { get; }
+    public string KeyLabel { get; private set; }
 
-    public string KeyCapturePrompt { get; }
+    public string KeyCapturePrompt { get; private set; }
 
-    public string UnsupportedKeyMessage { get; }
+    public string UnsupportedKeyMessage { get; private set; }
 
-    public string TextLabel { get; }
+    public string TextLabel { get; private set; }
 
-    public string LoopModeLabel { get; }
+    public string LoopModeLabel { get; private set; }
 
-    public string LoopCountLabel { get; }
+    public string LoopCountLabel { get; private set; }
 
-    public string LoopDurationLabel { get; }
+    public string LoopDurationLabel { get; private set; }
 
-    public string ValidationHeading { get; }
+    public string ValidationHeading { get; private set; }
 
-    public string TargetModeLabel { get; }
+    public string TargetModeLabel { get; private set; }
 
-    public string WindowTargetLabel { get; }
+    public string WindowTargetLabel { get; private set; }
 
-    public string WindowSelectButtonText { get; }
+    public string WindowSelectButtonText { get; private set; }
 
-    public string WindowTitleLabel { get; }
+    public string WindowTitleLabel { get; private set; }
 
-    public string WindowTitleMatchLabel { get; }
+    public string WindowTitleMatchLabel { get; private set; }
 
     public bool HasSelection => SelectedItem is not null;
 
@@ -759,6 +760,145 @@ public sealed class ActionEditorViewModel : ObservableObject
                 yield return child;
             }
         }
+    }
+
+    private void OnCultureChanged()
+    {
+        WindowTitle = Get("EditorWindowTitle");
+        Heading = Get("EditorHeading");
+        Description = Get("EditorDescription");
+        PaletteHeading = Get("EditorPaletteHeading");
+        ActionListHeading = Get("EditorActionListHeading");
+        PropertiesHeading = Get("EditorPropertiesHeading");
+        NoSelectionText = Get("EditorNoSelectionText");
+        DeleteButtonText = Get("EditorDeleteButton");
+        MoveUpButtonText = Get("EditorMoveUpButton");
+        MoveDownButtonText = Get("EditorMoveDownButton");
+        DragHint = Get("EditorDragHint");
+        CommonPropertiesHeading = Get("EditorCommonPropertiesHeading");
+        NameLabel = Get("EditorNameLabel");
+        EnabledLabel = Get("EditorEnabledLabel");
+        BeforeWaitHeading = Get("EditorBeforeWaitHeading");
+        AfterWaitHeading = Get("EditorAfterWaitHeading");
+        WaitModeLabel = Get("EditorWaitModeLabel");
+        DurationLabel = Get("EditorDurationLabel");
+        MinimumLabel = Get("EditorMinimumLabel");
+        MaximumLabel = Get("EditorMaximumLabel");
+        FailureHeading = Get("EditorFailureHeading");
+        FailureModeLabel = Get("EditorFailureModeLabel");
+        RetryCountLabel = Get("EditorRetryCountLabel");
+        RetryIntervalLabel = Get("EditorRetryIntervalLabel");
+        RetryFinalLabel = Get("EditorRetryFinalLabel");
+        TypePropertiesHeading = Get("EditorTypePropertiesHeading");
+        OperationLabel = Get("EditorOperationLabel");
+        MouseButtonLabel = Get("EditorMouseButtonLabel");
+        ClickCountLabel = Get("EditorClickCountLabel");
+        WheelDeltaLabel = Get("EditorWheelDeltaLabel");
+        DragDurationLabel = Get("EditorDragDurationLabel");
+        MonitorLabel = Get("EditorMonitorLabel");
+        XLabel = Get("EditorXLabel");
+        YLabel = Get("EditorYLabel");
+        RecordedWidthLabel = Get("EditorRecordedWidthLabel");
+        RecordedHeightLabel = Get("EditorRecordedHeightLabel");
+        DpiXLabel = Get("EditorDpiXLabel");
+        DpiYLabel = Get("EditorDpiYLabel");
+        EndXLabel = Get("EditorEndXLabel");
+        EndYLabel = Get("EditorEndYLabel");
+        KeyLabel = Get("EditorKeyLabel");
+        KeyCapturePrompt = Get("EditorKeyCapturePrompt");
+        UnsupportedKeyMessage = Get("EditorUnsupportedKeyMessage");
+        TextLabel = Get("EditorTextLabel");
+        LoopModeLabel = Get("EditorLoopModeLabel");
+        LoopCountLabel = Get("EditorLoopCountLabel");
+        LoopDurationLabel = Get("EditorLoopDurationLabel");
+        ValidationHeading = Get("EditorValidationHeading");
+        TargetModeLabel = Get("PresetTargetModeLabel");
+        WindowTargetLabel = Get("PresetWindowTargetLabel");
+        WindowSelectButtonText = Get("PresetWindowSelectButton");
+        WindowTitleLabel = Get("PresetWindowTitleLabel");
+        WindowTitleMatchLabel = Get("PresetWindowTitleMatchLabel");
+
+        Palette =
+        [
+            new(EditorActionKind.Mouse, Get("EditorTypeMouse"), Get("EditorPaletteMouseDescription"), ""),
+            new(EditorActionKind.Keyboard, Get("EditorTypeKeyboard"), Get("EditorPaletteKeyboardDescription"), ""),
+            new(EditorActionKind.TextInput, Get("EditorTypeTextInput"), Get("EditorPaletteTextDescription"), ""),
+            new(EditorActionKind.Delay, Get("EditorTypeDelay"), Get("EditorPaletteDelayDescription"), ""),
+            new(EditorActionKind.Group, Get("EditorTypeGroup"), Get("EditorPaletteGroupDescription"), "")
+        ];
+        MouseOperations = CreateOptions<MouseOperation>("EditorMouseOperation");
+        MouseButtons = CreateOptions<AutomationMouseButton>("EditorMouseButton");
+        KeyboardOperations = CreateOptions<KeyboardOperation>("EditorKeyboardOperation");
+        WaitModes = CreateOptions<WaitMode>("EditorWaitMode");
+        FailureModes = CreateOptions<FailureMode>("EditorFailureMode");
+        RetryFailureBehaviors = CreateOptions<RetryFailureBehavior>("EditorRetryFailure");
+        LoopModes = CreateOptions<LoopMode>("EditorLoopMode");
+        TargetModes = CreateOptions<TargetMode>("PresetTargetMode");
+        WindowTitleMatchModes = CreateOptions<WindowTitleMatchMode>("PresetWindowTitleMatch");
+
+        OnPropertyChanged(nameof(WindowTitle));
+        OnPropertyChanged(nameof(Heading));
+        OnPropertyChanged(nameof(Description));
+        OnPropertyChanged(nameof(PaletteHeading));
+        OnPropertyChanged(nameof(ActionListHeading));
+        OnPropertyChanged(nameof(PropertiesHeading));
+        OnPropertyChanged(nameof(NoSelectionText));
+        OnPropertyChanged(nameof(DeleteButtonText));
+        OnPropertyChanged(nameof(MoveUpButtonText));
+        OnPropertyChanged(nameof(MoveDownButtonText));
+        OnPropertyChanged(nameof(DragHint));
+        OnPropertyChanged(nameof(CommonPropertiesHeading));
+        OnPropertyChanged(nameof(NameLabel));
+        OnPropertyChanged(nameof(EnabledLabel));
+        OnPropertyChanged(nameof(BeforeWaitHeading));
+        OnPropertyChanged(nameof(AfterWaitHeading));
+        OnPropertyChanged(nameof(WaitModeLabel));
+        OnPropertyChanged(nameof(DurationLabel));
+        OnPropertyChanged(nameof(MinimumLabel));
+        OnPropertyChanged(nameof(MaximumLabel));
+        OnPropertyChanged(nameof(FailureHeading));
+        OnPropertyChanged(nameof(FailureModeLabel));
+        OnPropertyChanged(nameof(RetryCountLabel));
+        OnPropertyChanged(nameof(RetryIntervalLabel));
+        OnPropertyChanged(nameof(RetryFinalLabel));
+        OnPropertyChanged(nameof(TypePropertiesHeading));
+        OnPropertyChanged(nameof(OperationLabel));
+        OnPropertyChanged(nameof(MouseButtonLabel));
+        OnPropertyChanged(nameof(ClickCountLabel));
+        OnPropertyChanged(nameof(WheelDeltaLabel));
+        OnPropertyChanged(nameof(DragDurationLabel));
+        OnPropertyChanged(nameof(MonitorLabel));
+        OnPropertyChanged(nameof(XLabel));
+        OnPropertyChanged(nameof(YLabel));
+        OnPropertyChanged(nameof(RecordedWidthLabel));
+        OnPropertyChanged(nameof(RecordedHeightLabel));
+        OnPropertyChanged(nameof(DpiXLabel));
+        OnPropertyChanged(nameof(DpiYLabel));
+        OnPropertyChanged(nameof(EndXLabel));
+        OnPropertyChanged(nameof(EndYLabel));
+        OnPropertyChanged(nameof(KeyLabel));
+        OnPropertyChanged(nameof(KeyCapturePrompt));
+        OnPropertyChanged(nameof(UnsupportedKeyMessage));
+        OnPropertyChanged(nameof(TextLabel));
+        OnPropertyChanged(nameof(LoopModeLabel));
+        OnPropertyChanged(nameof(LoopCountLabel));
+        OnPropertyChanged(nameof(LoopDurationLabel));
+        OnPropertyChanged(nameof(ValidationHeading));
+        OnPropertyChanged(nameof(TargetModeLabel));
+        OnPropertyChanged(nameof(WindowTargetLabel));
+        OnPropertyChanged(nameof(WindowSelectButtonText));
+        OnPropertyChanged(nameof(WindowTitleLabel));
+        OnPropertyChanged(nameof(WindowTitleMatchLabel));
+        OnPropertyChanged(nameof(Palette));
+        OnPropertyChanged(nameof(MouseOperations));
+        OnPropertyChanged(nameof(MouseButtons));
+        OnPropertyChanged(nameof(KeyboardOperations));
+        OnPropertyChanged(nameof(WaitModes));
+        OnPropertyChanged(nameof(FailureModes));
+        OnPropertyChanged(nameof(RetryFailureBehaviors));
+        OnPropertyChanged(nameof(LoopModes));
+        OnPropertyChanged(nameof(TargetModes));
+        OnPropertyChanged(nameof(WindowTitleMatchModes));
     }
 
     private ActionEditorItemViewModel CreateItem(

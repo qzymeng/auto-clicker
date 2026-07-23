@@ -32,7 +32,10 @@ public partial class NewPresetDialog : Window
             _viewModel.PresetName.Trim(),
             string.IsNullOrWhiteSpace(_viewModel.PresetDescription)
                 ? null
-                : _viewModel.PresetDescription.Trim());
+                : _viewModel.PresetDescription.Trim(),
+            string.IsNullOrWhiteSpace(_viewModel.PresetCategory)
+                ? null
+                : _viewModel.PresetCategory.Trim());
         DialogResult = true;
     }
 
@@ -46,6 +49,7 @@ public partial class NewPresetDialog : Window
         private readonly string _nameRequiredMessage;
         private string _presetDescription = string.Empty;
         private string _presetName = string.Empty;
+        private string _presetCategory = string.Empty;
         private string _validationMessage = string.Empty;
 
         public NewPresetDialogViewModel(ILocalizationService localizationService)
@@ -53,6 +57,7 @@ public partial class NewPresetDialog : Window
             DialogTitle = localizationService.GetString("PresetNewDialogTitle");
             NameLabel = localizationService.GetString("PresetNameLabel");
             DescriptionLabel = localizationService.GetString("PresetDescriptionLabel");
+            CategoryLabel = localizationService.GetString("PresetCategoryLabel");
             CreateButtonText = localizationService.GetString("PresetCreateButton");
             CancelButtonText = localizationService.GetString("PresetCancelButton");
             _nameRequiredMessage = localizationService.GetString("PresetNameRequired");
@@ -63,6 +68,8 @@ public partial class NewPresetDialog : Window
         public string NameLabel { get; }
 
         public string DescriptionLabel { get; }
+
+        public string CategoryLabel { get; }
 
         public string CreateButtonText { get; }
 
@@ -78,6 +85,12 @@ public partial class NewPresetDialog : Window
         {
             get => _presetDescription;
             set => SetProperty(ref _presetDescription, value);
+        }
+
+        public string PresetCategory
+        {
+            get => _presetCategory;
+            set => SetProperty(ref _presetCategory, value);
         }
 
         public string ValidationMessage

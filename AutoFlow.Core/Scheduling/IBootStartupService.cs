@@ -7,4 +7,6 @@ public interface IBootStartupService
     void Register();
 
     void Unregister();
+
+    void SetRunAsAdmin(bool runAsAdmin);
 }

@@ -38,7 +38,7 @@ public sealed class MainViewModelTests
             new ResourceLocalizationService("zh-CN"),
             settingsWorkspace: settingsWorkspace);
 
-        viewModel.SelectedNavigationItem = viewModel.NavigationItems[3];
+        viewModel.SelectedNavigationItem = viewModel.NavigationItems[4];
 
         Assert.IsTrue(viewModel.IsSettingsVisible);
         Assert.IsFalse(viewModel.IsOverviewVisible);
@@ -69,5 +69,7 @@ public sealed class MainViewModelTests
         public void Register() { }
 
         public void Unregister() { }
+
+        public void SetRunAsAdmin(bool runAsAdmin) { }
     }
 }

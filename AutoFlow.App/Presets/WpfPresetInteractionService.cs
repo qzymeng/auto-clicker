@@ -127,6 +127,20 @@ public sealed class WpfPresetInteractionService : IPresetInteractionService
             MessageBoxImage.Warning) == MessageBoxResult.Yes;
     }
 
+    public bool ConfirmDeletePreset(string presetName)
+    {
+        var message = string.Format(
+            CultureInfo.CurrentCulture,
+            Get("PresetDeleteConfirmMessageFormat"),
+            presetName);
+        return MessageBox.Show(
+            _owner,
+            message,
+            Get("PresetDeleteConfirmTitle"),
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning) == MessageBoxResult.Yes;
+    }
+
     public void ShowError(string message)
     {
         var dialog = new UserErrorDialog(

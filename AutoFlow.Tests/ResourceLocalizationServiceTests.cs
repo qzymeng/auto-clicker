@@ -20,10 +20,10 @@ public sealed class ResourceLocalizationServiceTests
     [TestMethod]
     public void Constructor_WhenUnsupportedCultureRequested_FallsBackToChinese()
     {
-        var service = new ResourceLocalizationService("en-US");
+        var service = new ResourceLocalizationService("fr-FR");
 
         Assert.IsTrue(service.UsedFallback);
-        Assert.AreEqual("en-US", service.RequestedCultureName);
+        Assert.AreEqual("fr-FR", service.RequestedCultureName);
         Assert.AreEqual("zh-CN", service.CurrentCultureName);
         Assert.AreEqual("首页", service.GetString("HomeTitle"));
     }
@@ -74,5 +74,67 @@ public sealed class ResourceLocalizationServiceTests
         Assert.AreEqual("开始安全预设", viewModel.StartButton);
         Assert.IsFalse(viewModel.IsStepButtonFocusable);
         StringAssert.Contains(viewModel.ExpectedText, "通过");
+    }
+
+    [TestMethod]
+    public void SupportedCultureNames_IncludesEnUs()
+    {
+        var service = new ResourceLocalizationService("zh-CN");
+
+        CollectionAssert.Contains(service.SupportedCultureNames.ToList(), "en-US");
+    }
+
+    [TestMethod]
+    public void SetCulture_WhenValidCulture_ChangesCurrentCultureName()
+    {
+        var service = new ResourceLocalizationService("zh-CN");
+
+        service.SetCulture("en-US");
+
+        Assert.AreEqual("en-US", service.CurrentCultureName);
+        Assert.IsFalse(service.UsedFallback);
+    }
+
+    [TestMethod]
+    public void SetCulture_WhenValidCulture_FiresCultureChangedEvent()
+    {
+        var service = new ResourceLocalizationService("zh-CN");
+        var fired = false;
+        service.CultureChanged += () => fired = true;
+
+        service.SetCulture("en-US");
+
+        Assert.IsTrue(fired);
+    }
+
+    [TestMethod]
+    public void SetCulture_WhenSameCulture_DoesNotFireEvent()
+    {
+        var service = new ResourceLocalizationService("zh-CN");
+        var fired = false;
+        service.CultureChanged += () => fired = true;
+
+        service.SetCulture("zh-CN");
+
+        Assert.IsFalse(fired);
+    }
+
+    [TestMethod]
+    public void SetCulture_AfterSwitch_GetStringReturnsNewLanguage()
+    {
+        var service = new ResourceLocalizationService("zh-CN");
+        Assert.AreEqual("首页", service.GetString("HomeTitle"));
+
+        service.SetCulture("en-US");
+
+        Assert.AreEqual("Home", service.GetString("HomeTitle"));
+    }
+
+    [TestMethod]
+    public void SetCulture_WhenUnsupportedCulture_Throws()
+    {
+        var service = new ResourceLocalizationService("zh-CN");
+
+        Assert.ThrowsExactly<ArgumentException>(() => service.SetCulture("fr-FR"));
     }
 }

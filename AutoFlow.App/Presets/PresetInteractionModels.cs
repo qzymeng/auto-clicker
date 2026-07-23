@@ -2,7 +2,7 @@ using AutoFlow.Core.Automation.Presets;
 
 namespace AutoFlow.App.Presets;
 
-public sealed record NewPresetInput(string Name, string? Description);
+public sealed record NewPresetInput(string Name, string? Description, string? Category = null);
 
 public enum UnsavedChangesChoice
 {
@@ -26,6 +26,8 @@ public interface IPresetInteractionService
     bool ConfirmInfiniteExecutionRisk();
 
     bool ConfirmMonitorNotFound(string monitorName);
+
+    bool ConfirmDeletePreset(string presetName);
 
     void ShowError(string message);
 

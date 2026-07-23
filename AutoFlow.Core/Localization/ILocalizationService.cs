@@ -11,4 +11,8 @@ public interface ILocalizationService
     IReadOnlyList<string> SupportedCultureNames { get; }
 
     string GetString(string resourceKey);
+
+    void SetCulture(string cultureName);
+
+    event Action? CultureChanged;
 }

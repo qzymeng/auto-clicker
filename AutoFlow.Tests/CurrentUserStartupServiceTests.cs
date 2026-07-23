@@ -9,7 +9,7 @@ public sealed class CurrentUserStartupServiceTests
     public void Register_WritesCurrentExecutableWithAutoStartArgument()
     {
         var registry = new FakeStartupRegistry();
-        var service = new CurrentUserStartupService(@"C:\Apps\AutoFlow.App.exe", registry);
+        var service = new CurrentUserStartupService(@"C:\Apps\AutoFlow.App.exe", false, registry);
 
         service.Register();
 
@@ -26,7 +26,7 @@ public sealed class CurrentUserStartupServiceTests
         {
             Value = "\"C:\\Old\\AutoFlow.App.exe\" --autostart"
         };
-        var service = new CurrentUserStartupService(@"C:\Apps\AutoFlow.App.exe", registry);
+        var service = new CurrentUserStartupService(@"C:\Apps\AutoFlow.App.exe", false, registry);
 
         Assert.IsFalse(service.IsRegistered());
     }
@@ -35,7 +35,7 @@ public sealed class CurrentUserStartupServiceTests
     public void Unregister_RemovesStartupValueAndIsIdempotent()
     {
         var registry = new FakeStartupRegistry { Value = "existing" };
-        var service = new CurrentUserStartupService(@"C:\Apps\AutoFlow.App.exe", registry);
+        var service = new CurrentUserStartupService(@"C:\Apps\AutoFlow.App.exe", false, registry);
 
         service.Unregister();
         service.Unregister();

@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Globalization;
 using System.Windows;
+using AutoFlow.App.Settings;
 using AutoFlow.Core.Automation.Presets;
 using AutoFlow.Core.Localization;
 using AutoFlow.Core.Scheduling;
@@ -38,7 +39,11 @@ public partial class ScheduleEditDialog : Window
         }
         else
         {
-            MessageBox.Show(_viewModel.ValidationError, "参数错误", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(
+                _viewModel.ValidationError,
+                _viewModel.ValidationErrorTitle,
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
         }
     }
 
@@ -66,9 +71,36 @@ public partial class ScheduleEditDialog : Window
             Presets = presets;
             IsNew = existing is null;
 
+            Title = existing is not null
+                ? localization.GetString("ScheduleEditTitle")
+                : localization.GetString("ScheduleNewTitle");
+            PresetLabel = localization.GetString("SchedulePresetLabel");
+            KindLabel = localization.GetString("ScheduleKindLabel");
+            TimeLabel = localization.GetString("ScheduleTimeLabel");
+            DaysLabel = localization.GetString("ScheduleDaysLabel");
+            IntervalLabel = localization.GetString("ScheduleIntervalLabel");
+            TargetAtLabel = localization.GetString("ScheduleTargetAtLabel");
+            CancelButtonText = localization.GetString("ScheduleCancelButton");
+            ConfirmButtonText = localization.GetString("ScheduleConfirmButton");
+            ValidationErrorTitle = localization.GetString("ScheduleValidationErrorTitle");
+            DayMonLabel = localization.GetString("ScheduleDayMon");
+            DayTueLabel = localization.GetString("ScheduleDayTue");
+            DayWedLabel = localization.GetString("ScheduleDayWed");
+            DayThuLabel = localization.GetString("ScheduleDayThu");
+            DayFriLabel = localization.GetString("ScheduleDayFri");
+            DaySatLabel = localization.GetString("ScheduleDaySat");
+            DaySunLabel = localization.GetString("ScheduleDaySun");
+
+            KindOptions =
+            [
+                new(ScheduleKind.Once, localization.GetString("ScheduleKindOnce")),
+                new(ScheduleKind.Daily, localization.GetString("ScheduleKindDaily")),
+                new(ScheduleKind.Weekly, localization.GetString("ScheduleKindWeekly")),
+                new(ScheduleKind.Interval, localization.GetString("ScheduleKindInterval"))
+            ];
+
             if (existing is not null)
             {
-                Title = localization.GetString("ScheduleEditTitle");
                 _selectedPreset = presets.FirstOrDefault(p => p.Id == existing.PresetId);
                 _selectedKind = existing.Kind;
                 _hourText = existing.Time.Hour.ToString(CultureInfo.InvariantCulture);
@@ -91,7 +123,6 @@ public partial class ScheduleEditDialog : Window
             }
             else
             {
-                Title = localization.GetString("ScheduleNewTitle");
                 _selectedPreset = presets.FirstOrDefault();
             }
         }
@@ -99,8 +130,25 @@ public partial class ScheduleEditDialog : Window
         public event PropertyChangedEventHandler? PropertyChanged;
 
         public string Title { get; }
+        public string PresetLabel { get; }
+        public string KindLabel { get; }
+        public string TimeLabel { get; }
+        public string DaysLabel { get; }
+        public string IntervalLabel { get; }
+        public string TargetAtLabel { get; }
+        public string CancelButtonText { get; }
+        public string ConfirmButtonText { get; }
+        public string ValidationErrorTitle { get; }
+        public string DayMonLabel { get; }
+        public string DayTueLabel { get; }
+        public string DayWedLabel { get; }
+        public string DayThuLabel { get; }
+        public string DayFriLabel { get; }
+        public string DaySatLabel { get; }
+        public string DaySunLabel { get; }
         public bool IsNew { get; }
         public IReadOnlyList<PresetSummary> Presets { get; }
+        public IReadOnlyList<SettingOption<ScheduleKind>> KindOptions { get; }
         public ScheduleConfiguration? Result { get; private set; }
         public string? ValidationError { get; private set; }
 
@@ -150,7 +198,7 @@ public partial class ScheduleEditDialog : Window
 
             if (_selectedPreset is null)
             {
-                ValidationError = "请选择预设。";
+                ValidationError = _localization.GetString("ScheduleValidationNoPreset");
                 return false;
             }
 
@@ -165,7 +213,7 @@ public partial class ScheduleEditDialog : Window
                 if (!int.TryParse(_hourText, out var hour) || hour < 0 || hour > 23 ||
                     !int.TryParse(_minuteText, out var minute) || minute < 0 || minute > 59)
                 {
-                    ValidationError = "时间格式无效，请输入 HH:mm。";
+                    ValidationError = _localization.GetString("ScheduleValidationInvalidTime");
                     return false;
                 }
 
@@ -185,7 +233,7 @@ public partial class ScheduleEditDialog : Window
 
                 if (days.Count == 0)
                 {
-                    ValidationError = "请至少选择一个星期几。";
+                    ValidationError = _localization.GetString("ScheduleValidationNoDay");
                     return false;
                 }
 
@@ -196,7 +244,7 @@ public partial class ScheduleEditDialog : Window
             {
                 if (!int.TryParse(_intervalMinutesText, out var interval) || interval < 1)
                 {
-                    ValidationError = "间隔必须为正整数（分钟）。";
+                    ValidationError = _localization.GetString("ScheduleValidationInvalidInterval");
                     return false;
                 }
 
@@ -207,14 +255,14 @@ public partial class ScheduleEditDialog : Window
             {
                 if (!DateOnly.TryParse(_targetDateText, CultureInfo.CurrentCulture, out var date))
                 {
-                    ValidationError = "日期格式无效，请输入 yyyy-MM-dd。";
+                    ValidationError = _localization.GetString("ScheduleValidationInvalidDate");
                     return false;
                 }
 
                 if (!int.TryParse(_targetHourText, out var hour) || hour < 0 || hour > 23 ||
                     !int.TryParse(_targetMinuteText, out var minute) || minute < 0 || minute > 59)
                 {
-                    ValidationError = "时间格式无效。";
+                    ValidationError = _localization.GetString("ScheduleValidationInvalidTargetTime");
                     return false;
                 }
 

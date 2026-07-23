@@ -10,6 +10,8 @@ public sealed class AppConfiguration
 
     public CloseBehavior CloseBehavior { get; set; } = CloseBehavior.Exit;
 
+    public bool RunAsAdministrator { get; set; }
+
     public RecordingConfiguration Recording { get; set; } = new();
 
     public LogConfiguration Logs { get; set; } = new();

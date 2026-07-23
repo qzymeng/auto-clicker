@@ -115,6 +115,7 @@ public sealed class JsonPresetRepository : IPresetRepository
                     preset.Id,
                     preset.Name,
                     preset.Description,
+                    preset.Category,
                     preset.CreatedAtUtc,
                     preset.UpdatedAtUtc));
             }
@@ -247,6 +248,17 @@ public sealed class JsonPresetRepository : IPresetRepository
                 Path.GetFullPath(destinationPath),
                 cancellationToken)
             .ConfigureAwait(false);
+    }
+
+    public Task DeleteAsync(Guid presetId, CancellationToken cancellationToken = default)
+    {
+        var path = GetPresetPath(presetId);
+        if (File.Exists(path))
+        {
+            File.Delete(path);
+        }
+
+        return Task.CompletedTask;
     }
 
     private async Task<AutomationPreset> ReadFileAsync(
@@ -405,6 +417,7 @@ public sealed class JsonPresetRepository : IPresetRepository
         yield return new SchemaOneToTwoMigration();
         yield return new SchemaTwoToThreeMigration();
         yield return new SchemaThreeToFourMigration();
+        yield return new SchemaFourToFiveMigration();
     }
 
     private static void EnsureDirectoryIsWritable(string directory)

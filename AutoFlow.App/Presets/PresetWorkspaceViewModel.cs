@@ -5,6 +5,7 @@ using System.IO;
 using System.Windows.Input;
 using AutoFlow.App.Editor;
 using AutoFlow.App.Recording;
+using AutoFlow.App.Settings;
 using AutoFlow.App.ViewModels;
 using AutoFlow.App.WindowTargets;
 using AutoFlow.App.Editor.Visualization;
@@ -40,6 +41,10 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
     private ExecutionSnapshot _executionSnapshot = new(
         null, ExecutionState.Idle, 0, 0, 0, null, TimeSpan.Zero);
     private string _executionNotice = string.Empty;
+    private string _searchText = string.Empty;
+    private PresetSortOption _sortOption = PresetSortOption.NameAsc;
+    private string _selectedCategory = string.Empty;
+    private IReadOnlyList<PresetSummary> _allPresets = Array.Empty<PresetSummary>();
 
     public PresetWorkspaceViewModel(
         IPresetRepository repository,
@@ -78,6 +83,17 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
         NewPresetButtonText = Get("PresetNewButton");
         ImportPresetButtonText = Get("PresetImportButton");
         RunPresetToolTip = Get("PresetRunToolTip");
+        DeletePresetToolTip = Get("PresetDeleteButton");
+        SearchPlaceholder = Get("PresetSearchPlaceholder");
+        SortOptions =
+        [
+            new(PresetSortOption.NameAsc, Get("PresetSortNameAsc")),
+            new(PresetSortOption.NameDesc, Get("PresetSortNameDesc")),
+            new(PresetSortOption.CreatedDesc, Get("PresetSortCreatedDesc")),
+            new(PresetSortOption.CreatedAsc, Get("PresetSortCreatedAsc")),
+            new(PresetSortOption.UpdatedDesc, Get("PresetSortUpdatedDesc")),
+            new(PresetSortOption.UpdatedAsc, Get("PresetSortUpdatedAsc"))
+        ];
         EmptyLibraryText = Get("PresetLibraryEmpty");
         EmptyLibraryTitle = Get("PresetLibraryEmptyTitle");
         BackButtonText = Get("PresetBackButton");
@@ -112,11 +128,52 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
         StepExecutionCommand = new RelayCommand(() => RunExecutionControl(
             () => _executionWorkflowService?.Step()));
         StopExecutionCommand = new AsyncRelayCommand(StopExecutionAsync);
+        localizationService.CultureChanged += OnCultureChanged;
     }
 
     public ObservableCollection<PresetListItemViewModel> Presets { get; } = [];
 
     public ObservableCollection<string> CatalogIssues { get; } = [];
+
+    public string SearchText
+    {
+        get => _searchText;
+        set
+        {
+            if (SetProperty(ref _searchText, value))
+            {
+                ApplyFilterAndSort();
+            }
+        }
+    }
+
+    public PresetSortOption SortOption
+    {
+        get => _sortOption;
+        set
+        {
+            if (SetProperty(ref _sortOption, value))
+            {
+                ApplyFilterAndSort();
+            }
+        }
+    }
+
+    public string SelectedCategory
+    {
+        get => _selectedCategory;
+        set
+        {
+            if (SetProperty(ref _selectedCategory, value))
+            {
+                ApplyFilterAndSort();
+            }
+        }
+    }
+
+    public ObservableCollection<string> AvailableCategories { get; } = [];
+
+    public IReadOnlyList<SettingOption<PresetSortOption>> SortOptions { get; private set; } = [];
 
     public ActionEditorViewModel? Editor
     {
@@ -160,43 +217,47 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
         private set => SetProperty(ref _statusMessage, value);
     }
 
-    public string LibraryHeading { get; }
+    public string LibraryHeading { get; private set; }
 
-    public string LibraryDescription { get; }
+    public string LibraryDescription { get; private set; }
 
-    public string NewPresetButtonText { get; }
+    public string NewPresetButtonText { get; private set; }
 
-    public string ImportPresetButtonText { get; }
+    public string ImportPresetButtonText { get; private set; }
 
-    public string EmptyLibraryText { get; }
+    public string EmptyLibraryText { get; private set; }
 
-    public string EmptyLibraryTitle { get; }
+    public string EmptyLibraryTitle { get; private set; }
 
-    public string RunPresetToolTip { get; }
+    public string RunPresetToolTip { get; private set; }
 
-    public string BackButtonText { get; }
+    public string DeletePresetToolTip { get; private set; }
 
-    public string SaveButtonText { get; }
+    public string SearchPlaceholder { get; private set; }
 
-    public string ExportButtonText { get; }
+    public string BackButtonText { get; private set; }
 
-    public string PresetNameLabel { get; }
+    public string SaveButtonText { get; private set; }
 
-    public string PresetDescriptionLabel { get; }
+    public string ExportButtonText { get; private set; }
 
-    public string UnsavedIndicatorText { get; }
+    public string PresetNameLabel { get; private set; }
 
-    public string RecordButtonText { get; }
+    public string PresetDescriptionLabel { get; private set; }
 
-    public string StartExecutionButtonText { get; }
+    public string UnsavedIndicatorText { get; private set; }
 
-    public string PauseExecutionButtonText { get; }
+    public string RecordButtonText { get; private set; }
 
-    public string ResumeExecutionButtonText { get; }
+    public string StartExecutionButtonText { get; private set; }
 
-    public string StepExecutionButtonText { get; }
+    public string PauseExecutionButtonText { get; private set; }
 
-    public string StopExecutionButtonText { get; }
+    public string ResumeExecutionButtonText { get; private set; }
+
+    public string StepExecutionButtonText { get; private set; }
+
+    public string StopExecutionButtonText { get; private set; }
 
     public bool ShowsExecutionPanel => _executionWorkflowService is not null;
 
@@ -291,18 +352,8 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
         try
         {
             var result = await _repository.ListAsync();
-            Presets.Clear();
-
-            foreach (var preset in result.Presets)
-            {
-                Presets.Add(new PresetListItemViewModel(
-                    preset,
-                    Get("PresetNoDescription"),
-                    Get("PresetUpdatedFormat"),
-                    Get("PresetCreatedFormat"),
-                    CultureInfo.GetCultureInfo(_localizationService.CurrentCultureName),
-                    TimeZoneInfo.Local));
-            }
+            _allPresets = result.Presets;
+            ApplyFilterAndSort();
 
             CatalogIssues.Clear();
 
@@ -323,6 +374,68 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
                 CultureInfo.CurrentCulture,
                 Get("PresetListFailedFormat"),
                 exception.Message));
+        }
+    }
+
+    private void ApplyFilterAndSort()
+    {
+        // Update available categories.
+        var categories = _allPresets
+            .Select(p => p.Category)
+            .Where(c => !string.IsNullOrWhiteSpace(c))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(c => c, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        var allCategoryLabel = Get("PresetCategoryAll");
+        AvailableCategories.Clear();
+        AvailableCategories.Add(allCategoryLabel);
+
+        foreach (var category in categories)
+        {
+            AvailableCategories.Add(category);
+        }
+
+        // Apply filters.
+        var filtered = _allPresets.AsEnumerable();
+
+        if (!string.IsNullOrWhiteSpace(_searchText))
+        {
+            filtered = filtered.Where(p =>
+                p.Name.Contains(_searchText, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (!string.IsNullOrWhiteSpace(_selectedCategory) &&
+            !string.Equals(_selectedCategory, allCategoryLabel, StringComparison.OrdinalIgnoreCase))
+        {
+            filtered = filtered.Where(p =>
+                string.Equals(p.Category, _selectedCategory, StringComparison.OrdinalIgnoreCase));
+        }
+
+        // Apply sort.
+        var sorted = _sortOption switch
+        {
+            PresetSortOption.NameAsc => filtered.OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase),
+            PresetSortOption.NameDesc => filtered.OrderByDescending(p => p.Name, StringComparer.OrdinalIgnoreCase),
+            PresetSortOption.CreatedDesc => filtered.OrderByDescending(p => p.CreatedAtUtc),
+            PresetSortOption.CreatedAsc => filtered.OrderBy(p => p.CreatedAtUtc),
+            PresetSortOption.UpdatedDesc => filtered.OrderByDescending(p => p.UpdatedAtUtc),
+            PresetSortOption.UpdatedAsc => filtered.OrderBy(p => p.UpdatedAtUtc),
+            _ => filtered.OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase)
+        };
+
+        Presets.Clear();
+
+        foreach (var preset in sorted)
+        {
+            Presets.Add(new PresetListItemViewModel(
+                preset,
+                Get("PresetNoDescription"),
+                Get("PresetUpdatedFormat"),
+                Get("PresetCreatedFormat"),
+                CultureInfo.GetCultureInfo(_localizationService.CurrentCultureName),
+                TimeZoneInfo.Local,
+                DeletePresetAsync));
         }
     }
 
@@ -348,6 +461,9 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
             Description = string.IsNullOrWhiteSpace(input.Description)
                 ? null
                 : input.Description.Trim(),
+            Category = string.IsNullOrWhiteSpace(input.Category)
+                ? string.Empty
+                : input.Category.Trim(),
             CreatedAtUtc = now,
             UpdatedAtUtc = now
         };
@@ -609,6 +725,28 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
         }
     }
 
+    private async Task DeletePresetAsync(PresetListItemViewModel item)
+    {
+        if (!_interactionService.ConfirmDeletePreset(item.Name))
+        {
+            return;
+        }
+
+        try
+        {
+            await _repository.DeleteAsync(item.Summary.Id);
+            Presets.Remove(item);
+            StatusMessage = Get("PresetDeletedStatus");
+        }
+        catch (Exception exception)
+        {
+            _interactionService.ShowError(string.Format(
+                CultureInfo.CurrentCulture,
+                Get("PresetDeleteFailedFormat"),
+                exception.Message));
+        }
+    }
+
     private async Task ExecutePresetAsync(AutomationPreset preset, bool isUnsavedVersion)
     {
         if (_executionWorkflowService is null || IsExecutionActive)
@@ -769,6 +907,68 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
         {
             OnPropertyChanged(nameof(IsEditorDirty));
         }
+    }
+
+    private void OnCultureChanged()
+    {
+        LibraryHeading = Get("PresetLibraryHeading");
+        LibraryDescription = Get("PresetLibraryDescription");
+        NewPresetButtonText = Get("PresetNewButton");
+        ImportPresetButtonText = Get("PresetImportButton");
+        RunPresetToolTip = Get("PresetRunToolTip");
+        DeletePresetToolTip = Get("PresetDeleteButton");
+        SearchPlaceholder = Get("PresetSearchPlaceholder");
+        EmptyLibraryText = Get("PresetLibraryEmpty");
+        EmptyLibraryTitle = Get("PresetLibraryEmptyTitle");
+        BackButtonText = Get("PresetBackButton");
+        SaveButtonText = Get("PresetSaveButton");
+        ExportButtonText = Get("PresetExportButton");
+        PresetNameLabel = Get("PresetNameLabel");
+        PresetDescriptionLabel = Get("PresetDescriptionLabel");
+        UnsavedIndicatorText = Get("PresetUnsavedIndicator");
+        RecordButtonText = Get("RecordingStartButton");
+        StartExecutionButtonText = Get("ExecutionStartButton");
+        PauseExecutionButtonText = Get("ExecutionPauseButton");
+        ResumeExecutionButtonText = Get("ExecutionResumeButton");
+        StepExecutionButtonText = Get("ExecutionStepButton");
+        StopExecutionButtonText = Get("ExecutionStopButton");
+        SortOptions =
+        [
+            new(PresetSortOption.NameAsc, Get("PresetSortNameAsc")),
+            new(PresetSortOption.NameDesc, Get("PresetSortNameDesc")),
+            new(PresetSortOption.CreatedDesc, Get("PresetSortCreatedDesc")),
+            new(PresetSortOption.CreatedAsc, Get("PresetSortCreatedAsc")),
+            new(PresetSortOption.UpdatedDesc, Get("PresetSortUpdatedDesc")),
+            new(PresetSortOption.UpdatedAsc, Get("PresetSortUpdatedAsc"))
+        ];
+
+        OnPropertyChanged(nameof(LibraryHeading));
+        OnPropertyChanged(nameof(LibraryDescription));
+        OnPropertyChanged(nameof(NewPresetButtonText));
+        OnPropertyChanged(nameof(ImportPresetButtonText));
+        OnPropertyChanged(nameof(RunPresetToolTip));
+        OnPropertyChanged(nameof(DeletePresetToolTip));
+        OnPropertyChanged(nameof(SearchPlaceholder));
+        OnPropertyChanged(nameof(EmptyLibraryText));
+        OnPropertyChanged(nameof(EmptyLibraryTitle));
+        OnPropertyChanged(nameof(BackButtonText));
+        OnPropertyChanged(nameof(SaveButtonText));
+        OnPropertyChanged(nameof(ExportButtonText));
+        OnPropertyChanged(nameof(PresetNameLabel));
+        OnPropertyChanged(nameof(PresetDescriptionLabel));
+        OnPropertyChanged(nameof(UnsavedIndicatorText));
+        OnPropertyChanged(nameof(RecordButtonText));
+        OnPropertyChanged(nameof(StartExecutionButtonText));
+        OnPropertyChanged(nameof(PauseExecutionButtonText));
+        OnPropertyChanged(nameof(ResumeExecutionButtonText));
+        OnPropertyChanged(nameof(StepExecutionButtonText));
+        OnPropertyChanged(nameof(StopExecutionButtonText));
+        OnPropertyChanged(nameof(SortOptions));
+        OnPropertyChanged(nameof(ExecutionStateText));
+        OnPropertyChanged(nameof(ExecutionProgressText));
+        OnPropertyChanged(nameof(ExecutionActionText));
+        OnPropertyChanged(nameof(ExecutionLoopText));
+        OnPropertyChanged(nameof(TaskStatusText));
     }
 
     private void NotifyCatalogChanged()

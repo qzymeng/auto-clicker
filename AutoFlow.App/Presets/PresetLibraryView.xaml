@@ -152,6 +152,26 @@
                 </StackPanel>
             </Border>
 
+            <Grid Margin="0,0,0,12"
+                  Visibility="{Binding HasPresets, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox Grid.Column="0" Padding="9,6" MaxWidth="300" HorizontalAlignment="Left"
+                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                         Tag="{Binding DataContext.SearchPlaceholder, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+                <ComboBox Grid.Column="1" Margin="12,0,0,0" Width="160"
+                          ItemsSource="{Binding AvailableCategories}"
+                          SelectedItem="{Binding SelectedCategory}" />
+                <ComboBox Grid.Column="2" Margin="12,0,0,0" Width="180"
+                          ItemsSource="{Binding SortOptions}"
+                          DisplayMemberPath="Label"
+                          SelectedValuePath="Value"
+                          SelectedValue="{Binding SortOption}" />
+            </Grid>
+
             <ItemsControl ItemsSource="{Binding Presets}"
                           Visibility="{Binding HasPresets, Converter={StaticResource BooleanToVisibilityConverter}}">
                 <ItemsControl.ItemTemplate>
@@ -238,6 +258,27 @@
                                                        FontFamily="Segoe Fluent Icons"
                                                        Foreground="{StaticResource AccentBrush}"
                                                        Text="&#xE768;" />
+                                        </Border>
+                                    </Button>
+                                    <Button Width="32"
+                                            Height="32"
+                                            Margin="6,0,0,0"
+                                            Padding="0"
+                                            BorderThickness="0"
+                                            Background="Transparent"
+                                            Cursor="Hand"
+                                            FocusVisualStyle="{x:Null}"
+                                            ToolTip="{Binding DataContext.DeletePresetToolTip, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                            Command="{Binding DeleteCommand}">
+                                        <Border Width="32"
+                                                Height="32"
+                                                Background="#FDECEC"
+                                                CornerRadius="16">
+                                            <TextBlock HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center"
+                                                       FontFamily="Segoe Fluent Icons"
+                                                       Foreground="#A4262C"
+                                                       Text="&#xE74D;" />
                                         </Border>
                                     </Button>
                                 </StackPanel>

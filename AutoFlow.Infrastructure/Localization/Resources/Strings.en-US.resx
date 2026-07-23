@@ -1,0 +1,508 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppSubtitle" xml:space="preserve">
+    <value>Desktop Automation Tool</value>
+  </data>
+  <data name="HomeTitle" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="HomeDescription" xml:space="preserve">
+    <value>View AutoFlow development status and common entry points.</value>
+  </data>
+  <data name="PresetsTitle" xml:space="preserve">
+    <value>Presets</value>
+  </data>
+  <data name="PresetsDescription" xml:space="preserve">
+    <value>Manage, create, and import automation presets. This feature will be implemented in subsequent steps.</value>
+  </data>
+  <data name="SchedulesTitle" xml:space="preserve">
+    <value>Schedules</value>
+  </data>
+  <data name="SchedulesDescription" xml:space="preserve">
+    <value>Schedule presets to run automatically at specified times.</value>
+  </data>
+  <data name="SchedulePageHeading" xml:space="preserve"><value>Schedules</value></data>
+  <data name="SchedulePageDescription" xml:space="preserve"><value>Set presets to run automatically daily, weekly, on specific dates, or at fixed intervals.</value></data>
+  <data name="ScheduleNewButton" xml:space="preserve"><value>New Schedule</value></data>
+  <data name="ScheduleNewTitle" xml:space="preserve"><value>New Schedule</value></data>
+  <data name="ScheduleEditTitle" xml:space="preserve"><value>Edit Schedule</value></data>
+  <data name="ScheduleEmptyTitle" xml:space="preserve"><value>No Schedules</value></data>
+  <data name="ScheduleEmptyText" xml:space="preserve"><value>Click "New Schedule" to schedule presets to run automatically at specified times.</value></data>
+  <data name="ScheduleLastExecutionNone" xml:space="preserve"><value>Last execution: no records</value></data>
+  <data name="ScheduleLastExecutionFormat" xml:space="preserve"><value>Last execution: {0} · {1}</value></data>
+  <data name="ScheduleLastSuccessNone" xml:space="preserve"><value>Last success: -</value></data>
+  <data name="ScheduleLastSuccessFormat" xml:space="preserve"><value>Last success: {0}</value></data>
+  <data name="ScheduleResultExecuted" xml:space="preserve"><value>Success</value></data>
+  <data name="ScheduleResultSkipped" xml:space="preserve"><value>Skipped</value></data>
+  <data name="ScheduleResultFailed" xml:space="preserve"><value>Failed</value></data>
+  <data name="ScheduleResultPending" xml:space="preserve"><value>Processing or incomplete</value></data>
+  <data name="ScheduleDeleteConfirmTitle" xml:space="preserve"><value>Confirm Delete Schedule</value></data>
+  <data name="ScheduleDeleteConfirmMessageFormat" xml:space="preserve"><value>Are you sure you want to delete the schedule for "{0}"? This action cannot be undone.</value></data>
+  <data name="SchedulePresetLabel" xml:space="preserve"><value>Preset:</value></data>
+  <data name="ScheduleKindLabel" xml:space="preserve"><value>Schedule Type:</value></data>
+  <data name="ScheduleKindOnce" xml:space="preserve"><value>Once</value></data>
+  <data name="ScheduleKindDaily" xml:space="preserve"><value>Daily</value></data>
+  <data name="ScheduleKindWeekly" xml:space="preserve"><value>Weekly</value></data>
+  <data name="ScheduleKindInterval" xml:space="preserve"><value>Fixed Interval</value></data>
+  <data name="ScheduleTimeLabel" xml:space="preserve"><value>Execution Time:</value></data>
+  <data name="ScheduleDaysLabel" xml:space="preserve"><value>Days of Week:</value></data>
+  <data name="ScheduleDayMon" xml:space="preserve"><value>Mon</value></data>
+  <data name="ScheduleDayTue" xml:space="preserve"><value>Tue</value></data>
+  <data name="ScheduleDayWed" xml:space="preserve"><value>Wed</value></data>
+  <data name="ScheduleDayThu" xml:space="preserve"><value>Thu</value></data>
+  <data name="ScheduleDayFri" xml:space="preserve"><value>Fri</value></data>
+  <data name="ScheduleDaySat" xml:space="preserve"><value>Sat</value></data>
+  <data name="ScheduleDaySun" xml:space="preserve"><value>Sun</value></data>
+  <data name="ScheduleIntervalLabel" xml:space="preserve"><value>Interval (minutes):</value></data>
+  <data name="ScheduleTargetAtLabel" xml:space="preserve"><value>Target Date/Time:</value></data>
+  <data name="ScheduleCancelButton" xml:space="preserve"><value>Cancel</value></data>
+  <data name="ScheduleConfirmButton" xml:space="preserve"><value>OK</value></data>
+  <data name="ScheduleValidationErrorTitle" xml:space="preserve"><value>Validation Error</value></data>
+  <data name="ScheduleValidationNoPreset" xml:space="preserve"><value>Please select a preset.</value></data>
+  <data name="ScheduleValidationInvalidTime" xml:space="preserve"><value>Invalid time format. Please enter HH:mm.</value></data>
+  <data name="ScheduleValidationNoDay" xml:space="preserve"><value>Please select at least one day of the week.</value></data>
+  <data name="ScheduleValidationInvalidInterval" xml:space="preserve"><value>Interval must be a positive integer (minutes).</value></data>
+  <data name="ScheduleValidationInvalidDate" xml:space="preserve"><value>Invalid date format. Please enter yyyy-MM-dd.</value></data>
+  <data name="ScheduleValidationInvalidTargetTime" xml:space="preserve"><value>Invalid time format.</value></data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="SettingsDescription" xml:space="preserve">
+    <value>Adjust recording, logging, close behavior, and startup options.</value>
+  </data>
+  <data name="SettingsPageHeading" xml:space="preserve"><value>Settings</value></data>
+  <data name="SettingsPageDescription" xml:space="preserve"><value>Manage AutoFlow common behaviors. Close behavior takes effect immediately after saving; recording and log settings apply to subsequent tasks.</value></data>
+  <data name="SettingsGeneralSectionTitle" xml:space="preserve"><value>General</value></data>
+  <data name="SettingsLanguageLabel" xml:space="preserve"><value>Language</value></data>
+  <data name="SettingsRecordingSectionTitle" xml:space="preserve"><value>Recording</value></data>
+  <data name="SettingsLogsSectionTitle" xml:space="preserve"><value>Logs &amp; Screenshots</value></data>
+  <data name="SettingsStartupSectionTitle" xml:space="preserve"><value>Startup</value></data>
+  <data name="SettingsHotKeysSectionTitle" xml:space="preserve"><value>Global Hotkeys</value></data>
+  <data name="SettingsHotKeysDescription" xml:space="preserve"><value>Click the input field and press a key combination; Backspace or Delete to clear. At least one modifier key is required.</value></data>
+  <data name="SettingsHotKeysReset" xml:space="preserve"><value>Reset to Default Hotkeys</value></data>
+  <data name="HotKeyCommandStartTask" xml:space="preserve"><value>Start Task</value></data>
+  <data name="HotKeyCommandPauseTask" xml:space="preserve"><value>Pause Task</value></data>
+  <data name="HotKeyCommandResumeTask" xml:space="preserve"><value>Resume Task</value></data>
+  <data name="HotKeyCommandStopTask" xml:space="preserve"><value>Stop Task</value></data>
+  <data name="HotKeyCommandStartRecording" xml:space="preserve"><value>Start Recording</value></data>
+  <data name="HotKeyCommandStopRecording" xml:space="preserve"><value>Stop Recording</value></data>
+  <data name="HotKeyCommandConfirmCoordinate" xml:space="preserve"><value>Confirm Coordinate</value></data>
+  <data name="HotKeyNoCurrentPreset" xml:space="preserve"><value>Please open a preset first before using the "Start Task" hotkey.</value></data>
+  <data name="SettingsCloseBehaviorLabel" xml:space="preserve"><value>When closing the main window</value></data>
+  <data name="SettingsCloseExit" xml:space="preserve"><value>Exit application</value></data>
+  <data name="SettingsCloseToTray" xml:space="preserve"><value>Minimize to system tray</value></data>
+  <data name="SettingsCountdownLabel" xml:space="preserve"><value>Recording countdown (0-10 seconds)</value></data>
+  <data name="SettingsRecordingModeLabel" xml:space="preserve"><value>Default recording mode</value></data>
+  <data name="SettingsRecordingPrecisionLabel" xml:space="preserve"><value>Default recording precision</value></data>
+  <data name="SettingsPrecisionHigh" xml:space="preserve"><value>High</value></data>
+  <data name="SettingsPrecisionStandard" xml:space="preserve"><value>Standard</value></data>
+  <data name="SettingsPrecisionLow" xml:space="preserve"><value>Low</value></data>
+  <data name="SettingsRetentionDaysLabel" xml:space="preserve"><value>Log retention days (1-3650)</value></data>
+  <data name="SettingsMaximumScreenshotsLabel" xml:space="preserve"><value>Max failure screenshots per preset (1-10000)</value></data>
+  <data name="SettingsStartupLabel" xml:space="preserve"><value>Start AutoFlow on user login</value></data>
+  <data name="SettingsStartupDescription" xml:space="preserve"><value>Automatically start AutoFlow on user login and keep scheduled tasks running in the tray.</value></data>
+  <data name="SettingsAdminStartupLabel" xml:space="preserve"><value>Run as Administrator</value></data>
+  <data name="SettingsAdminStartupDescription" xml:space="preserve"><value>Start AutoFlow with administrator privileges to control high-privilege target windows. Requires UAC confirmation.</value></data>
+  <data name="SettingsRestartPromptTitle" xml:space="preserve"><value>Restart Required</value></data>
+  <data name="SettingsRestartPromptMessage" xml:space="preserve"><value>Some settings require a restart to take effect. Restart now?</value></data>
+  <data name="SettingsSaveButton" xml:space="preserve"><value>Save Settings</value></data>
+  <data name="SettingsSavedMessage" xml:space="preserve"><value>Settings saved.</value></data>
+  <data name="SettingsInvalidRangeMessage" xml:space="preserve"><value>Settings value out of allowed range, please check and retry.</value></data>
+  <data name="TrayOpen" xml:space="preserve"><value>Open Main Window</value></data>
+  <data name="TrayPause" xml:space="preserve"><value>Pause Task</value></data>
+  <data name="TrayResume" xml:space="preserve"><value>Resume Task</value></data>
+  <data name="TrayStop" xml:space="preserve"><value>Stop Task</value></data>
+  <data name="TrayExit" xml:space="preserve"><value>Exit</value></data>
+  <data name="TrayNotificationTitle" xml:space="preserve"><value>AutoFlow is still running</value></data>
+  <data name="TrayNotificationText" xml:space="preserve"><value>The main window has been hidden to the system tray. Scheduled tasks will continue to run.</value></data>
+  <data name="FoundationReadyTitle" xml:space="preserve">
+    <value>Foundation Ready</value>
+  </data>
+  <data name="FoundationReadyDescription" xml:space="preserve">
+    <value>This version verifies the main window, light visual foundation, and MVVM navigation. Specific features will be opened after manual acceptance.</value>
+  </data>
+  <data name="DevelopmentStatus" xml:space="preserve">
+    <value>In Development</value>
+  </data>
+  <data name="NewPresetButton" xml:space="preserve">
+    <value>New Preset</value>
+  </data>
+  <data name="ImportPresetButton" xml:space="preserve">
+    <value>Import Preset</value>
+  </data>
+  <data name="PendingFeatureTooltip" xml:space="preserve">
+    <value>Will be implemented in subsequent feature slices</value>
+  </data>
+  <data name="TaskStatusIdle" xml:space="preserve">
+    <value>Current task: no task running</value>
+  </data>
+  <data name="StartupFailureTitle" xml:space="preserve">
+    <value>AutoFlow Startup Failed</value>
+  </data>
+  <data name="StartupFailureMessage" xml:space="preserve">
+    <value>AutoFlow initialization failed, unable to read or create local data. Please check program directory permissions and retry.</value>
+  </data>
+  <data name="InputTestWindowTitle" xml:space="preserve"><value>AutoFlow Input Injection Test</value></data>
+  <data name="InputTestHeading" xml:space="preserve"><value>Keyboard &amp; Mouse Input Safety Test</value></data>
+  <data name="InputTestWarning" xml:space="preserve"><value>This window will call Windows SendInput for real. Tests only target buttons and text boxes in this window; do not move or cover the window during countdown.</value></data>
+  <data name="MouseTestHeading" xml:space="preserve"><value>Mouse Move &amp; Left Click Test</value></data>
+  <data name="MouseTestDescription" xml:space="preserve"><value>After starting, waits 2 seconds, then moves the mouse to the target on the right and automatically injects a left click.</value></data>
+  <data name="RunMouseTestButton" xml:space="preserve"><value>Run Mouse Test</value></data>
+  <data name="MouseTargetButton" xml:space="preserve"><value>Safe Click Target</value></data>
+  <data name="MouseTestIdle" xml:space="preserve"><value>Mouse test not yet run.</value></data>
+  <data name="MouseTestCountdownFormat" xml:space="preserve"><value>Injecting mouse input in {0} seconds…</value></data>
+  <data name="MouseTestCompleted" xml:space="preserve"><value>Passed: mouse moved, target button received injected click.</value></data>
+  <data name="MouseTestFailedFormat" xml:space="preserve"><value>Failed: {0}</value></data>
+  <data name="MouseClickCountFormat" xml:space="preserve"><value>Target received clicks: {0}</value></data>
+  <data name="MouseTargetNotClickedError" xml:space="preserve"><value>Target button did not receive injected click.</value></data>
+  <data name="KeyboardTestHeading" xml:space="preserve"><value>Left/Right Shift &amp; Keyboard Sequence Test</value></data>
+  <data name="KeyboardTestDescription" xml:space="preserve"><value>Please turn off Caps Lock and switch to English input mode. The test will focus the text box below, then inject Left Shift + A and Right Shift + B in sequence.</value></data>
+  <data name="RunKeyboardTestButton" xml:space="preserve"><value>Run Keyboard Test</value></data>
+  <data name="KeyboardTestPlaceholder" xml:space="preserve"><value>Expected text: AB</value></data>
+  <data name="KeyboardTestIdle" xml:space="preserve"><value>Keyboard test not yet run.</value></data>
+  <data name="KeyboardTestCompletedFormat" xml:space="preserve"><value>Test complete, text box actual content: {0}</value></data>
+  <data name="KeyboardTestFailedFormat" xml:space="preserve"><value>Failed: {0}</value></data>
+  <data name="ExecutionTestWindowTitle" xml:space="preserve"><value>AutoFlow Execution Engine Test</value></data>
+  <data name="ExecutionTestHeading" xml:space="preserve"><value>Execution Engine Safety Diagnostics</value></data>
+  <data name="ExecutionTestWarning" xml:space="preserve"><value>This window will inject real mouse and text input through the execution engine. All targets are limited to this window; do not move, cover, or minimize the window during execution.</value></data>
+  <data name="ExecutionTestInstructions" xml:space="preserve"><value>"Start" will click the left target, focus the right text box, input Chinese text, and wait in sequence. "Start Paused" can be used with "Step" to execute actions one by one; pause, resume, and stop can be used during execution.</value></data>
+  <data name="ExecutionTestStartButton" xml:space="preserve"><value>Start Safe Preset</value></data>
+  <data name="ExecutionTestStartPausedButton" xml:space="preserve"><value>Start in Paused State</value></data>
+  <data name="ExecutionTestPauseButton" xml:space="preserve"><value>Pause</value></data>
+  <data name="ExecutionTestResumeButton" xml:space="preserve"><value>Resume</value></data>
+  <data name="ExecutionTestStepButton" xml:space="preserve"><value>Step</value></data>
+  <data name="ExecutionTestStopButton" xml:space="preserve"><value>Stop</value></data>
+  <data name="ExecutionTestMouseTargetButton" xml:space="preserve"><value>Execution Engine Click Target</value></data>
+  <data name="ExecutionTestTextTargetHeading" xml:space="preserve"><value>Execution Engine Text Target</value></data>
+  <data name="ExecutionTestInjectedText" xml:space="preserve"><value>AutoFlow Execution Test&#xD;&#xA;Passed</value></data>
+  <data name="ExecutionTestExpectedTextFormat" xml:space="preserve"><value>Expected text: {0}</value></data>
+  <data name="ExecutionTestClickCountFormat" xml:space="preserve"><value>Target received clicks: {0}</value></data>
+  <data name="ExecutionTestStateFormat" xml:space="preserve"><value>Current state: {0}</value></data>
+  <data name="ExecutionTestProgressFormat" xml:space="preserve"><value>Progress: {0}/{1}; Current action: {2}</value></data>
+  <data name="ExecutionTestResultIdle" xml:space="preserve"><value>Execution test not yet run.</value></data>
+  <data name="ExecutionTestResultRunning" xml:space="preserve"><value>Execution test started.</value></data>
+  <data name="ExecutionTestResultStopped" xml:space="preserve"><value>Stopped: engine has responded to cancellation and completed cleanup.</value></data>
+  <data name="ExecutionTestResultSucceeded" xml:space="preserve"><value>Passed: target received click, Unicode text correct, task completed normally.</value></data>
+  <data name="ExecutionTestResultMismatchFormat" xml:space="preserve"><value>Execution complete but results don't match. Actual text: {0}; click count: {1}.</value></data>
+  <data name="ExecutionTestResultFailedFormat" xml:space="preserve"><value>Execution failed: {0}</value></data>
+  <data name="ExecutionTestControlErrorFormat" xml:space="preserve"><value>Control operation invalid or failed: {0}</value></data>
+  <data name="ExecutionTestPresetName" xml:space="preserve"><value>Safe Execution Diagnostics Preset</value></data>
+  <data name="ExecutionTestClickActionName" xml:space="preserve"><value>Click Safe Target</value></data>
+  <data name="ExecutionTestFocusActionName" xml:space="preserve"><value>Focus Diagnostics Text Box</value></data>
+  <data name="ExecutionTestTextActionName" xml:space="preserve"><value>Input Diagnostics Text</value></data>
+  <data name="ExecutionTestDelayActionName" xml:space="preserve"><value>Wait Before Completion</value></data>
+  <data name="ExecutionStateIdle" xml:space="preserve"><value>Idle</value></data>
+  <data name="ExecutionStateStarting" xml:space="preserve"><value>Starting</value></data>
+  <data name="ExecutionStateRunning" xml:space="preserve"><value>Running</value></data>
+  <data name="ExecutionStatePaused" xml:space="preserve"><value>Paused</value></data>
+  <data name="ExecutionStateWaitingForTarget" xml:space="preserve"><value>Waiting for Target</value></data>
+  <data name="ExecutionStateStopping" xml:space="preserve"><value>Stopping</value></data>
+  <data name="ExecutionStateCompleted" xml:space="preserve"><value>Completed</value></data>
+  <data name="ExecutionStateFailed" xml:space="preserve"><value>Failed</value></data>
+  <data name="ExecutionStartButton" xml:space="preserve"><value>Start</value></data>
+  <data name="ExecutionPauseButton" xml:space="preserve"><value>Pause</value></data>
+  <data name="ExecutionResumeButton" xml:space="preserve"><value>Resume</value></data>
+  <data name="ExecutionStepButton" xml:space="preserve"><value>Step</value></data>
+  <data name="ExecutionStopButton" xml:space="preserve"><value>Stop</value></data>
+  <data name="ExecutionStateDisplayFormat" xml:space="preserve"><value>State: {0}</value></data>
+  <data name="ExecutionProgressFormat" xml:space="preserve"><value>Progress: {0} / {1}</value></data>
+  <data name="ExecutionCurrentActionFormat" xml:space="preserve"><value>Action: {0}</value></data>
+  <data name="ExecutionNoCurrentAction" xml:space="preserve"><value>—</value></data>
+  <data name="ExecutionLoopFormat" xml:space="preserve"><value>Loop: iteration {0}</value></data>
+  <data name="ExecutionElapsedFormat" xml:space="preserve"><value>Elapsed: {0}</value></data>
+  <data name="ExecutionUnsavedVersionNotice" xml:space="preserve"><value>Executing current unsaved version.</value></data>
+  <data name="ExecutionCompletedNotice" xml:space="preserve"><value>Task execution completed.</value></data>
+  <data name="ExecutionStoppedNotice" xml:space="preserve"><value>Task stopped.</value></data>
+  <data name="ExecutionFailedNoticeFormat" xml:space="preserve"><value>Task execution failed: {0}</value></data>
+  <data name="ExecutionMonitorNotFoundFormat" xml:space="preserve"><value>Monitor '{0}' from recording is no longer available. Please reselect action positions before executing.</value></data>
+  <data name="ExecutionMonitorNotFoundTitle" xml:space="preserve"><value>Monitor Unavailable</value></data>
+  <data name="ScheduleConflictTitle" xml:space="preserve"><value>Schedule Conflict</value></data>
+  <data name="ScheduleConflictMessage" xml:space="preserve"><value>Schedule "{0}" is due, but a task is currently running. Stop the current task and execute the scheduled one?</value></data>
+  <data name="ExecutionMonitorNotFoundConfirmFormat" xml:space="preserve"><value>Monitor '{0}' from recording is unavailable. Continue execution anyway?</value></data>
+  <data name="ExecutionInfiniteRiskTitle" xml:space="preserve"><value>Confirm Infinite Loop Risk</value></data>
+  <data name="ExecutionInfiniteRiskMessage" xml:space="preserve"><value>There are unreachable actions after an infinite loop group. Start execution anyway?</value></data>
+  <data name="TaskStatusExecutionFormat" xml:space="preserve"><value>Current task: {0} · {1}</value></data>
+  <data name="ExecutionFloatingHeading" xml:space="preserve"><value>AutoFlow is executing</value></data>
+  <data name="EditorWindowTitle" xml:space="preserve"><value>AutoFlow Action Editor Test</value></data>
+  <data name="EditorHeading" xml:space="preserve"><value>Action Editor</value></data>
+  <data name="EditorDescription" xml:space="preserve"><value>Add, sort, and modify actions in an in-memory preset. This test window does not save files or execute keyboard/mouse input.</value></data>
+  <data name="EditorPaletteHeading" xml:space="preserve"><value>Add Action</value></data>
+  <data name="EditorActionListHeading" xml:space="preserve"><value>Action List</value></data>
+  <data name="EditorPropertiesHeading" xml:space="preserve"><value>Action Properties</value></data>
+  <data name="EditorNoSelectionText" xml:space="preserve"><value>Select an action to edit its properties here.</value></data>
+  <data name="EditorDeleteButton" xml:space="preserve"><value>Delete</value></data>
+  <data name="EditorMoveUpButton" xml:space="preserve"><value>Move Up</value></data>
+  <data name="EditorMoveDownButton" xml:space="preserve"><value>Move Down</value></data>
+  <data name="EditorDragHint" xml:space="preserve"><value>Drag to a group to drop in; drag to an action to insert before it; drag to empty list area to move to end of root list.</value></data>
+  <data name="EditorCommonPropertiesHeading" xml:space="preserve"><value>Common Properties</value></data>
+  <data name="EditorNameLabel" xml:space="preserve"><value>Name</value></data>
+  <data name="EditorEnabledLabel" xml:space="preserve"><value>Enable this action</value></data>
+  <data name="EditorBeforeWaitHeading" xml:space="preserve"><value>Pre-execution Wait</value></data>
+  <data name="EditorAfterWaitHeading" xml:space="preserve"><value>Post-execution Wait</value></data>
+  <data name="EditorWaitModeLabel" xml:space="preserve"><value>Wait Mode</value></data>
+  <data name="EditorDurationLabel" xml:space="preserve"><value>Duration (ms)</value></data>
+  <data name="EditorMinimumLabel" xml:space="preserve"><value>Minimum (ms)</value></data>
+  <data name="EditorMaximumLabel" xml:space="preserve"><value>Maximum (ms)</value></data>
+  <data name="EditorFailureHeading" xml:space="preserve"><value>Failure Handling</value></data>
+  <data name="EditorFailureModeLabel" xml:space="preserve"><value>Handling Mode</value></data>
+  <data name="EditorRetryCountLabel" xml:space="preserve"><value>Max Retry Count</value></data>
+  <data name="EditorRetryIntervalLabel" xml:space="preserve"><value>Retry Interval (ms)</value></data>
+  <data name="EditorRetryFinalLabel" xml:space="preserve"><value>After All Retries Fail</value></data>
+  <data name="EditorTypePropertiesHeading" xml:space="preserve"><value>Type Properties</value></data>
+  <data name="EditorTypeMouse" xml:space="preserve"><value>Mouse Action</value></data>
+  <data name="EditorTypeKeyboard" xml:space="preserve"><value>Keyboard Action</value></data>
+  <data name="EditorTypeTextInput" xml:space="preserve"><value>Text Input</value></data>
+  <data name="EditorTypeDelay" xml:space="preserve"><value>Wait Action</value></data>
+  <data name="EditorTypeGroup" xml:space="preserve"><value>Action Group</value></data>
+  <data name="EditorPaletteMouseDescription" xml:space="preserve"><value>Move, click, drag, or scroll</value></data>
+  <data name="EditorPaletteKeyboardDescription" xml:space="preserve"><value>Press or release specified keys</value></data>
+  <data name="EditorPaletteTextDescription" xml:space="preserve"><value>Input Chinese, English, or multi-line text</value></data>
+  <data name="EditorPaletteDelayDescription" xml:space="preserve"><value>Wait for specified milliseconds</value></data>
+  <data name="EditorPaletteGroupDescription" xml:space="preserve"><value>Organize and loop a group of actions</value></data>
+  <data name="EditorDefaultMouseActionName" xml:space="preserve"><value>Mouse Action</value></data>
+  <data name="EditorDefaultKeyboardActionName" xml:space="preserve"><value>Keyboard Action</value></data>
+  <data name="EditorDefaultTextActionName" xml:space="preserve"><value>Text Input</value></data>
+  <data name="EditorDefaultDelayActionName" xml:space="preserve"><value>Wait</value></data>
+  <data name="EditorDefaultGroupName" xml:space="preserve"><value>Action Group</value></data>
+  <data name="EditorDefaultTextContent" xml:space="preserve"><value>Sample text</value></data>
+  <data name="EditorValidationValid" xml:space="preserve"><value>Current preset configuration is valid</value></data>
+  <data name="EditorValidationIssueCountFormat" xml:space="preserve"><value>Found {0} configuration issue(s)</value></data>
+  <data name="EditorMouseOperationMove" xml:space="preserve"><value>Move</value></data>
+  <data name="EditorMouseOperationClick" xml:space="preserve"><value>Click</value></data>
+  <data name="EditorMouseOperationButtonDown" xml:space="preserve"><value>Button Down</value></data>
+  <data name="EditorMouseOperationButtonUp" xml:space="preserve"><value>Button Up</value></data>
+  <data name="EditorMouseOperationDrag" xml:space="preserve"><value>Drag</value></data>
+  <data name="EditorMouseOperationWheel" xml:space="preserve"><value>Wheel</value></data>
+  <data name="EditorMouseButtonLeft" xml:space="preserve"><value>Left</value></data>
+  <data name="EditorMouseButtonRight" xml:space="preserve"><value>Right</value></data>
+  <data name="EditorMouseButtonMiddle" xml:space="preserve"><value>Middle</value></data>
+  <data name="EditorMouseButtonXButton1" xml:space="preserve"><value>Side 1</value></data>
+  <data name="EditorMouseButtonXButton2" xml:space="preserve"><value>Side 2</value></data>
+  <data name="EditorKeyboardOperationKeyDown" xml:space="preserve"><value>Key Down</value></data>
+  <data name="EditorKeyboardOperationKeyUp" xml:space="preserve"><value>Key Up</value></data>
+  <data name="EditorWaitModeNone" xml:space="preserve"><value>No Wait</value></data>
+  <data name="EditorWaitModeFixed" xml:space="preserve"><value>Fixed Duration</value></data>
+  <data name="EditorWaitModeRandom" xml:space="preserve"><value>Random Range</value></data>
+  <data name="EditorFailureModeStopTask" xml:space="preserve"><value>Stop Task</value></data>
+  <data name="EditorFailureModeSkipAction" xml:space="preserve"><value>Skip Action</value></data>
+  <data name="EditorFailureModeRetry" xml:space="preserve"><value>Auto Retry</value></data>
+  <data name="EditorRetryFailureStopTask" xml:space="preserve"><value>Stop Task</value></data>
+  <data name="EditorRetryFailureSkipAction" xml:space="preserve"><value>Skip Action</value></data>
+  <data name="EditorLoopModeOnce" xml:space="preserve"><value>Execute Once</value></data>
+  <data name="EditorLoopModeFixedCount" xml:space="preserve"><value>Fixed Count</value></data>
+  <data name="EditorLoopModeInfinite" xml:space="preserve"><value>Infinite Loop</value></data>
+  <data name="EditorLoopModeDuration" xml:space="preserve"><value>Duration</value></data>
+  <data name="EditorActionCountUnit" xml:space="preserve"><value> actions</value></data>
+  <data name="EditorOperationLabel" xml:space="preserve"><value>Operation Type</value></data>
+  <data name="EditorMouseButtonLabel" xml:space="preserve"><value>Mouse Button</value></data>
+  <data name="EditorClickCountLabel" xml:space="preserve"><value>Click Count</value></data>
+  <data name="EditorWheelDeltaLabel" xml:space="preserve"><value>Wheel Delta</value></data>
+  <data name="EditorDragDurationLabel" xml:space="preserve"><value>Drag Duration (ms)</value></data>
+  <data name="EditorMonitorLabel" xml:space="preserve"><value>Monitor ID</value></data>
+  <data name="EditorXLabel" xml:space="preserve"><value>Target X</value></data>
+  <data name="EditorYLabel" xml:space="preserve"><value>Target Y</value></data>
+  <data name="EditorRecordedWidthLabel" xml:space="preserve"><value>Recorded Width</value></data>
+  <data name="EditorRecordedHeightLabel" xml:space="preserve"><value>Recorded Height</value></data>
+  <data name="EditorDpiXLabel" xml:space="preserve"><value>DPI X</value></data>
+  <data name="EditorDpiYLabel" xml:space="preserve"><value>DPI Y</value></data>
+  <data name="EditorEndXLabel" xml:space="preserve"><value>Drag End X</value></data>
+  <data name="EditorEndYLabel" xml:space="preserve"><value>Drag End Y</value></data>
+  <data name="EditorKeyLabel" xml:space="preserve"><value>Key</value></data>
+  <data name="EditorTextLabel" xml:space="preserve"><value>Text Content</value></data>
+  <data name="EditorLoopModeLabel" xml:space="preserve"><value>Loop Mode</value></data>
+  <data name="EditorLoopCountLabel" xml:space="preserve"><value>Loop Count</value></data>
+  <data name="EditorLoopDurationLabel" xml:space="preserve"><value>Duration (ms)</value></data>
+  <data name="EditorValidationHeading" xml:space="preserve"><value>Configuration Check</value></data>
+  <data name="EditorDiagnosticPresetName" xml:space="preserve"><value>Action Editor Diagnostics Preset</value></data>
+  <data name="EditorDiagnosticPresetDescription" xml:space="preserve"><value>For verifying in-memory editing behavior only.</value></data>
+  <data name="EditorKeyCapturePrompt" xml:space="preserve"><value>Press the key you want to use…</value></data>
+  <data name="EditorUnsupportedKeyMessage" xml:space="preserve"><value>This key is not supported. Please press another key.</value></data>
+  <data name="EditorPickTargetButton" xml:space="preserve"><value>Select Position</value></data>
+  <data name="EditorVisualizeCoordinatesButton" xml:space="preserve"><value>Visual Edit Position</value></data>
+  <data name="CoordinateVisualizationHeading" xml:space="preserve"><value>Edit Action Position</value></data>
+  <data name="CoordinateVisualizationHint" xml:space="preserve"><value>Drag marker points to modify coordinates; press Esc to cancel</value></data>
+  <data name="CoordinateVisualizationApply" xml:space="preserve"><value>Apply</value></data>
+  <data name="CoordinateVisualizationCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="CoordinateVisualizationAlreadyRunning" xml:space="preserve"><value>A coordinate visualization edit is already in progress.</value></data>
+  <data name="CoordinateVisualizationWindowTargetMissing" xml:space="preserve"><value>Please select a target window first.</value></data>
+  <data name="CoordinateVisualizationWindowAmbiguous" xml:space="preserve"><value>Multiple matching windows found. Please narrow the window matching criteria.</value></data>
+  <data name="CoordinateVisualizationWindowNotFound" xml:space="preserve"><value>Bound target window not found. Please open the window first.</value></data>
+  <data name="CoordinateVisualizationFailedFormat" xml:space="preserve"><value>Cannot visualize edit position: {0}</value></data>
+  <data name="EditorPickDragEndButton" xml:space="preserve"><value>Select End Point</value></data>
+  <data name="EditorCoordinatePickerTargetPrompt" xml:space="preserve"><value>Click to select mouse target position; press Esc to cancel.</value></data>
+  <data name="EditorCoordinatePickerDragEndPrompt" xml:space="preserve"><value>Click to select drag end point; press Esc to cancel.</value></data>
+  <data name="EditorCoordinatePickerFailedFormat" xml:space="preserve"><value>Coordinate picking failed: {0}</value></data>
+  <data name="EditorCoordinatePickerAlreadyRunning" xml:space="preserve"><value>A coordinate picking operation is already in progress.</value></data>
+  <data name="EditorCoordinatePickerNoMonitor" xml:space="preserve"><value>No available monitors detected.</value></data>
+  <data name="EditorCoordinatePickerMonitorFormat" xml:space="preserve"><value>{0} · {1}×{2} · DPI {3}×{4}</value></data>
+  <data name="PresetLibraryHeading" xml:space="preserve"><value>All Presets</value></data>
+  <data name="PresetLibraryDescription" xml:space="preserve"><value>Create, open, or import local automation presets.</value></data>
+  <data name="PresetNewButton" xml:space="preserve"><value>New Preset</value></data>
+  <data name="PresetImportButton" xml:space="preserve"><value>Import Preset</value></data>
+  <data name="PresetRunToolTip" xml:space="preserve"><value>Run</value></data>
+  <data name="PresetLoadFailedMessage" xml:space="preserve"><value>Unable to load preset.</value></data>
+  <data name="PresetLibraryEmpty" xml:space="preserve"><value>No presets yet. You can create a blank preset or import a .autoflow file.</value></data>
+  <data name="PresetLibraryEmptyTitle" xml:space="preserve"><value>Create Your First Preset</value></data>
+  <data name="PresetNoDescription" xml:space="preserve"><value>No description</value></data>
+  <data name="PresetUpdatedFormat" xml:space="preserve"><value>Updated {0:g}</value></data>
+  <data name="PresetCreatedFormat" xml:space="preserve"><value>Created {0:g}</value></data>
+  <data name="PresetBackButton" xml:space="preserve"><value>Back to Preset List</value></data>
+  <data name="PresetSaveButton" xml:space="preserve"><value>Save</value></data>
+  <data name="PresetExportButton" xml:space="preserve"><value>Export</value></data>
+  <data name="PresetNameLabel" xml:space="preserve"><value>Preset Name</value></data>
+  <data name="PresetDescriptionLabel" xml:space="preserve"><value>Description (optional)</value></data>
+  <data name="PresetUnsavedIndicator" xml:space="preserve"><value>Unsaved changes</value></data>
+  <data name="PresetCatalogIssueFormat" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="PresetListFailedFormat" xml:space="preserve"><value>Failed to load preset list: {0}</value></data>
+  <data name="PresetNameRequired" xml:space="preserve"><value>Preset name cannot be empty.</value></data>
+  <data name="PresetOpenFailedFormat" xml:space="preserve"><value>Failed to open preset: {0}</value></data>
+  <data name="PresetCannotSaveInvalid" xml:space="preserve"><value>Current preset has configuration errors. Please fix them before saving.</value></data>
+  <data name="PresetSavedStatus" xml:space="preserve"><value>Preset saved.</value></data>
+  <data name="PresetSaveFailedFormat" xml:space="preserve"><value>Failed to save preset: {0}</value></data>
+  <data name="PresetImportedStatus" xml:space="preserve"><value>Preset imported.</value></data>
+  <data name="PresetImportFailedFormat" xml:space="preserve"><value>Failed to import preset: {0}</value></data>
+  <data name="PresetExportedStatus" xml:space="preserve"><value>Preset exported.</value></data>
+  <data name="PresetExportFailedFormat" xml:space="preserve"><value>Failed to export preset: {0}</value></data>
+  <data name="PresetNewDialogTitle" xml:space="preserve"><value>New Preset</value></data>
+  <data name="PresetCreateButton" xml:space="preserve"><value>Create</value></data>
+  <data name="PresetCancelButton" xml:space="preserve"><value>Cancel</value></data>
+  <data name="PresetUnsavedDialogTitle" xml:space="preserve"><value>Unsaved Changes</value></data>
+  <data name="PresetUnsavedDialogMessageFormat" xml:space="preserve"><value>Preset "{0}" has unsaved changes. Save before continuing?</value></data>
+  <data name="PresetSaveAndContinueButton" xml:space="preserve"><value>Save and Continue</value></data>
+  <data name="PresetDiscardButton" xml:space="preserve"><value>Don't Save</value></data>
+  <data name="PresetImportDialogTitle" xml:space="preserve"><value>Import AutoFlow Preset</value></data>
+  <data name="PresetExportDialogTitle" xml:space="preserve"><value>Export AutoFlow Preset</value></data>
+  <data name="PresetFileDialogFilter" xml:space="preserve"><value>AutoFlow Preset (*.autoflow)|*.autoflow</value></data>
+  <data name="PresetImportConflictTitle" xml:space="preserve"><value>Preset Already Exists</value></data>
+  <data name="PresetImportConflictMessageFormat" xml:space="preserve"><value>A local preset with the same ID as "{0}" already exists. Please choose how to handle it.</value></data>
+  <data name="PresetReplaceButton" xml:space="preserve"><value>Replace Existing</value></data>
+  <data name="PresetImportCopyButton" xml:space="preserve"><value>Import as Copy</value></data>
+  <data name="PresetErrorTitle" xml:space="preserve"><value>Preset Operation Failed</value></data>
+  <data name="PresetInformationTitle" xml:space="preserve"><value>AutoFlow</value></data>
+  <data name="PresetDeleteConfirmTitle" xml:space="preserve"><value>Confirm Delete Preset</value></data>
+  <data name="PresetDeleteConfirmMessageFormat" xml:space="preserve"><value>Are you sure you want to delete preset "{0}"? This action cannot be undone.</value></data>
+  <data name="PresetDeletedStatus" xml:space="preserve"><value>Preset deleted.</value></data>
+  <data name="PresetDeleteFailedFormat" xml:space="preserve"><value>Failed to delete preset: {0}</value></data>
+  <data name="PresetDeleteButton" xml:space="preserve"><value>Delete</value></data>
+  <data name="PresetSearchPlaceholder" xml:space="preserve"><value>Search presets…</value></data>
+  <data name="PresetSortNameAsc" xml:space="preserve"><value>Name A→Z</value></data>
+  <data name="PresetSortNameDesc" xml:space="preserve"><value>Name Z→A</value></data>
+  <data name="PresetSortCreatedDesc" xml:space="preserve"><value>Newest Created</value></data>
+  <data name="PresetSortCreatedAsc" xml:space="preserve"><value>Oldest Created</value></data>
+  <data name="PresetSortUpdatedDesc" xml:space="preserve"><value>Recently Updated</value></data>
+  <data name="PresetSortUpdatedAsc" xml:space="preserve"><value>Oldest Updated</value></data>
+  <data name="PresetCategoryAll" xml:space="preserve"><value>All Categories</value></data>
+  <data name="PresetCategoryLabel" xml:space="preserve"><value>Category</value></data>
+  <data name="RecordingTestWindowTitle" xml:space="preserve"><value>AutoFlow Recording Diagnostics</value></data>
+  <data name="RecordingTestHeading" xml:space="preserve"><value>Global Keyboard &amp; Mouse Recording Diagnostics</value></data>
+  <data name="RecordingTestWarning" xml:space="preserve"><value>Global hooks are only installed after you click start. During recording, switch to other windows to perform operations; press Ctrl + Alt + F12 to stop at any time; results are saved in memory only.</value></data>
+  <data name="RecordingTestModeLabel" xml:space="preserve"><value>Recording Mode</value></data>
+  <data name="RecordingTestPrecisionLabel" xml:space="preserve"><value>Trajectory Precision</value></data>
+  <data name="RecordingTestStartButton" xml:space="preserve"><value>Start Recording</value></data>
+  <data name="RecordingTestStopButton" xml:space="preserve"><value>Stop Recording</value></data>
+  <data name="RecordingTestShortcutHint" xml:space="preserve"><value>Global stop hotkey: Ctrl + Alt + F12</value></data>
+  <data name="RecordingTestResultsHeading" xml:space="preserve"><value>Conversion Results</value></data>
+  <data name="RecordingTestReadyStatus" xml:space="preserve"><value>Recording not yet started.</value></data>
+  <data name="RecordingTestRecordingStatus" xml:space="preserve"><value>Recording global input…</value></data>
+  <data name="RecordingTestCompletedStatusFormat" xml:space="preserve"><value>Recording complete: {0} raw events, generated {1} actions, discarded {2} events.</value></data>
+  <data name="RecordingTestRawSummaryFormat" xml:space="preserve"><value>Raw details: mouse down {0}, mouse up {1}, move {2}, wheel {3}, keyboard down {4}, keyboard up {5}; Windows injected {6}, AutoFlow injected {7}.</value></data>
+  <data name="RecordingTestResultFormat" xml:space="preserve"><value>{0}. {1} · Pre-wait {2} ms</value></data>
+  <data name="RecordingTestFailedStatusFormat" xml:space="preserve"><value>Recording failed: {0}</value></data>
+  <data name="RecordingPermissionBoundaryTitle" xml:space="preserve"><value>Administrator Privileges Required</value></data>
+  <data name="RecordingPermissionBoundaryMessageFormat" xml:space="preserve"><value>Target program "{0}" is running with higher privileges. Windows does not allow the current AutoFlow to capture its input. Recording has been safely stopped. Restart AutoFlow as administrator?</value></data>
+  <data name="RecordingStartButton" xml:space="preserve"><value>Record</value></data>
+  <data name="RecordingOptionsWindowTitle" xml:space="preserve"><value>Recording Options</value></data>
+  <data name="RecordingOptionsHeading" xml:space="preserve"><value>Prepare to Record Keyboard &amp; Mouse Operations</value></data>
+  <data name="RecordingOptionsDescription" xml:space="preserve"><value>Select recording mode and trajectory precision. After continuing, a countdown will appear, then the main window will be hidden.</value></data>
+  <data name="RecordingOptionsContinueButton" xml:space="preserve"><value>Start Recording</value></data>
+  <data name="RecordingCountdownHeading" xml:space="preserve"><value>Get Ready, Recording Starting Soon</value></data>
+  <data name="RecordingCountdownDescription" xml:space="preserve"><value>Global keyboard and mouse operations will be recorded after the countdown ends</value></data>
+  <data name="RecordingStatusLabel" xml:space="preserve"><value>Recording</value></data>
+  <data name="RecordingStatusStopButton" xml:space="preserve"><value>Stop Recording</value></data>
+  <data name="RecordingStatusElapsedFormat" xml:space="preserve"><value>Recorded {0:00}:{1:00}:{2:00}</value></data>
+  <data name="RecordingStatusEventCountFormat" xml:space="preserve"><value>Generated {0} actions</value></data>
+  <data name="RecordingMessageTitle" xml:space="preserve"><value>AutoFlow Recording</value></data>
+  <data name="RecordingFailedFormat" xml:space="preserve"><value>Recording failed: {0}</value></data>
+  <data name="RecordingEmptyMessage" xml:space="preserve"><value>No convertible actions were recorded this time. Preset was not modified.</value></data>
+  <data name="RecordingDroppedWarningFormat" xml:space="preserve"><value>{0} raw events were discarded during recording, {1} actions were appended. Please check if the results are complete.</value></data>
+  <data name="RecordingActionGroupBaseName" xml:space="preserve"><value>Recording Action Group</value></data>
+  <data name="RecordingModeKeyPositions" xml:space="preserve"><value>Key Positions</value></data>
+  <data name="RecordingModeFullTrajectory" xml:space="preserve"><value>Full Trajectory</value></data>
+  <data name="RecordingPrecisionHigh" xml:space="preserve"><value>High</value></data>
+  <data name="RecordingPrecisionStandard" xml:space="preserve"><value>Standard</value></data>
+  <data name="RecordingPrecisionLow" xml:space="preserve"><value>Low</value></data>
+  <data name="PresetTargetModeLabel" xml:space="preserve"><value>Target Mode</value></data>
+  <data name="PresetTargetModeGlobalScreen" xml:space="preserve"><value>Global Screen</value></data>
+  <data name="PresetTargetModeWindowPresent" xml:space="preserve"><value>Execute When Window Present</value></data>
+  <data name="PresetTargetModeWindowBound" xml:space="preserve"><value>Bind to Window Client Area</value></data>
+  <data name="PresetWindowTargetLabel" xml:space="preserve"><value>Target Window</value></data>
+  <data name="PresetWindowSelectButton" xml:space="preserve"><value>Select Window</value></data>
+  <data name="PresetWindowTitleLabel" xml:space="preserve"><value>Title Feature (optional, for distinguishing same-program windows)</value></data>
+  <data name="PresetWindowTitleMatchLabel" xml:space="preserve"><value>Title Match</value></data>
+  <data name="PresetWindowTitleMatchIgnore" xml:space="preserve"><value>Don't Match (default)</value></data>
+  <data name="PresetWindowTitleMatchExact" xml:space="preserve"><value>Exact Match</value></data>
+  <data name="PresetWindowTitleMatchContains" xml:space="preserve"><value>Contains Text</value></data>
+  <data name="PresetWindowNotSelected" xml:space="preserve"><value>No window selected</value></data>
+  <data name="PresetWindowSummaryFormat" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="PresetWindowSelectedStatus" xml:space="preserve"><value>Target window features updated.</value></data>
+  <data name="PresetWindowSelectionFailedFormat" xml:space="preserve"><value>Window selection failed: {0}</value></data>
+  <data name="WindowPickerTitle" xml:space="preserve"><value>Select Target Window</value></data>
+  <data name="WindowPickerHeading" xml:space="preserve"><value>Select Target Window</value></data>
+  <data name="WindowPickerDescription" xml:space="preserve"><value>Select from currently visible windows, or click directly on screen.</value></data>
+  <data name="WindowPickerScreenButton" xml:space="preserve"><value>Click on Screen</value></data>
+  <data name="WindowPickerRefreshButton" xml:space="preserve"><value>Refresh List</value></data>
+  <data name="WindowPickerCancelButton" xml:space="preserve"><value>Cancel</value></data>
+  <data name="WindowPickerConfirmButton" xml:space="preserve"><value>Select Window</value></data>
+  <data name="WindowPickerSelectionRequired" xml:space="preserve"><value>Please select a window first.</value></data>
+  <data name="WindowPickerScreenPrompt" xml:space="preserve"><value>Click anywhere in the target window; press Esc to cancel.</value></data>
+  <data name="WindowPickerMonitorMissing" xml:space="preserve"><value>The monitor at the clicked position is no longer available.</value></data>
+  <data name="RecordingWindowBoundWarning" xml:space="preserve"><value>Current preset is bound to window client area. Mouse moves, drags, and left/right click events outside the client area will be ignored and not counted in the floating action count; wheel and keyboard events are not affected by window coordinates.</value></data>
+  <data name="RecordingWindowTargetUnavailable" xml:space="preserve"><value>Target window unavailable or match not unique</value></data>
+  <data name="RecordingPointerOutsideTarget" xml:space="preserve"><value>Mouse is outside target window client area</value></data>
+  <data name="RecordingPointerInsideTargetFormat" xml:space="preserve"><value>Client area coordinates valid: {0}</value></data>
+  <data name="RecordingWindowCoordinateOutside" xml:space="preserve"><value>Recorded actions are outside target window client area. Please check red-marked items.</value></data>
+  <data name="CoordinatePickerCurrentWindowFormat" xml:space="preserve"><value>Current position window: {0}</value></data>
+  <data name="CoordinatePickerNoWindow" xml:space="preserve"><value>No selectable window at current position</value></data>
+  <data name="CoordinatePickerTargetRegionFormat" xml:space="preserve"><value>Green area is target window client area: {0}</value></data>
+  <data name="CoordinatePickerOutsideTargetFormat" xml:space="preserve"><value>Current position is outside target window client area: {0}</value></data>
+  <data name="SettingsAboutSectionTitle" xml:space="preserve"><value>About AutoFlow</value></data>
+  <data name="SettingsCopyDiagnostics" xml:space="preserve"><value>Copy Diagnostics</value></data>
+  <data name="SettingsOpenDataDirectory" xml:space="preserve"><value>Open Data Directory</value></data>
+  <data name="SettingsCreateBackup" xml:space="preserve"><value>Create Data Backup</value></data>
+  <data name="SettingsDiagnosticsCopied" xml:space="preserve"><value>Diagnostics copied.</value></data>
+  <data name="SettingsHotKeyClear" xml:space="preserve"><value>Clear</value></data>
+  <data name="SettingsAboutProductVersion" xml:space="preserve"><value>Product Version</value></data>
+  <data name="SettingsAboutDataMode" xml:space="preserve"><value>Data Mode</value></data>
+  <data name="SettingsAboutDataDirectory" xml:space="preserve"><value>Data Directory</value></data>
+  <data name="SettingsAboutRuntime" xml:space="preserve"><value>Runtime</value></data>
+  <data name="PreviousCrashTitle" xml:space="preserve"><value>Previous Abnormal Exit Detected</value></data>
+  <data name="PreviousCrashMessage" xml:space="preserve"><value>AutoFlow did not exit normally last time. To prevent duplicate input, it will not automatically recover or rerun tasks. You can copy diagnostics or open the log directory in "Settings → About AutoFlow".</value></data>
+  <data name="ReadOnlyPortableDataTitle" xml:space="preserve"><value>Read-Only Portable Data Detected</value></data>
+  <data name="LogsTitle" xml:space="preserve"><value>Logs</value></data>
+  <data name="LogsDescription" xml:space="preserve"><value>View task execution history.</value></data>
+  <data name="LogBrowserHeading" xml:space="preserve"><value>Execution Logs</value></data>
+  <data name="LogBrowserDescription" xml:space="preserve"><value>View results and timing for each task execution. Delete records you no longer need.</value></data>
+  <data name="LogBrowserEmpty" xml:space="preserve"><value>No execution records yet. History will appear here after running presets.</value></data>
+  <data name="LogBrowserResultLabel" xml:space="preserve"><value>Result</value></data>
+  <data name="LogBrowserStartedAtLabel" xml:space="preserve"><value>Start Time</value></data>
+  <data name="LogBrowserEndedAtLabel" xml:space="preserve"><value>End Time</value></data>
+  <data name="LogBrowserDurationLabel" xml:space="preserve"><value>Duration</value></data>
+  <data name="LogBrowserDeleteButton" xml:space="preserve"><value>Delete</value></data>
+  <data name="LogBrowserDeleteConfirmTitle" xml:space="preserve"><value>Confirm Delete Log</value></data>
+  <data name="LogBrowserDeleteConfirmMessageFormat" xml:space="preserve"><value>Are you sure you want to delete the execution record for "{0}" at {1}? This action cannot be undone.</value></data>
+  <data name="ReadOnlyPortableDataMessage" xml:space="preserve"><value>Existing data in the program directory is currently not writable: {0}. This session will use the local user data directory: {1}. AutoFlow will not automatically move or delete original data; please keep a backup before manually copying.</value></data>
+  <data name="ConfigurationRecoveredTitle" xml:space="preserve"><value>Application Configuration Recovered</value></data>
+  <data name="ConfigurationRecoveredMessage" xml:space="preserve"><value>Application configuration could not be read. Original file has been preserved and default settings restored. Backup location: {0}</value></data>
+</root>

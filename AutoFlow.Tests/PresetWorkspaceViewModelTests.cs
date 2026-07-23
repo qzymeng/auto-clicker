@@ -324,6 +324,8 @@ public sealed class PresetWorkspaceViewModelTests
 
         public bool ConfirmMonitorNotFound(string monitorName) => true;
 
+        public bool ConfirmDeletePreset(string presetName) => true;
+
         public void ShowError(string message)
         {
             Errors.Add(message);
@@ -365,6 +367,7 @@ public sealed class PresetWorkspaceViewModelTests
                     preset.Id,
                     preset.Name,
                     preset.Description,
+                    preset.Category,
                     preset.CreatedAtUtc,
                     preset.UpdatedAtUtc))
                 .ToArray();
@@ -440,6 +443,14 @@ public sealed class PresetWorkspaceViewModelTests
         {
             ExportCount++;
             LastExportPath = destinationPath;
+            return Task.CompletedTask;
+        }
+
+        public Task DeleteAsync(
+            Guid presetId,
+            CancellationToken cancellationToken = default)
+        {
+            _presets.Remove(presetId);
             return Task.CompletedTask;
         }
     }

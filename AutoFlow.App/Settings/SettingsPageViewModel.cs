@@ -15,11 +15,13 @@ public sealed class SettingsPageViewModel : ObservableObject
     private readonly AppConfiguration _configuration;
     private readonly IConfigurationService _configurationService;
     private readonly IBootStartupService _startupService;
+    private readonly ILocalizationService _localizationService;
     private readonly IHotKeyRegistrationController? _hotKeyController;
     private readonly IDataBackupService? _dataBackupService;
     private readonly Action<string>? _copyText;
     private readonly Action<string>? _openDirectory;
     private bool _registeredAtLoad;
+    private string _selectedLanguage;
     private CloseBehavior _selectedCloseBehavior;
     private int _countdownSeconds;
     private RecordingMode _selectedRecordingMode;
@@ -27,6 +29,7 @@ public sealed class SettingsPageViewModel : ObservableObject
     private int _retentionDays;
     private int _maximumFailureScreenshotsPerPreset;
     private bool _isStartupEnabled;
+    private bool _isAdminStartup;
     private string _errorMessage = string.Empty;
     private string _statusMessage = string.Empty;
 
@@ -45,16 +48,18 @@ public sealed class SettingsPageViewModel : ObservableObject
         _configurationService = configurationService
             ?? throw new ArgumentNullException(nameof(configurationService));
         _startupService = startupService ?? throw new ArgumentNullException(nameof(startupService));
+        _localizationService = localizationService
+            ?? throw new ArgumentNullException(nameof(localizationService));
         _hotKeyController = hotKeyController;
         ProductDiagnostics = productDiagnostics;
         _dataBackupService = dataBackupService;
         _copyText = copyText;
         _openDirectory = openDirectory;
-        ArgumentNullException.ThrowIfNull(localizationService);
 
         Heading = localizationService.GetString("SettingsPageHeading");
         Description = localizationService.GetString("SettingsPageDescription");
         GeneralSectionTitle = localizationService.GetString("SettingsGeneralSectionTitle");
+        LanguageLabel = localizationService.GetString("SettingsLanguageLabel");
         RecordingSectionTitle = localizationService.GetString("SettingsRecordingSectionTitle");
         LogsSectionTitle = localizationService.GetString("SettingsLogsSectionTitle");
         StartupSectionTitle = localizationService.GetString("SettingsStartupSectionTitle");
@@ -77,7 +82,15 @@ public sealed class SettingsPageViewModel : ObservableObject
         OpenDataDirectoryText = localizationService.GetString("SettingsOpenDataDirectory");
         CreateBackupText = localizationService.GetString("SettingsCreateBackup");
         DiagnosticsCopiedMessage = localizationService.GetString("SettingsDiagnosticsCopied");
+        HotKeyClearText = localizationService.GetString("SettingsHotKeyClear");
+        AboutProductVersionLabel = localizationService.GetString("SettingsAboutProductVersion");
+        AboutDataModeLabel = localizationService.GetString("SettingsAboutDataMode");
+        AboutDataDirectoryLabel = localizationService.GetString("SettingsAboutDataDirectory");
+        AboutRuntimeLabel = localizationService.GetString("SettingsAboutRuntime");
 
+        LanguageOptions = localizationService.SupportedCultureNames
+            .Select(name => new SettingOption<string>(name, GetLanguageDisplayName(name)))
+            .ToList();
         CloseBehaviorOptions =
         [
             new(CloseBehavior.Exit, localizationService.GetString("SettingsCloseExit")),
@@ -102,6 +115,7 @@ public sealed class SettingsPageViewModel : ObservableObject
                 localizationService.GetString($"HotKeyCommand{binding.Command}")))
             .ToList();
 
+        _selectedLanguage = configuration.Language;
         _selectedCloseBehavior = configuration.CloseBehavior;
         _countdownSeconds = configuration.Recording.CountdownSeconds;
         _selectedRecordingMode = configuration.Recording.DefaultMode;
@@ -109,6 +123,10 @@ public sealed class SettingsPageViewModel : ObservableObject
         _retentionDays = configuration.Logs.RetentionDays;
         _maximumFailureScreenshotsPerPreset =
             configuration.Logs.MaximumFailureScreenshotsPerPreset;
+        _isAdminStartup = configuration.RunAsAdministrator;
+
+        AdminStartupLabel = localizationService.GetString("SettingsAdminStartupLabel");
+        AdminStartupDescription = localizationService.GetString("SettingsAdminStartupDescription");
 
         try
         {
@@ -125,44 +143,58 @@ public sealed class SettingsPageViewModel : ObservableObject
         CopyDiagnosticsCommand = new RelayCommand(CopyDiagnostics);
         OpenDataDirectoryCommand = new RelayCommand(OpenDataDirectory);
         CreateBackupCommand = new AsyncRelayCommand(CreateBackupAsync);
+        localizationService.CultureChanged += OnCultureChanged;
     }
 
-    public string Heading { get; }
-    public string Description { get; }
-    public string GeneralSectionTitle { get; }
-    public string RecordingSectionTitle { get; }
-    public string LogsSectionTitle { get; }
-    public string StartupSectionTitle { get; }
-    public string HotKeysSectionTitle { get; }
-    public string HotKeysDescription { get; }
-    public string ResetHotKeysText { get; }
-    public string CloseBehaviorLabel { get; }
-    public string CountdownLabel { get; }
-    public string RecordingModeLabel { get; }
-    public string RecordingPrecisionLabel { get; }
-    public string RetentionDaysLabel { get; }
-    public string MaximumScreenshotsLabel { get; }
-    public string StartupLabel { get; }
-    public string StartupDescription { get; }
-    public string SaveButtonText { get; }
-    public string SavedMessage { get; }
-    public string InvalidRangeMessage { get; }
-    public string AboutSectionTitle { get; }
-    public string CopyDiagnosticsText { get; }
-    public string OpenDataDirectoryText { get; }
-    public string CreateBackupText { get; }
-    public string DiagnosticsCopiedMessage { get; }
+    public string Heading { get; private set; }
+    public string Description { get; private set; }
+    public string GeneralSectionTitle { get; private set; }
+    public string LanguageLabel { get; private set; }
+    public string RecordingSectionTitle { get; private set; }
+    public string LogsSectionTitle { get; private set; }
+    public string StartupSectionTitle { get; private set; }
+    public string HotKeysSectionTitle { get; private set; }
+    public string HotKeysDescription { get; private set; }
+    public string ResetHotKeysText { get; private set; }
+    public string CloseBehaviorLabel { get; private set; }
+    public string CountdownLabel { get; private set; }
+    public string RecordingModeLabel { get; private set; }
+    public string RecordingPrecisionLabel { get; private set; }
+    public string RetentionDaysLabel { get; private set; }
+    public string MaximumScreenshotsLabel { get; private set; }
+    public string StartupLabel { get; private set; }
+    public string StartupDescription { get; private set; }
+    public string SaveButtonText { get; private set; }
+    public string SavedMessage { get; private set; }
+    public string InvalidRangeMessage { get; private set; }
+    public string AboutSectionTitle { get; private set; }
+    public string CopyDiagnosticsText { get; private set; }
+    public string OpenDataDirectoryText { get; private set; }
+    public string CreateBackupText { get; private set; }
+    public string DiagnosticsCopiedMessage { get; private set; }
+    public string HotKeyClearText { get; private set; }
+    public string AboutProductVersionLabel { get; private set; }
+    public string AboutDataModeLabel { get; private set; }
+    public string AboutDataDirectoryLabel { get; private set; }
+    public string AboutRuntimeLabel { get; private set; }
     public ProductDiagnostics? ProductDiagnostics { get; }
     public bool HasProductDiagnostics => ProductDiagnostics is not null;
-    public IReadOnlyList<SettingOption<CloseBehavior>> CloseBehaviorOptions { get; }
-    public IReadOnlyList<SettingOption<RecordingMode>> RecordingModeOptions { get; }
-    public IReadOnlyList<SettingOption<RecordingPrecision>> RecordingPrecisionOptions { get; }
-    public IReadOnlyList<HotKeySettingItemViewModel> HotKeyItems { get; }
+    public IReadOnlyList<SettingOption<string>> LanguageOptions { get; }
+    public IReadOnlyList<SettingOption<CloseBehavior>> CloseBehaviorOptions { get; private set; }
+    public IReadOnlyList<SettingOption<RecordingMode>> RecordingModeOptions { get; private set; }
+    public IReadOnlyList<SettingOption<RecordingPrecision>> RecordingPrecisionOptions { get; private set; }
+    public IReadOnlyList<HotKeySettingItemViewModel> HotKeyItems { get; private set; }
     public ICommand SaveCommand { get; }
     public ICommand ResetHotKeysCommand { get; }
     public ICommand CopyDiagnosticsCommand { get; }
     public ICommand OpenDataDirectoryCommand { get; }
     public ICommand CreateBackupCommand { get; }
+
+    public string SelectedLanguage
+    {
+        get => _selectedLanguage;
+        set => SetProperty(ref _selectedLanguage, value);
+    }
 
     public CloseBehavior SelectedCloseBehavior
     {
@@ -205,6 +237,16 @@ public sealed class SettingsPageViewModel : ObservableObject
         get => _isStartupEnabled;
         set => SetProperty(ref _isStartupEnabled, value);
     }
+
+    public bool IsAdminStartup
+    {
+        get => _isAdminStartup;
+        set => SetProperty(ref _isAdminStartup, value);
+    }
+
+    public string AdminStartupLabel { get; private set; }
+
+    public string AdminStartupDescription { get; private set; }
 
     public string ErrorMessage
     {
@@ -257,13 +299,20 @@ public sealed class SettingsPageViewModel : ObservableObject
         }
 
         var startupChanged = IsStartupEnabled != _registeredAtLoad;
+        var adminStartupChanged = IsAdminStartup != _configuration.RunAsAdministrator;
+        var languageChanged = !string.Equals(SelectedLanguage, _configuration.Language, StringComparison.OrdinalIgnoreCase);
         var previousHotKeys = _configuration.HotKeys.Bindings
             .Select(binding => binding.Clone()).ToList();
         var candidateHotKeys = HotKeyItems.Select(item => item.ToBinding()).ToList();
         var hotKeysChanged = !BindingsEqual(previousHotKeys, candidateHotKeys);
         try
         {
-            if (startupChanged)
+            if (adminStartupChanged)
+            {
+                _startupService.SetRunAsAdmin(IsAdminStartup);
+            }
+
+            if (startupChanged || adminStartupChanged)
             {
                 ApplyStartupState(IsStartupEnabled);
             }
@@ -277,7 +326,25 @@ public sealed class SettingsPageViewModel : ObservableObject
             await _configurationService.SaveAsync(candidate, cancellationToken);
             CopyConfiguration(candidate, _configuration);
             _registeredAtLoad = IsStartupEnabled;
+
             StatusMessage = SavedMessage;
+
+            // Prompt restart if language or admin startup changed.
+            if (languageChanged || adminStartupChanged)
+            {
+                var restartResult = System.Windows.MessageBox.Show(
+                    System.Windows.Application.Current.MainWindow,
+                    _localizationService.GetString("SettingsRestartPromptMessage"),
+                    _localizationService.GetString("SettingsRestartPromptTitle"),
+                    System.Windows.MessageBoxButton.YesNo,
+                    System.Windows.MessageBoxImage.Question);
+
+                if (restartResult == System.Windows.MessageBoxResult.Yes)
+                {
+                    RestartApplication();
+                }
+            }
+
             return true;
         }
         catch (Exception exception)
@@ -306,10 +373,18 @@ public sealed class SettingsPageViewModel : ObservableObject
         Enum.IsDefined(SelectedRecordingMode) &&
         Enum.IsDefined(SelectedRecordingPrecision);
 
+    private static string GetLanguageDisplayName(string cultureName) => cultureName switch
+    {
+        "zh-CN" => "简体中文",
+        "en-US" => "English",
+        _ => cultureName
+    };
+
     private AppConfiguration CreateCandidate() => new()
     {
-        Language = _configuration.Language,
+        Language = SelectedLanguage,
         CloseBehavior = SelectedCloseBehavior,
+        RunAsAdministrator = IsAdminStartup,
         Recording = new RecordingConfiguration
         {
             CountdownSeconds = CountdownSeconds,
@@ -332,6 +407,7 @@ public sealed class SettingsPageViewModel : ObservableObject
         target.SchemaVersion = source.SchemaVersion;
         target.Language = source.Language;
         target.CloseBehavior = source.CloseBehavior;
+        target.RunAsAdministrator = source.RunAsAdministrator;
         target.Recording.CountdownSeconds = source.Recording.CountdownSeconds;
         target.Recording.DefaultMode = source.Recording.DefaultMode;
         target.Recording.DefaultPrecision = source.Recording.DefaultPrecision;
@@ -421,6 +497,97 @@ public sealed class SettingsPageViewModel : ObservableObject
         }
     }
 
+    private void OnCultureChanged()
+    {
+        var loc = _localizationService;
+        Heading = loc.GetString("SettingsPageHeading");
+        Description = loc.GetString("SettingsPageDescription");
+        GeneralSectionTitle = loc.GetString("SettingsGeneralSectionTitle");
+        LanguageLabel = loc.GetString("SettingsLanguageLabel");
+        RecordingSectionTitle = loc.GetString("SettingsRecordingSectionTitle");
+        LogsSectionTitle = loc.GetString("SettingsLogsSectionTitle");
+        StartupSectionTitle = loc.GetString("SettingsStartupSectionTitle");
+        HotKeysSectionTitle = loc.GetString("SettingsHotKeysSectionTitle");
+        HotKeysDescription = loc.GetString("SettingsHotKeysDescription");
+        ResetHotKeysText = loc.GetString("SettingsHotKeysReset");
+        CloseBehaviorLabel = loc.GetString("SettingsCloseBehaviorLabel");
+        CountdownLabel = loc.GetString("SettingsCountdownLabel");
+        RecordingModeLabel = loc.GetString("SettingsRecordingModeLabel");
+        RecordingPrecisionLabel = loc.GetString("SettingsRecordingPrecisionLabel");
+        RetentionDaysLabel = loc.GetString("SettingsRetentionDaysLabel");
+        MaximumScreenshotsLabel = loc.GetString("SettingsMaximumScreenshotsLabel");
+        StartupLabel = loc.GetString("SettingsStartupLabel");
+        StartupDescription = loc.GetString("SettingsStartupDescription");
+        AdminStartupLabel = loc.GetString("SettingsAdminStartupLabel");
+        AdminStartupDescription = loc.GetString("SettingsAdminStartupDescription");
+        SaveButtonText = loc.GetString("SettingsSaveButton");
+        SavedMessage = loc.GetString("SettingsSavedMessage");
+        InvalidRangeMessage = loc.GetString("SettingsInvalidRangeMessage");
+        AboutSectionTitle = loc.GetString("SettingsAboutSectionTitle");
+        CopyDiagnosticsText = loc.GetString("SettingsCopyDiagnostics");
+        OpenDataDirectoryText = loc.GetString("SettingsOpenDataDirectory");
+        CreateBackupText = loc.GetString("SettingsCreateBackup");
+        DiagnosticsCopiedMessage = loc.GetString("SettingsDiagnosticsCopied");
+        HotKeyClearText = loc.GetString("SettingsHotKeyClear");
+        AboutProductVersionLabel = loc.GetString("SettingsAboutProductVersion");
+        AboutDataModeLabel = loc.GetString("SettingsAboutDataMode");
+        AboutDataDirectoryLabel = loc.GetString("SettingsAboutDataDirectory");
+        AboutRuntimeLabel = loc.GetString("SettingsAboutRuntime");
+        CloseBehaviorOptions =
+        [
+            new(CloseBehavior.Exit, loc.GetString("SettingsCloseExit")),
+            new(CloseBehavior.MinimizeToTray, loc.GetString("SettingsCloseToTray"))
+        ];
+        RecordingModeOptions =
+        [
+            new(RecordingMode.KeyPositions, loc.GetString("RecordingModeKeyPositions")),
+            new(RecordingMode.FullTrajectory, loc.GetString("RecordingModeFullTrajectory"))
+        ];
+        RecordingPrecisionOptions =
+        [
+            new(RecordingPrecision.High, loc.GetString("SettingsPrecisionHigh")),
+            new(RecordingPrecision.Standard, loc.GetString("SettingsPrecisionStandard")),
+            new(RecordingPrecision.Low, loc.GetString("SettingsPrecisionLow"))
+        ];
+
+        OnPropertyChanged(nameof(Heading));
+        OnPropertyChanged(nameof(Description));
+        OnPropertyChanged(nameof(GeneralSectionTitle));
+        OnPropertyChanged(nameof(LanguageLabel));
+        OnPropertyChanged(nameof(RecordingSectionTitle));
+        OnPropertyChanged(nameof(LogsSectionTitle));
+        OnPropertyChanged(nameof(StartupSectionTitle));
+        OnPropertyChanged(nameof(HotKeysSectionTitle));
+        OnPropertyChanged(nameof(HotKeysDescription));
+        OnPropertyChanged(nameof(ResetHotKeysText));
+        OnPropertyChanged(nameof(CloseBehaviorLabel));
+        OnPropertyChanged(nameof(CountdownLabel));
+        OnPropertyChanged(nameof(RecordingModeLabel));
+        OnPropertyChanged(nameof(RecordingPrecisionLabel));
+        OnPropertyChanged(nameof(RetentionDaysLabel));
+        OnPropertyChanged(nameof(MaximumScreenshotsLabel));
+        OnPropertyChanged(nameof(StartupLabel));
+        OnPropertyChanged(nameof(StartupDescription));
+        OnPropertyChanged(nameof(AdminStartupLabel));
+        OnPropertyChanged(nameof(AdminStartupDescription));
+        OnPropertyChanged(nameof(SaveButtonText));
+        OnPropertyChanged(nameof(SavedMessage));
+        OnPropertyChanged(nameof(InvalidRangeMessage));
+        OnPropertyChanged(nameof(AboutSectionTitle));
+        OnPropertyChanged(nameof(CopyDiagnosticsText));
+        OnPropertyChanged(nameof(OpenDataDirectoryText));
+        OnPropertyChanged(nameof(CreateBackupText));
+        OnPropertyChanged(nameof(DiagnosticsCopiedMessage));
+        OnPropertyChanged(nameof(HotKeyClearText));
+        OnPropertyChanged(nameof(AboutProductVersionLabel));
+        OnPropertyChanged(nameof(AboutDataModeLabel));
+        OnPropertyChanged(nameof(AboutDataDirectoryLabel));
+        OnPropertyChanged(nameof(AboutRuntimeLabel));
+        OnPropertyChanged(nameof(CloseBehaviorOptions));
+        OnPropertyChanged(nameof(RecordingModeOptions));
+        OnPropertyChanged(nameof(RecordingPrecisionOptions));
+    }
+
     private void SetError(string message)
     {
         ErrorMessage = string.IsNullOrWhiteSpace(message) ? "未知错误。" : message;
@@ -454,4 +621,17 @@ public sealed class SettingsPageViewModel : ObservableObject
             other.Command == binding.Command &&
             other.Modifiers == binding.Modifiers &&
             other.Key == binding.Key));
+
+    private static void RestartApplication()
+    {
+        var exePath = System.Diagnostics.Process.GetCurrentProcess().MainModule?.FileName;
+        if (exePath is not null)
+        {
+            System.Windows.Application.Current.Shutdown();
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exePath)
+            {
+                UseShellExecute = true
+            });
+        }
+    }
 }

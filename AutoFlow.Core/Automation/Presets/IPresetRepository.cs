@@ -33,4 +33,8 @@ public interface IPresetRepository
         AutomationPreset preset,
         string destinationPath,
         CancellationToken cancellationToken = default);
+
+    Task DeleteAsync(
+        Guid presetId,
+        CancellationToken cancellationToken = default);
 }

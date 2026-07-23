@@ -42,15 +42,16 @@ public sealed class SchedulePageViewModel : ObservableObject
         EditCommand = new AsyncRelayCommand<ScheduleListItemViewModel>(EditAsync);
         DeleteCommand = new AsyncRelayCommand<ScheduleListItemViewModel>(DeleteAsync);
         ToggleEnabledCommand = new AsyncRelayCommand<ScheduleListItemViewModel>(ToggleEnabledAsync);
+        localizationService.CultureChanged += OnCultureChanged;
 
         _ = RefreshAsync();
     }
 
-    public string Heading { get; }
-    public string Description { get; }
-    public string NewButtonText { get; }
-    public string EmptyTitle { get; }
-    public string EmptyText { get; }
+    public string Heading { get; private set; }
+    public string Description { get; private set; }
+    public string NewButtonText { get; private set; }
+    public string EmptyTitle { get; private set; }
+    public string EmptyText { get; private set; }
 
     public ObservableCollection<ScheduleListItemViewModel> Items { get; } = [];
 
@@ -124,8 +125,39 @@ public sealed class SchedulePageViewModel : ObservableObject
             return;
         }
 
+        var result = System.Windows.MessageBox.Show(
+            System.Windows.Application.Current.MainWindow,
+            string.Format(
+                CultureInfo.CurrentCulture,
+                _localizationService.GetString("ScheduleDeleteConfirmMessageFormat"),
+                item.Schedule.PresetName),
+            _localizationService.GetString("ScheduleDeleteConfirmTitle"),
+            System.Windows.MessageBoxButton.YesNo,
+            System.Windows.MessageBoxImage.Warning);
+
+        if (result != System.Windows.MessageBoxResult.Yes)
+        {
+            return;
+        }
+
         await _repository.DeleteAsync(item.Schedule.Id);
         await RefreshAsync();
+    }
+
+    private void OnCultureChanged()
+    {
+        var loc = _localizationService;
+        Heading = loc.GetString("SchedulePageHeading");
+        Description = loc.GetString("SchedulePageDescription");
+        NewButtonText = loc.GetString("ScheduleNewButton");
+        EmptyTitle = loc.GetString("ScheduleEmptyTitle");
+        EmptyText = loc.GetString("ScheduleEmptyText");
+
+        OnPropertyChanged(nameof(Heading));
+        OnPropertyChanged(nameof(Description));
+        OnPropertyChanged(nameof(NewButtonText));
+        OnPropertyChanged(nameof(EmptyTitle));
+        OnPropertyChanged(nameof(EmptyText));
     }
 
     private async Task ToggleEnabledAsync(ScheduleListItemViewModel? item)

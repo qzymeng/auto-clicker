@@ -27,7 +27,7 @@ public sealed class JsonPresetRepositoryTests
             var loaded = await repository.LoadAsync(preset.Id);
             var json = await File.ReadAllTextAsync(repository.GetPresetPath(preset.Id));
 
-            Assert.Contains("\"schemaVersion\": 4", json);
+            Assert.Contains("\"schemaVersion\": 5", json);
             Assert.Contains("\"applicationVersion\": \"1.2.3\"", json);
             Assert.Contains("\"kind\": \"mouse\"", json);
             Assert.Contains("\"kind\": \"group\"", json);
@@ -197,7 +197,7 @@ public sealed class JsonPresetRepositoryTests
             _ = await repository.LoadAsync(preset.Id);
 
             var migrated = JsonNode.Parse(await File.ReadAllTextAsync(path))!;
-            Assert.AreEqual(4, migrated["schemaVersion"]!.GetValue<int>());
+            Assert.AreEqual(5, migrated["schemaVersion"]!.GetValue<int>());
         }
         finally
         {

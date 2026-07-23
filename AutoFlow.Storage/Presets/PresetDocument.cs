@@ -15,6 +15,8 @@ internal sealed class PresetDocument
 
     public string? Description { get; set; }
 
+    public string Category { get; set; } = string.Empty;
+
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset UpdatedAt { get; set; }
@@ -40,6 +42,7 @@ internal sealed class PresetDocument
             Id = preset.Id,
             Name = preset.Name,
             Description = preset.Description,
+            Category = preset.Category,
             CreatedAt = preset.CreatedAtUtc,
             UpdatedAt = updatedAt ?? preset.UpdatedAtUtc,
             Loop = preset.Loop,
@@ -57,6 +60,7 @@ internal sealed class PresetDocument
             Id = Id,
             Name = Name,
             Description = Description,
+            Category = Category,
             CreatedAtUtc = CreatedAt,
             UpdatedAtUtc = UpdatedAt,
             Loop = Loop!,

@@ -143,6 +143,23 @@ public partial class App : Application
                     argument,
                     "--autostart",
                     StringComparison.OrdinalIgnoreCase));
+            var isAdminStart = e.Args.Any(
+                argument => string.Equals(
+                    argument,
+                    "--admin",
+                    StringComparison.OrdinalIgnoreCase));
+
+            // Request elevation if --admin flag is present and not already running as admin.
+            if (isAdminStart && !IsRunningAsAdministrator())
+            {
+                logger.Log(
+                    LogLevel.Information,
+                    "startup.admin-elevation",
+                    "正在请求管理员权限提升。");
+                RestartAsAdministrator();
+                Shutdown();
+                return;
+            }
 
             if (isRecordingTestMode)
             {
@@ -194,7 +211,7 @@ public partial class App : Application
                     presetRepository,
                     configuration,
                     configurationService,
-                    new CurrentUserStartupService(),
+                    new CurrentUserStartupService(configuration.RunAsAdministrator),
                     logger,
                     dataPaths,
                     isAutoStart);
@@ -321,6 +338,33 @@ public partial class App : Application
         catch
         {
             Trace.TraceError("AutoFlow 未处理异常：{0}", exception);
+        }
+    }
+
+    private static bool IsRunningAsAdministrator()
+    {
+        using var identity = System.Security.Principal.WindowsIdentity.GetCurrent();
+        var principal = new System.Security.Principal.WindowsPrincipal(identity);
+        return principal.IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator);
+    }
+
+    private static void RestartAsAdministrator()
+    {
+        var exePath = Process.GetCurrentProcess().MainModule?.FileName;
+        if (exePath is not null)
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo(exePath)
+                {
+                    UseShellExecute = true,
+                    Verb = "runas"
+                });
+            }
+            catch (System.ComponentModel.Win32Exception)
+            {
+                // User cancelled UAC prompt.
+            }
         }
     }
 }

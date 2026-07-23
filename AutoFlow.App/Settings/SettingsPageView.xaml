@@ -22,7 +22,10 @@
                     BorderBrush="{StaticResource DividerBrush}" BorderThickness="1" CornerRadius="10">
                 <StackPanel>
                     <TextBlock Margin="0,0,0,18" FontSize="18" FontWeight="SemiBold" Text="{Binding GeneralSectionTitle}" />
-                    <TextBlock Style="{StaticResource SettingsLabel}" Text="{Binding CloseBehaviorLabel}" />
+                    <TextBlock Style="{StaticResource SettingsLabel}" Text="{Binding LanguageLabel}" />
+                    <ComboBox Style="{StaticResource SettingsInput}" ItemsSource="{Binding LanguageOptions}"
+                              DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding SelectedLanguage}" />
+                    <TextBlock Margin="0,16,0,7" FontWeight="SemiBold" Text="{Binding CloseBehaviorLabel}" />
                     <ComboBox Style="{StaticResource SettingsInput}" ItemsSource="{Binding CloseBehaviorOptions}"
                               DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding SelectedCloseBehavior}" />
                 </StackPanel>
@@ -53,16 +56,29 @@
             </Border>
             <Border Padding="22" Background="{StaticResource SurfaceBrush}"
                     BorderBrush="{StaticResource DividerBrush}" BorderThickness="1" CornerRadius="10">
-                <Grid>
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                    <StackPanel>
-                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding StartupSectionTitle}" />
-                        <TextBlock Margin="0,8,28,0" Foreground="{StaticResource SecondaryTextBrush}"
-                                   Text="{Binding StartupDescription}" TextWrapping="Wrap" />
-                    </StackPanel>
-                    <CheckBox Grid.Column="1" VerticalAlignment="Center" Content="{Binding StartupLabel}"
-                              IsChecked="{Binding IsStartupEnabled}" />
-                </Grid>
+                <StackPanel>
+                    <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding StartupSectionTitle}" />
+                    <Grid Margin="0,12,0,0">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock FontWeight="SemiBold" Text="{Binding StartupLabel}" />
+                            <TextBlock Margin="0,4,28,0" Foreground="{StaticResource SecondaryTextBrush}"
+                                       Text="{Binding StartupDescription}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <CheckBox Grid.Column="1" VerticalAlignment="Center"
+                                  IsChecked="{Binding IsStartupEnabled}" />
+                    </Grid>
+                    <Grid Margin="0,12,0,0">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock FontWeight="SemiBold" Text="{Binding AdminStartupLabel}" />
+                            <TextBlock Margin="0,4,28,0" Foreground="{StaticResource SecondaryTextBrush}"
+                                       Text="{Binding AdminStartupDescription}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <CheckBox Grid.Column="1" VerticalAlignment="Center"
+                                  IsChecked="{Binding IsAdminStartup}" />
+                    </Grid>
+                </StackPanel>
             </Border>
             <Border Margin="0,14,0,0" Padding="22" Background="{StaticResource SurfaceBrush}"
                     BorderBrush="{StaticResource DividerBrush}" BorderThickness="1" CornerRadius="10">
@@ -86,7 +102,8 @@
                                              LostKeyboardFocus="OnHotKeyCaptureFocusChanged"
                                              PreviewKeyDown="OnHotKeyPreviewKeyDown" />
                                     <Button Grid.Column="2" Margin="8,0,0,0" Padding="10,5"
-                                            Tag="{Binding}" Click="OnClearHotKeyClick" Content="清除" />
+                                            Tag="{Binding}" Click="OnClearHotKeyClick"
+                                            Content="{Binding DataContext.HotKeyClearText, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
                                 </Grid>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
@@ -106,15 +123,15 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Foreground="{StaticResource SecondaryTextBrush}" Text="产品版本" />
+                            <TextBlock Foreground="{StaticResource SecondaryTextBrush}" Text="{Binding AboutProductVersionLabel}" />
                             <TextBlock Margin="0,4,0,0" Text="{Binding ProductDiagnostics.ProductVersion}" />
-                            <TextBlock Margin="0,12,0,0" Foreground="{StaticResource SecondaryTextBrush}" Text="数据模式" />
+                            <TextBlock Margin="0,12,0,0" Foreground="{StaticResource SecondaryTextBrush}" Text="{Binding AboutDataModeLabel}" />
                             <TextBlock Margin="0,4,0,0" Text="{Binding ProductDiagnostics.DataMode}" />
                         </StackPanel>
                         <StackPanel Grid.Column="1">
-                            <TextBlock Foreground="{StaticResource SecondaryTextBrush}" Text="数据目录" />
+                            <TextBlock Foreground="{StaticResource SecondaryTextBrush}" Text="{Binding AboutDataDirectoryLabel}" />
                             <TextBlock Margin="0,4,0,0" Text="{Binding ProductDiagnostics.DataDirectory}" TextWrapping="Wrap" />
-                            <TextBlock Margin="0,12,0,0" Foreground="{StaticResource SecondaryTextBrush}" Text="运行环境" />
+                            <TextBlock Margin="0,12,0,0" Foreground="{StaticResource SecondaryTextBrush}" Text="{Binding AboutRuntimeLabel}" />
                             <TextBlock Margin="0,4,0,0" Text="{Binding ProductDiagnostics.RuntimeVersion}" TextWrapping="Wrap" />
                         </StackPanel>
                     </Grid>

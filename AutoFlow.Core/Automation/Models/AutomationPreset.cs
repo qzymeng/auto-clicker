@@ -8,6 +8,8 @@ public sealed class AutomationPreset
 
     public string? Description { get; set; }
 
+    public string Category { get; set; } = string.Empty;
+
     public DateTimeOffset CreatedAtUtc { get; init; } = DateTimeOffset.UtcNow;
 
     public DateTimeOffset UpdatedAtUtc { get; set; } = DateTimeOffset.UtcNow;

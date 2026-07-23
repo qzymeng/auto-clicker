@@ -4,6 +4,7 @@ using System.Text.Json.Serialization;
 using System.Threading.Channels;
 using AutoFlow.Core.Automation.Models;
 using AutoFlow.Core.Execution;
+using AutoFlow.Core.Logging;
 
 namespace AutoFlow.Storage.Logging;
 

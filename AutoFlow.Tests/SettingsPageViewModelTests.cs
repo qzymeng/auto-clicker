@@ -256,5 +256,7 @@ public sealed class SettingsPageViewModelTests
             UnregisterCount++;
             Registered = false;
         }
+
+        public void SetRunAsAdmin(bool runAsAdmin) { }
     }
 }

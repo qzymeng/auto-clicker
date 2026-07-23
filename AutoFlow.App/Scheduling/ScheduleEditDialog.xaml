@@ -12,6 +12,7 @@
             <Setter Property="VerticalContentAlignment" Value="Center" />
             <Setter Property="Padding" Value="4,2" />
         </Style>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
     </Window.Resources>
     <Grid Margin="24">
         <Grid.RowDefinitions>
@@ -32,7 +33,7 @@
                    Text="{Binding Title}" />
 
         <StackPanel Grid.Row="1" Margin="0,0,0,12">
-            <TextBlock Margin="0,0,0,4" Text="预设：" />
+            <TextBlock Margin="0,0,0,4" Text="{Binding PresetLabel}" />
             <ComboBox ItemsSource="{Binding Presets}"
                       SelectedItem="{Binding SelectedPreset}"
                       DisplayMemberPath="Name"
@@ -40,21 +41,18 @@
         </StackPanel>
 
         <StackPanel Grid.Row="2" Margin="0,0,0,12">
-            <TextBlock Margin="0,0,0,4" Text="调度类型：" />
-            <ComboBox SelectedValue="{Binding SelectedKind}"
-                      SelectedValuePath="Tag"
-                      IsEnabled="{Binding IsNew}">
-                <ComboBoxItem Tag="Once" Content="一次性" />
-                <ComboBoxItem Tag="Daily" Content="每天" />
-                <ComboBoxItem Tag="Weekly" Content="每周" />
-                <ComboBoxItem Tag="Interval" Content="固定间隔" />
-            </ComboBox>
+            <TextBlock Margin="0,0,0,4" Text="{Binding KindLabel}" />
+            <ComboBox ItemsSource="{Binding KindOptions}"
+                      DisplayMemberPath="Label"
+                      SelectedValuePath="Value"
+                      SelectedValue="{Binding SelectedKind}"
+                      IsEnabled="{Binding IsNew}" />
         </StackPanel>
 
         <StackPanel Grid.Row="3"
                     Margin="0,0,0,12"
                     Visibility="{Binding ShowTime, Converter={StaticResource BooleanToVisibilityConverter}}">
-            <TextBlock Margin="0,0,0,4" Text="执行时间：" />
+            <TextBlock Margin="0,0,0,4" Text="{Binding TimeLabel}" />
             <StackPanel Orientation="Horizontal">
                 <TextBox Width="60"
                          Style="{StaticResource NoClearTextBox}"
@@ -71,22 +69,22 @@
         <StackPanel Grid.Row="4"
                     Margin="0,0,0,12"
                     Visibility="{Binding ShowDays, Converter={StaticResource BooleanToVisibilityConverter}}">
-            <TextBlock Margin="0,0,0,4" Text="星期几：" />
+            <TextBlock Margin="0,0,0,4" Text="{Binding DaysLabel}" />
             <WrapPanel>
-                <CheckBox Margin="0,0,12,4" Content="周一" IsChecked="{Binding DayMon}" />
-                <CheckBox Margin="0,0,12,4" Content="周二" IsChecked="{Binding DayTue}" />
-                <CheckBox Margin="0,0,12,4" Content="周三" IsChecked="{Binding DayWed}" />
-                <CheckBox Margin="0,0,12,4" Content="周四" IsChecked="{Binding DayThu}" />
-                <CheckBox Margin="0,0,12,4" Content="周五" IsChecked="{Binding DayFri}" />
-                <CheckBox Margin="0,0,12,4" Content="周六" IsChecked="{Binding DaySat}" />
-                <CheckBox Margin="0,0,12,4" Content="周日" IsChecked="{Binding DaySun}" />
+                <CheckBox Margin="0,0,12,4" Content="{Binding DayMonLabel}" IsChecked="{Binding DayMon}" />
+                <CheckBox Margin="0,0,12,4" Content="{Binding DayTueLabel}" IsChecked="{Binding DayTue}" />
+                <CheckBox Margin="0,0,12,4" Content="{Binding DayWedLabel}" IsChecked="{Binding DayWed}" />
+                <CheckBox Margin="0,0,12,4" Content="{Binding DayThuLabel}" IsChecked="{Binding DayThu}" />
+                <CheckBox Margin="0,0,12,4" Content="{Binding DayFriLabel}" IsChecked="{Binding DayFri}" />
+                <CheckBox Margin="0,0,12,4" Content="{Binding DaySatLabel}" IsChecked="{Binding DaySat}" />
+                <CheckBox Margin="0,0,12,4" Content="{Binding DaySunLabel}" IsChecked="{Binding DaySun}" />
             </WrapPanel>
         </StackPanel>
 
         <StackPanel Grid.Row="5"
                     Margin="0,0,0,12"
                     Visibility="{Binding ShowInterval, Converter={StaticResource BooleanToVisibilityConverter}}">
-            <TextBlock Margin="0,0,0,4" Text="间隔（分钟）：" />
+            <TextBlock Margin="0,0,0,4" Text="{Binding IntervalLabel}" />
             <TextBox Width="120"
                      Padding="4,2,22,2"
                      VerticalContentAlignment="Center"
@@ -96,7 +94,7 @@
         <StackPanel Grid.Row="6"
                     Margin="0,0,0,12"
                     Visibility="{Binding ShowTargetAt, Converter={StaticResource BooleanToVisibilityConverter}}">
-            <TextBlock Margin="0,0,0,4" Text="目标日期时间：" />
+            <TextBlock Margin="0,0,0,4" Text="{Binding TargetAtLabel}" />
             <StackPanel Orientation="Horizontal">
                 <TextBox Width="120"
                          Style="{StaticResource NoClearTextBox}"
@@ -117,10 +115,10 @@
                     Orientation="Horizontal">
             <Button Width="80"
                     Margin="0,0,8,0"
-                    Content="取消"
+                    Content="{Binding CancelButtonText}"
                     Click="OnCancel" />
             <Button Width="80"
-                    Content="确定"
+                    Content="{Binding ConfirmButtonText}"
                     Click="OnConfirm" />
         </StackPanel>
     </Grid>

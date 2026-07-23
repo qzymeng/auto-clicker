@@ -10,37 +10,48 @@ public sealed class CurrentUserStartupService : IBootStartupService
     internal const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
     internal const string ValueName = "AutoFlow";
 
-    private readonly string _startupCommand;
+    private readonly string _executablePath;
     private readonly IStartupRegistry _registry;
+    private bool _runAsAdmin;
 
-    public CurrentUserStartupService()
-        : this(Environment.ProcessPath ?? "AutoFlow.App.exe")
+    public CurrentUserStartupService(bool runAsAdmin = false)
+        : this(Environment.ProcessPath ?? "AutoFlow.App.exe", runAsAdmin)
     {
     }
 
-    public CurrentUserStartupService(string executablePath)
-        : this(executablePath, new WindowsStartupRegistry())
+    public CurrentUserStartupService(string executablePath, bool runAsAdmin = false)
+        : this(executablePath, runAsAdmin, new WindowsStartupRegistry())
     {
     }
 
-    internal CurrentUserStartupService(string executablePath, IStartupRegistry registry)
+    internal CurrentUserStartupService(string executablePath, bool runAsAdmin, IStartupRegistry registry)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(executablePath);
         _registry = registry ?? throw new ArgumentNullException(nameof(registry));
-        _startupCommand = $"\"{Path.GetFullPath(executablePath)}\" --autostart";
+        _executablePath = Path.GetFullPath(executablePath);
+        _runAsAdmin = runAsAdmin;
     }
+
+    private string StartupCommand => _runAsAdmin
+        ? $"\"{_executablePath}\" --autostart --admin"
+        : $"\"{_executablePath}\" --autostart";
 
     public bool IsRegistered() =>
         string.Equals(
             _registry.GetValue(RunKeyPath, ValueName),
-            _startupCommand,
+            StartupCommand,
             StringComparison.OrdinalIgnoreCase);
 
     public void Register() =>
-        _registry.SetValue(RunKeyPath, ValueName, _startupCommand);
+        _registry.SetValue(RunKeyPath, ValueName, StartupCommand);
 
     public void Unregister() =>
         _registry.DeleteValue(RunKeyPath, ValueName);
+
+    public void SetRunAsAdmin(bool runAsAdmin)
+    {
+        _runAsAdmin = runAsAdmin;
+    }
 }
 
 internal interface IStartupRegistry

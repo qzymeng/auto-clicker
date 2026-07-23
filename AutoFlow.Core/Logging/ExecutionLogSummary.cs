@@ -1,4 +1,4 @@
-namespace AutoFlow.Storage.Logging;
+namespace AutoFlow.Core.Logging;
 
 public sealed record ExecutionLogSummary(
     Guid ExecutionId,

@@ -14,9 +14,9 @@ public sealed class ResourceLocalizationService : ILocalizationService
         typeof(ResourceLocalizationService).Assembly);
 
     private static readonly ReadOnlyCollection<string> SupportedCultures =
-        Array.AsReadOnly([DefaultCultureName]);
+        Array.AsReadOnly([DefaultCultureName, "en-US"]);
 
-    private readonly CultureInfo _currentCulture;
+    private CultureInfo _currentCulture;
 
     public ResourceLocalizationService(string requestedCultureName)
     {
@@ -47,11 +47,13 @@ public sealed class ResourceLocalizationService : ILocalizationService
 
     public string RequestedCultureName { get; }
 
-    public string CurrentCultureName { get; }
+    public string CurrentCultureName { get; private set; }
 
-    public bool UsedFallback { get; }
+    public bool UsedFallback { get; private set; }
 
     public IReadOnlyList<string> SupportedCultureNames => SupportedCultures;
+
+    public event Action? CultureChanged;
 
     public string GetString(string resourceKey)
     {
@@ -59,5 +61,28 @@ public sealed class ResourceLocalizationService : ILocalizationService
 
         return Resources.GetString(resourceKey, _currentCulture)
             ?? throw new InvalidOperationException($"缺少本地化资源键：{resourceKey}");
+    }
+
+    public void SetCulture(string cultureName)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(cultureName);
+
+        var supportedCultureName = SupportedCultures.FirstOrDefault(
+            name => string.Equals(name, cultureName, StringComparison.OrdinalIgnoreCase));
+
+        if (supportedCultureName is null)
+        {
+            throw new ArgumentException($"不支持的语言：{cultureName}");
+        }
+
+        if (string.Equals(CurrentCultureName, supportedCultureName, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        CurrentCultureName = supportedCultureName;
+        UsedFallback = false;
+        _currentCulture = CultureInfo.GetCultureInfo(supportedCultureName);
+        CultureChanged?.Invoke();
     }
 }

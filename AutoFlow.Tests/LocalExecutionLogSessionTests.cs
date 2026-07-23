@@ -1,6 +1,7 @@
 using System.Text.Json;
 using AutoFlow.Core.Automation.Models;
 using AutoFlow.Core.Execution;
+using AutoFlow.Core.Logging;
 using AutoFlow.Storage.Logging;
 
 namespace AutoFlow.Tests;

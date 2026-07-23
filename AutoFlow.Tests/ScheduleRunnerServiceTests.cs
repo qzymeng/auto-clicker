@@ -147,5 +147,10 @@ public sealed class ScheduleRunnerServiceTests
             string destinationPath,
             CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
+
+        public Task DeleteAsync(
+            Guid presetId,
+            CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
     }
 }

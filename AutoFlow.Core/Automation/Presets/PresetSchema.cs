@@ -2,5 +2,5 @@ namespace AutoFlow.Core.Automation.Presets;
 
 public static class PresetSchema
 {
-    public const int CurrentVersion = 4;
+    public const int CurrentVersion = 5;
 }

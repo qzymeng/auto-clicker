@@ -14,6 +14,7 @@ public sealed class PresetListItemViewModelTests
             Guid.NewGuid(),
             "每日签到",
             "打开浏览器并完成签到",
+            "",
             new DateTimeOffset(2026, 7, 12, 8, 30, 0, TimeSpan.Zero),
             new DateTimeOffset(2026, 7, 18, 13, 45, 0, TimeSpan.Zero));
 
@@ -40,6 +41,7 @@ public sealed class PresetListItemViewModelTests
             Guid.NewGuid(),
             "无说明预设",
             "  ",
+            "",
             timestamp,
             timestamp);
 
