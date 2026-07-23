@@ -39,7 +39,7 @@ public sealed class JsonExecutionLogRepositoryTests
 
         var result = await repository.ListAsync();
 
-        Assert.AreEqual(0, result.Count);
+        Assert.IsEmpty(result);
     }
 
     [TestMethod]
@@ -49,7 +49,7 @@ public sealed class JsonExecutionLogRepositoryTests
 
         var result = await repository.ListAsync();
 
-        Assert.AreEqual(0, result.Count);
+        Assert.IsEmpty(result);
     }
 
     [TestMethod]
@@ -84,7 +84,7 @@ public sealed class JsonExecutionLogRepositoryTests
 
         var result = await repository.ListAsync();
 
-        Assert.AreEqual(2, result.Count);
+        Assert.HasCount(2, result);
         Assert.AreEqual(newerSummary.ExecutionId, result[0].ExecutionId);
         Assert.AreEqual(olderSummary.ExecutionId, result[1].ExecutionId);
     }
@@ -115,7 +115,7 @@ public sealed class JsonExecutionLogRepositoryTests
 
         var result = await repository.ListAsync();
 
-        Assert.AreEqual(1, result.Count);
+        Assert.HasCount(1, result);
         Assert.AreEqual(validSummary.ExecutionId, result[0].ExecutionId);
     }
 
