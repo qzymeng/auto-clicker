@@ -6,51 +6,49 @@
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
     </UserControl.Resources>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel MaxWidth="1000"
-                    Margin="48,42,48,36"
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+        <StackPanel MaxWidth="960"
+                    Margin="{StaticResource PageMargin}"
                     HorizontalAlignment="Stretch">
-            <Grid Margin="0,0,0,28">
+
+            <!-- ======== Header ======== -->
+            <Grid Margin="0,0,0,24">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
                 <StackPanel>
-                    <TextBlock FontFamily="Segoe UI Variable Display, Segoe UI"
-                               FontSize="30"
-                               FontWeight="SemiBold"
+                    <TextBlock Style="{StaticResource PageTitleStyle}"
                                Text="{Binding Heading}" />
-                    <TextBlock MaxWidth="650"
-                               Margin="0,8,24,0"
+                    <TextBlock MaxWidth="600"
+                               Margin="0,6,24,0"
                                HorizontalAlignment="Left"
-                               Foreground="{StaticResource SecondaryTextBrush}"
-                               FontSize="15"
-                               LineHeight="22"
-                               Text="{Binding Description}"
-                               TextWrapping="Wrap" />
+                               Style="{StaticResource PageDescriptionStyle}"
+                               Text="{Binding Description}" />
                 </StackPanel>
 
                 <Button Grid.Column="1"
                         VerticalAlignment="Center"
-                        Command="{Binding NewCommand}">
+                        Command="{Binding NewCommand}"
+                        Style="{StaticResource PrimaryButtonStyle}">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Margin="0,0,8,0"
+                        <TextBlock Margin="0,0,6,0"
+                                   VerticalAlignment="Center"
                                    FontFamily="Segoe Fluent Icons"
                                    FontSize="14"
                                    Text="&#xE710;" />
-                        <TextBlock Text="{Binding NewButtonText}" />
+                        <TextBlock VerticalAlignment="Center"
+                                   Text="{Binding NewButtonText}" />
                     </StackPanel>
                 </Button>
             </Grid>
 
-            <Border Padding="36,48"
-                    Background="{StaticResource SurfaceBrush}"
-                    BorderBrush="{StaticResource DividerBrush}"
-                    BorderThickness="1"
-                    CornerRadius="10">
+            <!-- ======== Empty State ======== -->
+            <Border Padding="40,44">
                 <Border.Style>
-                    <Style TargetType="Border">
+                    <Style TargetType="Border" BasedOn="{StaticResource CardStyle}">
                         <Setter Property="Visibility" Value="Collapsed" />
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding HasItems}" Value="False">
@@ -60,35 +58,28 @@
                     </Style>
                 </Border.Style>
                 <StackPanel HorizontalAlignment="Center">
-                    <Border Width="52"
-                            Height="52"
-                            HorizontalAlignment="Center"
-                            Background="#E7F2FB"
-                            CornerRadius="26">
-                        <TextBlock HorizontalAlignment="Center"
-                                   VerticalAlignment="Center"
-                                   FontFamily="Segoe Fluent Icons"
-                                   FontSize="23"
-                                   Foreground="{StaticResource AccentBrush}"
-                                   Text="&#xE8B7;" />
-                    </Border>
-                    <TextBlock Margin="0,16,0,0"
+                    <Image Source="pack://application:,,,/Resources/empty-state.png"
+                           Width="120"
+                           Height="120"
+                           HorizontalAlignment="Center"
+                           RenderOptions.BitmapScalingMode="HighQuality" />
+                    <TextBlock Margin="0,14,0,0"
                                HorizontalAlignment="Center"
-                               FontFamily="Segoe UI Variable Display, Segoe UI"
-                               FontSize="18"
+                               FontSize="17"
                                FontWeight="SemiBold"
                                Text="{Binding EmptyTitle}" />
-                    <TextBlock MaxWidth="480"
-                               Margin="0,8,0,18"
+                    <TextBlock MaxWidth="440"
+                               Margin="0,6,0,0"
                                HorizontalAlignment="Center"
                                Foreground="{StaticResource SecondaryTextBrush}"
-                               LineHeight="21"
+                               LineHeight="20"
                                Text="{Binding EmptyText}"
                                TextAlignment="Center"
                                TextWrapping="Wrap" />
                 </StackPanel>
             </Border>
 
+            <!-- ======== Schedule List ======== -->
             <ItemsControl ItemsSource="{Binding Items}">
                 <ItemsControl.Style>
                     <Style TargetType="ItemsControl">
@@ -104,10 +95,7 @@
                     <DataTemplate>
                         <Border Margin="0,0,0,8"
                                 Padding="18,14"
-                                Background="{StaticResource SurfaceBrush}"
-                                BorderBrush="{StaticResource DividerBrush}"
-                                BorderThickness="1"
-                                CornerRadius="8">
+                                Style="{StaticResource CardStyle}">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
@@ -118,32 +106,32 @@
                                 </Grid.ColumnDefinitions>
 
                                 <StackPanel Grid.Column="0">
-                                    <TextBlock FontSize="15"
+                                    <TextBlock FontSize="14"
                                                FontWeight="SemiBold"
                                                Text="{Binding PresetName}" />
-                                    <TextBlock Margin="0,4,0,0"
+                                    <TextBlock Margin="0,3,0,0"
                                                Foreground="{StaticResource SecondaryTextBrush}"
                                                FontSize="12"
                                                Text="{Binding KindDescription}" />
-                                    <TextBlock Margin="0,7,0,0"
+                                    <TextBlock Margin="0,6,0,0"
                                                Foreground="{StaticResource PrimaryTextBrush}"
                                                FontSize="12"
                                                Text="{Binding LastExecutionText}" />
-                                    <TextBlock Margin="0,3,0,0"
+                                    <TextBlock Margin="0,2,0,0"
                                                Foreground="{StaticResource SecondaryTextBrush}"
                                                FontSize="12"
                                                Text="{Binding LastSuccessfulRunText}" />
                                 </StackPanel>
 
                                 <TextBlock Grid.Column="1"
-                                           Margin="16,0"
+                                           Margin="14,0"
                                            VerticalAlignment="Center"
                                            Foreground="{StaticResource SecondaryTextBrush}"
                                            FontSize="12"
                                            Text="{Binding NextRunText}" />
 
                                 <CheckBox Grid.Column="2"
-                                          Margin="16,0"
+                                          Margin="14,0"
                                           VerticalAlignment="Center"
                                           IsChecked="{Binding IsEnabled, Mode=OneWay}"
                                           Command="{Binding DataContext.ToggleEnabledCommand, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
@@ -151,14 +139,16 @@
 
                                 <Button Grid.Column="3"
                                         Margin="4,0"
-                                        Padding="8,4"
+                                        Style="{StaticResource SecondaryButtonStyle}"
+                                        Padding="10,4"
                                         Content="编辑"
                                         Command="{Binding DataContext.EditCommand, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
                                         CommandParameter="{Binding}" />
 
                                 <Button Grid.Column="4"
                                         Margin="4,0"
-                                        Padding="8,4"
+                                        Style="{StaticResource DangerButtonStyle}"
+                                        Padding="10,4"
                                         Content="删除"
                                         Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
                                         CommandParameter="{Binding}" />

@@ -9,91 +9,91 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <Border Padding="24,16"
+        <!-- ======== Top Toolbar + Target Config ======== -->
+        <Border Grid.Row="0"
+                Padding="20,12"
                 Background="{StaticResource SurfaceBrush}"
                 BorderBrush="{StaticResource DividerBrush}"
                 BorderThickness="0,0,0,1">
-            <Grid IsEnabled="{Binding CanEditPreset}">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="20" />
-                    <ColumnDefinition Width="220" />
-                    <ColumnDefinition Width="14" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
+            <StackPanel IsEnabled="{Binding CanEditPreset}">
+                <!-- Row 1: Back + Name + Description + Actions -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="200" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
 
-                <Button Command="{Binding BackCommand}"
-                        Content="{Binding BackButtonText}" />
+                    <Button Command="{Binding BackCommand}"
+                            Style="{StaticResource SubtleButtonStyle}"
+                            Content="{Binding BackButtonText}" />
 
-                <StackPanel Grid.Column="2">
-                    <TextBlock Margin="0,0,0,4"
-                               FontSize="12"
-                               Foreground="{StaticResource SecondaryTextBrush}"
-                               Text="{Binding PresetNameLabel}" />
-                    <TextBox MinHeight="32"
-                             Padding="8,5"
-                             Text="{Binding Editor.PresetName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Style="{StaticResource FieldLabelStyle}"
+                                   FontSize="12"
+                                   Text="{Binding PresetNameLabel}" />
+                        <TextBox Tag="输入预设名称"
+                                 Text="{Binding Editor.PresetName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
 
-                <StackPanel Grid.Column="4">
-                    <TextBlock Margin="0,0,0,4"
-                               FontSize="12"
-                               Foreground="{StaticResource SecondaryTextBrush}"
-                               Text="{Binding PresetDescriptionLabel}" />
-                    <TextBox MinHeight="32"
-                             Padding="8,5"
-                             Text="{Binding Editor.PresetDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                </StackPanel>
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Style="{StaticResource FieldLabelStyle}"
+                                   FontSize="12"
+                                   Text="{Binding PresetDescriptionLabel}" />
+                        <TextBox Tag="输入预设说明（可选）"
+                                 Text="{Binding Editor.PresetDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
 
-                <StackPanel Grid.Column="5"
-                            Margin="18,0,0,0"
-                            VerticalAlignment="Bottom"
-                            Orientation="Horizontal">
-                    <TextBlock Margin="0,0,12,0"
-                               VerticalAlignment="Center"
-                               Foreground="#A15C00"
-                               Text="{Binding UnsavedIndicatorText}"
-                               Visibility="{Binding IsEditorDirty, Converter={StaticResource BooleanToVisibilityConverter}}" />
-                    <Button Margin="0,0,8,0"
-                            Command="{Binding RecordCommand}"
-                            Content="{Binding RecordButtonText}" />
-                    <Button Command="{Binding SaveCommand}"
-                            Content="{Binding SaveButtonText}" />
-                    <Button Margin="8,0,0,0"
-                            Command="{Binding ExportCommand}"
-                            Content="{Binding ExportButtonText}" />
-                </StackPanel>
+                    <StackPanel Grid.Column="5"
+                                Margin="14,0,0,0"
+                                VerticalAlignment="Bottom"
+                                Orientation="Horizontal">
+                        <TextBlock Margin="0,0,10,0"
+                                   VerticalAlignment="Center"
+                                   Foreground="{StaticResource WarningBrush}"
+                                   FontSize="12"
+                                   Text="{Binding UnsavedIndicatorText}"
+                                   Visibility="{Binding IsEditorDirty, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                        <Button Command="{Binding RecordCommand}"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Content="{Binding RecordButtonText}" />
+                        <Button Margin="6,0,0,0"
+                                Command="{Binding SaveCommand}"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Content="{Binding SaveButtonText}" />
+                        <Button Margin="6,0,0,0"
+                                Command="{Binding ExportCommand}"
+                                Style="{StaticResource SubtleButtonStyle}"
+                                Content="{Binding ExportButtonText}" />
+                    </StackPanel>
+                </Grid>
 
-                <Border Grid.Row="1"
-                        Grid.ColumnSpan="6"
-                        Margin="0,16,0,0"
+                <!-- Row 2: Target Config + Start Button -->
+                <Border Margin="0,10,0,0"
                         Padding="14"
                         Background="#F6F8FB"
-                        BorderBrush="{StaticResource DividerBrush}"
+                        BorderBrush="{StaticResource BorderBrush}"
                         BorderThickness="1"
-                        CornerRadius="8">
+                        CornerRadius="{StaticResource CardCornerRadius}">
                     <Grid>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="220" />
-                            <ColumnDefinition Width="18" />
+                            <ColumnDefinition Width="200" />
+                            <ColumnDefinition Width="14" />
                             <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="18" />
-                            <ColumnDefinition Width="220" />
+                            <ColumnDefinition Width="14" />
+                            <ColumnDefinition Width="200" />
+                            <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
                         <StackPanel>
-                            <TextBlock Margin="0,0,0,5"
+                            <TextBlock Style="{StaticResource FieldLabelStyle}"
                                        FontSize="12"
-                                       Foreground="{StaticResource SecondaryTextBrush}"
                                        Text="{Binding Editor.TargetModeLabel}" />
                             <ComboBox ItemsSource="{Binding Editor.TargetModes}"
                                       DisplayMemberPath="Label"
@@ -103,65 +103,60 @@
 
                         <StackPanel Grid.Column="2"
                                     Visibility="{Binding Editor.UsesWindowTarget, Converter={StaticResource BooleanToVisibilityConverter}}">
-                            <TextBlock Margin="0,0,0,5"
+                            <TextBlock Style="{StaticResource FieldLabelStyle}"
                                        FontSize="12"
-                                       Foreground="{StaticResource SecondaryTextBrush}"
                                        Text="{Binding Editor.WindowTargetLabel}" />
                             <DockPanel LastChildFill="True">
                                 <Button DockPanel.Dock="Right"
-                                        Margin="10,0,0,0"
+                                        Margin="8,0,0,0"
                                         Command="{Binding Editor.SelectWindowCommand}"
+                                        Style="{StaticResource SecondaryButtonStyle}"
                                         Content="{Binding Editor.WindowSelectButtonText}" />
                                 <TextBlock VerticalAlignment="Center"
                                            Text="{Binding Editor.WindowTargetSummary}"
                                            TextTrimming="CharacterEllipsis" />
                             </DockPanel>
-                            <TextBlock Margin="0,5,0,0"
+                            <TextBlock Margin="0,4,0,0"
                                        FontSize="12"
-                                       Foreground="#A15C00"
+                                       Foreground="{StaticResource WarningBrush}"
                                        Text="{Binding Editor.WindowTargetStatus}"
                                        TextWrapping="Wrap" />
                         </StackPanel>
 
                         <StackPanel Grid.Column="4"
                                     Visibility="{Binding Editor.UsesWindowTarget, Converter={StaticResource BooleanToVisibilityConverter}}">
-                            <TextBlock Margin="0,0,0,5"
+                            <TextBlock Style="{StaticResource FieldLabelStyle}"
                                        FontSize="12"
-                                       Foreground="{StaticResource SecondaryTextBrush}"
                                        Text="{Binding Editor.WindowTitleLabel}" />
-                            <TextBox Padding="8,5"
+                            <TextBox Tag="输入窗口标题关键词"
                                      Text="{Binding Editor.TargetWindowTitle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                            <TextBlock Margin="0,8,0,5"
+                            <TextBlock Margin="0,6,0,0"
+                                       Style="{StaticResource FieldLabelStyle}"
                                        FontSize="12"
-                                       Foreground="{StaticResource SecondaryTextBrush}"
                                        Text="{Binding Editor.WindowTitleMatchLabel}" />
-                            <ComboBox
-                                      ItemsSource="{Binding Editor.WindowTitleMatchModes}"
+                            <ComboBox ItemsSource="{Binding Editor.WindowTitleMatchModes}"
                                       DisplayMemberPath="Label"
                                       SelectedValue="{Binding Editor.WindowTitleMatchMode, Mode=TwoWay}"
                                       SelectedValuePath="Value" />
                         </StackPanel>
+
+                        <!-- Start Button (floats at right of target config) -->
+                        <Button Grid.Column="5"
+                                Margin="14,0,0,0"
+                                VerticalAlignment="Bottom"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Padding="18,8"
+                                Command="{Binding StartExecutionCommand}"
+                                Content="{Binding StartExecutionButtonText}"
+                                IsEnabled="{Binding CanStartExecution}"
+                                Visibility="{Binding ShowsExecutionPanel, Converter={StaticResource BooleanToVisibilityConverter}}" />
                     </Grid>
                 </Border>
-            </Grid>
+            </StackPanel>
         </Border>
 
-        <Border Grid.Row="1"
-                Margin="24,12,24,0"
-                Padding="16,12"
-                Background="#F4F8FC"
-                BorderBrush="#C9D8E8"
-                BorderThickness="1"
-                CornerRadius="10"
-                Visibility="{Binding ShowsExecutionPanel, Converter={StaticResource BooleanToVisibilityConverter}}">
-            <Button HorizontalAlignment="Left"
-                    Padding="20,8"
-                    Command="{Binding StartExecutionCommand}"
-                    Content="{Binding StartExecutionButtonText}"
-                    IsEnabled="{Binding CanStartExecution}" />
-        </Border>
-
-        <editor:ActionEditorView Grid.Row="2"
+        <!-- ======== Action Editor (fills remaining space) ======== -->
+        <editor:ActionEditorView Grid.Row="1"
                                  IsEnabled="{Binding DataContext.CanEditPreset, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
                                  DataContext="{Binding Editor}" />
     </Grid>

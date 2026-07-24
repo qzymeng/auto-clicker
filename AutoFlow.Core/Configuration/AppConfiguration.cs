@@ -17,6 +17,8 @@ public sealed class AppConfiguration
     public LogConfiguration Logs { get; set; } = new();
 
     public HotKeyConfiguration HotKeys { get; set; } = new();
+
+    public WindowStateConfiguration WindowState { get; set; } = new();
 }
 
 public sealed class HotKeyConfiguration
@@ -38,4 +40,19 @@ public sealed class LogConfiguration
     public int RetentionDays { get; set; } = 30;
 
     public int MaximumFailureScreenshotsPerPreset { get; set; } = 100;
+}
+
+public sealed class WindowStateConfiguration
+{
+    public double Left { get; set; } = double.NaN;
+
+    public double Top { get; set; } = double.NaN;
+
+    public double Width { get; set; } = double.NaN;
+
+    public double Height { get; set; } = double.NaN;
+
+    public bool IsMaximized { get; set; }
+
+    public bool IsNavCollapsed { get; set; }
 }

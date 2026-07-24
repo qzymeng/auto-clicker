@@ -3,24 +3,10 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              ThemeMode="Light">
     <Application.Resources>
-        <SolidColorBrush x:Key="AppBackgroundBrush" Color="#F5F6F8" />
-        <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
-        <SolidColorBrush x:Key="SidebarBrush" Color="#EEF1F5" />
-        <SolidColorBrush x:Key="PrimaryTextBrush" Color="#1B1B1F" />
-        <SolidColorBrush x:Key="SecondaryTextBrush" Color="#5F636B" />
-        <SolidColorBrush x:Key="AccentBrush" Color="#0067C0" />
-        <SolidColorBrush x:Key="DividerBrush" Color="#DDE1E7" />
-
-        <Style TargetType="Window">
-            <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI" />
-            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
-            <Setter Property="Background" Value="{StaticResource AppBackgroundBrush}" />
-        </Style>
-
-        <Style TargetType="Button">
-            <Setter Property="MinHeight" Value="34" />
-            <Setter Property="Padding" Value="16,7" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-        </Style>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/FluentTheme.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
     </Application.Resources>
 </Application>

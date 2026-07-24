@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Interop;
 using AutoFlow.App.Editor;
 using AutoFlow.App.Presets;
@@ -32,11 +33,25 @@ namespace AutoFlow.App;
 
 public partial class MainWindow : Window
 {
+    public static readonly DependencyProperty IsNavCollapsedProperty =
+        DependencyProperty.Register(
+            nameof(IsNavCollapsed),
+            typeof(bool),
+            typeof(MainWindow),
+            new PropertyMetadata(false));
+
+    public bool IsNavCollapsed
+    {
+        get => (bool)GetValue(IsNavCollapsedProperty);
+        set => SetValue(IsNavCollapsedProperty, value);
+    }
+
     private bool _changingNavigation;
     private readonly WindowCloseCoordinator _closeCoordinator;
     private readonly ScheduleEngine? _scheduleEngine;
     private readonly SchedulePageViewModel _scheduleWorkspace;
     private readonly AppConfiguration _configuration;
+    private readonly IConfigurationService _configurationService;
     private readonly IExecutionWorkflowService _executionWorkflowService;
     private readonly ITrayIconService? _trayIconService;
     private readonly IHotKeyRegistrationController _hotKeyController;
@@ -60,13 +75,16 @@ public partial class MainWindow : Window
         ArgumentNullException.ThrowIfNull(localizationService);
         ArgumentNullException.ThrowIfNull(presetRepository);
         _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
-        ArgumentNullException.ThrowIfNull(configurationService);
+        _configurationService = configurationService ?? throw new ArgumentNullException(nameof(configurationService));
         ArgumentNullException.ThrowIfNull(startupService);
         ArgumentNullException.ThrowIfNull(logger);
         ArgumentNullException.ThrowIfNull(dataPaths);
         _logger = logger;
 
         InitializeComponent();
+
+        // Restore saved window position and size.
+        RestoreWindowState();
 
         // Set window icon with all sizes from ICO file for proper taskbar display.
         try
@@ -269,6 +287,7 @@ public partial class MainWindow : Window
         var handle = new WindowInteropHelper(this).Handle;
         _windowSource = HwndSource.FromHwnd(handle);
         _windowSource?.AddHook(OnWindowMessage);
+        StateChanged += OnWindowStateChanged;
         try
         {
             _hotKeyController.Initialize(handle, _configuration.HotKeys.Bindings);
@@ -278,6 +297,145 @@ public partial class MainWindow : Window
             _logger.Log(LogLevel.Error, "hotkeys.registration-failed", exception.Message, exception);
             _trayIconService?.ShowNotification("AutoFlow 快捷键", exception.Message, isError: true);
         }
+    }
+
+    // ======== Title Bar ========
+
+    private void OnTitleBarMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ClickCount == 2)
+        {
+            ToggleMaximize();
+            return;
+        }
+
+        DragMove();
+    }
+
+    private void OnTitleBarMouseUp(object sender, MouseButtonEventArgs e)
+    {
+        // Single-click handled by DragMove in MouseDown; nothing needed here.
+    }
+
+    private void OnMinimizeClick(object sender, RoutedEventArgs e) =>
+        WindowState = WindowState.Minimized;
+
+    private void OnMaximizeClick(object sender, RoutedEventArgs e) =>
+        ToggleMaximize();
+
+    private void OnCloseClick(object sender, RoutedEventArgs e) =>
+        Close();
+
+    private void ToggleMaximize()
+    {
+        WindowState = WindowState == WindowState.Maximized
+            ? WindowState.Normal
+            : WindowState.Maximized;
+    }
+
+    private void OnWindowStateChanged(object? sender, EventArgs e)
+    {
+        if (MaximizeIcon is not null)
+        {
+            // E923 = Restore icon, E739 = Maximize icon
+            MaximizeIcon.Text = WindowState == WindowState.Maximized
+                ? ""
+                : "";
+        }
+    }
+
+    // ======== Navigation Toggle ========
+
+    private void OnNavToggleClick(object sender, RoutedEventArgs e)
+    {
+        IsNavCollapsed = !IsNavCollapsed;
+        ApplyNavigationState();
+    }
+
+    private void ApplyNavigationState()
+    {
+        if (IsNavCollapsed)
+        {
+            NavigationColumn.Width = new GridLength(64);
+            NavToggleIcon.Text = ""; // ChevronRight
+        }
+        else
+        {
+            NavigationColumn.Width = new GridLength(220);
+            NavToggleIcon.Text = ""; // ChevronLeft
+        }
+    }
+
+    // ======== Window State Persistence ========
+
+    private void RestoreWindowState()
+    {
+        var ws = _configuration.WindowState;
+
+        if (!double.IsNaN(ws.Left) && !double.IsNaN(ws.Top))
+        {
+            // Ensure the position is still on a connected screen.
+            var rect = new System.Windows.Rect(ws.Left, ws.Top, ws.Width, ws.Height);
+            var isVisible = System.Windows.Forms.Screen.AllScreens.Any(screen =>
+                screen.WorkingArea.IntersectsWith(
+                    new System.Drawing.Rectangle(
+                        (int)rect.Left, (int)rect.Top,
+                        (int)rect.Width, (int)rect.Height)));
+
+            if (isVisible)
+            {
+                Left = ws.Left;
+                Top = ws.Top;
+            }
+        }
+
+        if (!double.IsNaN(ws.Width) && ws.Width > 0)
+        {
+            Width = ws.Width;
+        }
+
+        if (!double.IsNaN(ws.Height) && ws.Height > 0)
+        {
+            Height = ws.Height;
+        }
+
+        if (ws.IsMaximized)
+        {
+            // Defer maximize to Loaded so the window is fully initialized.
+            Loaded += (_, _) => WindowState = WindowState.Maximized;
+        }
+
+        if (ws.IsNavCollapsed)
+        {
+            IsNavCollapsed = true;
+            ApplyNavigationState();
+        }
+    }
+
+    private void SaveWindowState()
+    {
+        var ws = _configuration.WindowState;
+
+        if (WindowState == WindowState.Maximized)
+        {
+            ws.Left = RestoreBounds.Left;
+            ws.Top = RestoreBounds.Top;
+            ws.Width = RestoreBounds.Width;
+            ws.Height = RestoreBounds.Height;
+            ws.IsMaximized = true;
+        }
+        else
+        {
+            ws.Left = Left;
+            ws.Top = Top;
+            ws.Width = Width;
+            ws.Height = Height;
+            ws.IsMaximized = false;
+        }
+
+        ws.IsNavCollapsed = IsNavCollapsed;
+
+        _ = _configurationService.SaveAsync(_configuration);
     }
 
     private IntPtr OnWindowMessage(
@@ -331,6 +489,8 @@ public partial class MainWindow : Window
 
     private async void OnClosing(object? sender, CancelEventArgs e)
     {
+        SaveWindowState();
+
         if (_trayIconService is not null &&
             WindowClosePolicy.Decide(_configuration.CloseBehavior, _explicitExitRequested) ==
             WindowCloseAction.HideToTray)

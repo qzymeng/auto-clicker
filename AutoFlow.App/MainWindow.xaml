@@ -12,81 +12,176 @@
         Icon="pack://application:,,,/Resources/app.ico"
         Width="1480"
         Height="860"
-        MinWidth="1180"
-        MinHeight="700"
-        WindowStartupLocation="CenterScreen">
+        MinWidth="900"
+        MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        AllowsTransparency="False"
+        ResizeMode="CanResizeWithGrip"
+        Background="{StaticResource AppBackgroundBrush}">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0"
+                      ResizeBorderThickness="6"
+                      GlassFrameThickness="0"
+                      CornerRadius="0"
+                      UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
     </Window.Resources>
 
     <Grid>
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
-            <RowDefinition Height="38" />
+            <RowDefinition Height="36" />
         </Grid.RowDefinitions>
 
-        <Grid>
+        <!-- ======== Custom Title Bar ======== -->
+        <Grid Grid.Row="0" Height="40"
+              Background="{StaticResource NavigationBackgroundBrush}"
+              MouseLeftButtonDown="OnTitleBarMouseDown"
+              MouseLeftButtonUp="OnTitleBarMouseUp">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="220" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <!-- App Icon + Name -->
+            <StackPanel Grid.Column="0"
+                        Orientation="Horizontal"
+                        Margin="14,0,0,0"
+                        VerticalAlignment="Center">
+                <Image Width="18" Height="18"
+                       Source="pack://application:,,,/Resources/app.ico"
+                       Margin="0,0,8,0" />
+                <TextBlock Text="AutoFlow"
+                           FontSize="13"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center"
+                           Foreground="{StaticResource PrimaryTextBrush}" />
+            </StackPanel>
+
+            <!-- Window Controls -->
+            <StackPanel Grid.Column="2"
+                        Orientation="Horizontal"
+                        VerticalAlignment="Stretch">
+                <Button x:Name="MinimizeButton"
+                        Width="46"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Foreground="{StaticResource PrimaryTextBrush}"
+                        Click="OnMinimizeClick"
+                        Style="{x:Null}"
+                        WindowChrome.IsHitTestVisibleInChrome="True">
+                    <TextBlock Text="&#xE949;"
+                               FontFamily="Segoe Fluent Icons"
+                               FontSize="10"
+                               HorizontalAlignment="Center" />
+                </Button>
+                <Button x:Name="MaximizeButton"
+                        Width="46"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Foreground="{StaticResource PrimaryTextBrush}"
+                        Click="OnMaximizeClick"
+                        Style="{x:Null}"
+                        WindowChrome.IsHitTestVisibleInChrome="True">
+                    <TextBlock x:Name="MaximizeIcon"
+                               Text="&#xE739;"
+                               FontFamily="Segoe Fluent Icons"
+                               FontSize="10"
+                               HorizontalAlignment="Center" />
+                </Button>
+                <Button x:Name="CloseButton"
+                        Width="46"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Foreground="{StaticResource PrimaryTextBrush}"
+                        Click="OnCloseClick"
+                        Style="{x:Null}"
+                        WindowChrome.IsHitTestVisibleInChrome="True">
+                    <TextBlock Text="&#xE8BB;"
+                               FontFamily="Segoe Fluent Icons"
+                               FontSize="10"
+                               HorizontalAlignment="Center" />
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- ======== Main Content Area ======== -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="NavigationColumn" Width="220" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
+            <!-- Navigation Sidebar -->
             <Border Grid.Column="0"
-                    Background="{StaticResource SidebarBrush}"
+                    Background="{StaticResource NavigationBackgroundBrush}"
                     BorderBrush="{StaticResource DividerBrush}"
                     BorderThickness="0,0,1,0">
-                <DockPanel Margin="16,20,16,16">
-                    <StackPanel DockPanel.Dock="Top" Margin="8,0,8,28">
-                        <TextBlock FontSize="24" FontWeight="SemiBold" Text="AutoFlow" />
-                        <TextBlock Margin="0,4,0,0"
-                                   Foreground="{StaticResource SecondaryTextBrush}"
-                                   Text="{Binding AppSubtitle}" />
-                    </StackPanel>
+                <DockPanel>
+                    <!-- Toggle Button at Top -->
+                    <Button x:Name="NavToggleButton"
+                            DockPanel.Dock="Top"
+                            HorizontalAlignment="Right"
+                            Style="{StaticResource IconButtonStyle}"
+                            Margin="0,4,8,8"
+                            Click="OnNavToggleClick"
+                            ToolTip="折叠/展开导航栏">
+                        <TextBlock x:Name="NavToggleIcon"
+                                   Text="&#xE76B;"
+                                   FontFamily="Segoe Fluent Icons"
+                                   FontSize="14" />
+                    </Button>
 
+                    <!-- Navigation List -->
                     <ListBox x:Name="NavigationList"
                              ItemsSource="{Binding NavigationItems}"
                              SelectedItem="{Binding SelectedNavigationItem, Mode=OneWay}"
-                             Background="Transparent"
-                             BorderThickness="0"
+                             Style="{StaticResource NavigationListBoxStyle}"
                              SelectionChanged="OnNavigationSelectionChanged">
                         <ListBox.ItemContainerStyle>
-                            <Style TargetType="ListBoxItem">
-                                <Setter Property="Margin" Value="0,2" />
-                                <Setter Property="Padding" Value="12,10" />
-                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                                <Setter Property="BorderThickness" Value="0" />
-                                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-                                <Style.Triggers>
-                                    <Trigger Property="IsSelected" Value="True">
-                                        <Setter Property="Background" Value="#D7E8F8" />
-                                        <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
-                                        <Setter Property="FontWeight" Value="SemiBold" />
-                                    </Trigger>
-                                </Style.Triggers>
+                            <Style TargetType="ListBoxItem"
+                                   BasedOn="{StaticResource NavigationListBoxItemStyle}">
+                                <Setter Property="ToolTip" Value="{Binding Title}" />
                             </Style>
                         </ListBox.ItemContainerStyle>
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="28" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
+                                <StackPanel Orientation="Horizontal">
                                     <TextBlock VerticalAlignment="Center"
                                                FontFamily="Segoe Fluent Icons"
                                                FontSize="16"
-                                               Text="{Binding Glyph}" />
-                                    <TextBlock Grid.Column="1"
-                                               VerticalAlignment="Center"
+                                               Text="{Binding Glyph}"
+                                               Width="24"
+                                               TextAlignment="Center" />
+                                    <TextBlock VerticalAlignment="Center"
                                                FontSize="14"
-                                               Text="{Binding Title}" />
-                                </Grid>
+                                               Margin="10,0,0,0"
+                                               Text="{Binding Title}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsNavCollapsed, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
                 </DockPanel>
             </Border>
 
+            <!-- Page Content -->
             <Grid Grid.Column="1">
                 <Grid Visibility="{Binding IsPresetLibraryVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <presets:PresetLibraryView DataContext="{Binding PresetWorkspace}" />
@@ -106,7 +201,8 @@
             </Grid>
         </Grid>
 
-        <Border Grid.Row="1"
+        <!-- ======== Bottom Status Bar ======== -->
+        <Border Grid.Row="2"
                 Padding="18,0"
                 Background="{StaticResource SurfaceBrush}"
                 BorderBrush="{StaticResource DividerBrush}"
@@ -118,6 +214,7 @@
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Column="0"
                            VerticalAlignment="Center"
+                           FontSize="12"
                            Foreground="{StaticResource SecondaryTextBrush}"
                            Text="{Binding TaskStatus}" />
                 <StackPanel Grid.Column="1"
@@ -125,14 +222,14 @@
                             VerticalAlignment="Center">
                     <TextBlock Margin="12,0,0,0"
                                VerticalAlignment="Center"
-                               Foreground="{StaticResource SecondaryTextBrush}"
+                               FontSize="12"
                                Text="{Binding AdminStatusLabel}">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock">
-                                <Setter Property="Foreground" Value="#A4262C" />
+                                <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsRunningAsAdmin}" Value="True">
-                                        <Setter Property="Foreground" Value="#187A38" />
+                                        <Setter Property="Foreground" Value="{StaticResource SuccessBrush}" />
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
