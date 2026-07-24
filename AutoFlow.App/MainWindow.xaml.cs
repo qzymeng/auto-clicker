@@ -372,10 +372,12 @@ public partial class MainWindow : Window
     {
         var ws = _configuration.WindowState;
 
-        if (!double.IsNaN(ws.Left) && !double.IsNaN(ws.Top))
+        if (ws.Left.HasValue && ws.Top.HasValue)
         {
             // Ensure the position is still on a connected screen.
-            var rect = new System.Windows.Rect(ws.Left, ws.Top, ws.Width, ws.Height);
+            var width = ws.Width ?? Width;
+            var height = ws.Height ?? Height;
+            var rect = new System.Windows.Rect(ws.Left.Value, ws.Top.Value, width, height);
             var isVisible = System.Windows.Forms.Screen.AllScreens.Any(screen =>
                 screen.WorkingArea.IntersectsWith(
                     new System.Drawing.Rectangle(
@@ -384,24 +386,23 @@ public partial class MainWindow : Window
 
             if (isVisible)
             {
-                Left = ws.Left;
-                Top = ws.Top;
+                Left = ws.Left.Value;
+                Top = ws.Top.Value;
             }
         }
 
-        if (!double.IsNaN(ws.Width) && ws.Width > 0)
+        if (ws.Width is > 0)
         {
-            Width = ws.Width;
+            Width = ws.Width.Value;
         }
 
-        if (!double.IsNaN(ws.Height) && ws.Height > 0)
+        if (ws.Height is > 0)
         {
-            Height = ws.Height;
+            Height = ws.Height.Value;
         }
 
         if (ws.IsMaximized)
         {
-            // Defer maximize to Loaded so the window is fully initialized.
             Loaded += (_, _) => WindowState = WindowState.Maximized;
         }
 

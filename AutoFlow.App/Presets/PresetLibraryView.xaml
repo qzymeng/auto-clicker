@@ -20,7 +20,9 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel>
-                    <TextBlock Style="{StaticResource PageTitleStyle}"
+                    <TextBlock FontFamily="Segoe UI Variable Display, Segoe UI"
+                               FontSize="28"
+                               FontWeight="SemiBold"
                                Text="{Binding LibraryHeading}" />
                     <TextBlock MaxWidth="600"
                                Margin="0,6,24,0"

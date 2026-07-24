@@ -23,10 +23,10 @@ public sealed class SettingsPageViewTests
             try
             {
                 var application = Application.Current ?? new Application();
-                application.Resources["SurfaceBrush"] = Brushes.White;
-                application.Resources["DividerBrush"] = Brushes.LightGray;
-                application.Resources["SecondaryTextBrush"] = Brushes.Gray;
-                application.Resources["AccentBrush"] = Brushes.Blue;
+                // Merge the FluentTheme so all styles are available.
+                var themeUri = new Uri("pack://application:,,,/AutoFlow.App;component/Themes/FluentTheme.xaml", UriKind.Absolute);
+                application.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = themeUri });
+                // Ensure BooleanToVisibilityConverter is registered under the key the XAML expects.
                 application.Resources["BoolToVis"] = new BooleanToVisibilityConverter();
                 var view = new SettingsPageView
                 {

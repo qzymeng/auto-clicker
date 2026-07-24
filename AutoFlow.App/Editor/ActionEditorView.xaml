@@ -374,8 +374,9 @@
         </Grid.RowDefinitions>
 
         <StackPanel>
-            <TextBlock Style="{StaticResource PageTitleStyle}"
+            <TextBlock FontFamily="Segoe UI Variable Display, Segoe UI"
                        FontSize="22"
+                       FontWeight="SemiBold"
                        Text="{Binding Heading}" />
             <TextBlock MaxWidth="900"
                        Margin="0,4,0,0"
