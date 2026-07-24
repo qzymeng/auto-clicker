@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Actorym 轻序是一款 Windows 桌面自动化工具，支持录制、编辑和定时执行鼠标键盘操作。">
+  <meta name="theme-color" content="#0b1324">
+  <meta property="og:title" content="Actorym 轻序 — 让重复操作顺流而行">
+  <meta property="og:description" content="录制、编排并自动执行 Windows 桌面操作。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://actorym.qzym.top/">
+  <link rel="canonical" href="https://actorym.qzym.top/">
+  <title>Actorym 轻序 — Windows 桌面自动化工具</title>
+  <link rel="icon" href="./assets/app-icon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="./assets/app-icon.png">
+  <link rel="manifest" href="./site.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./site.config.js" defer></script>
+  <script src="./script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <canvas id="particle-canvas" aria-hidden="true"></canvas>
+  <div class="cursor-glow" aria-hidden="true"></div>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+  <div class="noise" aria-hidden="true"></div>
+
+  <header class="site-header" data-header>
+    <div class="container nav-shell">
+      <a class="brand" href="#top" aria-label="Actorym 轻序首页">
+        <img src="./assets/app-icon.png" alt="" width="38" height="38">
+        <span class="brand-copy">
+          <strong>Actorym</strong>
+          <small>轻序</small>
+        </span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="主导航">
+        <a href="#features">功能</a>
+        <a href="#workflow">工作方式</a>
+        <a href="#download">下载</a>
+        <a href="#faq">常见问题</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="icon-button" type="button" data-theme-toggle aria-label="切换明暗主题">
+          <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3V1m0 22v-2M4.22 4.22 2.8 2.8m18.4 18.4-1.42-1.42M3 12H1m22 0h-2M4.22 19.78 2.8 21.2m18.4-18.4-1.42 1.42M16.5 12a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Z"/></svg>
+          <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 15.8A8.5 8.5 0 0 1 8.2 3.4 8.5 8.5 0 1 0 20.6 15.8Z"/></svg>
+        </button>
+        <a class="button button-small button-primary" href="#download">立即下载</a>
+        <button class="menu-button" type="button" data-menu-toggle aria-expanded="false" aria-controls="mobile-menu" aria-label="打开导航">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-menu" id="mobile-menu" data-mobile-menu>
+      <a href="#features">功能</a>
+      <a href="#workflow">工作方式</a>
+      <a href="#download">下载</a>
+      <a href="#faq">常见问题</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="container hero-grid">
+        <div class="hero-copy reveal">
+          <div class="eyebrow">
+            <span class="pulse-dot"></span>
+            为 Windows 10 / 11 打造
+          </div>
+          <h1>把重复操作，<br><span class="gradient-text">交给轻序。</span></h1>
+          <p class="hero-lead">录制鼠标与键盘操作，像搭积木一样编排动作，再按你的时间与条件自动执行。</p>
+          <div class="hero-actions">
+            <a class="button button-primary button-large magnetic" href="#download">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 21h14"/></svg>
+              下载 Windows 版
+            </a>
+            <a class="button button-ghost button-large" href="#workflow">
+              看看如何工作
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </a>
+          </div>
+          <div class="hero-meta">
+            <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>绿色免安装</span>
+            <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>本地运行</span>
+            <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>无需账户</span>
+          </div>
+        </div>
+
+        <div class="hero-visual reveal" data-parallax-area>
+          <div class="visual-orbit orbit-one" aria-hidden="true"></div>
+          <div class="visual-orbit orbit-two" aria-hidden="true"></div>
+          <div class="app-window" data-tilt>
+            <div class="window-titlebar">
+              <div class="window-brand"><img src="./assets/app-icon.png" alt="" width="22" height="22"><span>Actorym 轻序</span></div>
+              <div class="window-controls" aria-hidden="true"><span>—</span><span>□</span><span>×</span></div>
+            </div>
+            <div class="window-body">
+              <aside class="mock-sidebar">
+                <div class="side-brand"></div>
+                <div class="side-item active"><span></span><i></i></div>
+                <div class="side-item"><span></span><i></i></div>
+                <div class="side-item"><span></span><i></i></div>
+                <div class="side-item"><span></span><i></i></div>
+                <div class="side-spacer"></div>
+                <div class="side-item"><span></span><i></i></div>
+              </aside>
+              <div class="mock-content">
+                <div class="mock-toolbar">
+                  <div><small>自动化预设</small><strong>每日工作流</strong></div>
+                  <button type="button" tabindex="-1"><span></span>开始执行</button>
+                </div>
+                <div class="timeline-card">
+                  <div class="timeline-head"><span>动作序列</span><small>5 个动作</small></div>
+                  <div class="action-row is-running" data-demo-row="0"><b class="action-icon">01</b><div><strong>等待目标窗口</strong><small>浏览器 · 最长 30 秒</small></div><em>就绪</em></div>
+                  <div class="action-row" data-demo-row="1"><b class="action-icon">02</b><div><strong>鼠标点击</strong><small>X 824 · Y 462</small></div><em>等待</em></div>
+                  <div class="action-row" data-demo-row="2"><b class="action-icon">03</b><div><strong>文本输入</strong><small>自动填写内容</small></div><em>等待</em></div>
+                  <div class="action-row" data-demo-row="3"><b class="action-icon">04</b><div><strong>延时</strong><small>1.5 秒</small></div><em>等待</em></div>
+                  <div class="action-row" data-demo-row="4"><b class="action-icon">05</b><div><strong>鼠标点击</strong><small>提交操作</small></div><em>等待</em></div>
+                </div>
+              </div>
+            </div>
+            <div class="execution-toast">
+              <span class="status-ring"><i></i></span>
+              <div><small>正在执行</small><strong data-demo-status>等待目标窗口</strong></div>
+              <b data-demo-progress>20%</b>
+            </div>
+            <div class="demo-cursor" aria-hidden="true">
+              <svg viewBox="0 0 32 32"><path d="M4 3 26 16l-9 2 5 9-5 3-5-9-6 7Z"/></svg>
+              <span></span>
+            </div>
+          </div>
+          <div class="floating-chip chip-one"><span>8ms</span>高精度录制</div>
+          <div class="floating-chip chip-two"><span>∞</span>循环执行</div>
+        </div>
+      </div>
+      <div class="scroll-cue" aria-hidden="true"><span></span>向下探索</div>
+    </section>
+
+    <section class="trust-strip" aria-label="产品特性摘要">
+      <div class="container trust-grid reveal">
+        <div><strong>9</strong><span>类基础动作</span></div>
+        <div><strong>4</strong><span>种定时方式</span></div>
+        <div><strong>3</strong><span>种窗口模式</span></div>
+        <div><strong>.atym</strong><span>独立预设格式</span></div>
+      </div>
+    </section>
+
+    <section class="section features" id="features">
+      <div class="container">
+        <div class="section-heading reveal">
+          <div class="eyebrow">核心能力</div>
+          <h2>从录制到执行，<br>每一步都清晰可控。</h2>
+          <p>为复杂桌面流程提供足够的控制力，同时保留直观、轻量的操作体验。</p>
+        </div>
+
+        <div class="bento-grid">
+          <article class="feature-card feature-large reveal" data-tilt>
+            <div class="feature-icon purple"><svg viewBox="0 0 24 24"><path d="M8 6h8M8 12h8M8 18h5M5 6h.01M5 12h.01M5 18h.01"/></svg></div>
+            <div class="feature-copy"><span>动作编辑器</span><h3>像搭积木一样编排流程</h3><p>拖拽排序、动作分组、循环执行、前后等待与失败策略，让简单和复杂流程都能被准确表达。</p></div>
+            <div class="mini-builder" aria-hidden="true">
+              <div class="builder-line"><span>鼠标点击</span><i></i></div>
+              <div class="builder-line nested"><span>循环分组 × 5</span><i></i></div>
+              <div class="builder-line nested deeper"><span>文本输入</span><i></i></div>
+              <div class="builder-line"><span>延时 1.5s</span><i></i></div>
+            </div>
+          </article>
+
+          <article class="feature-card reveal" data-tilt>
+            <div class="feature-icon cyan"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></div>
+            <span>智能录制</span><h3>关键操作或完整轨迹</h3><p>按需选择录制模式，并以最高 8ms 的采样间隔捕捉操作。</p>
+            <div class="record-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </article>
+
+          <article class="feature-card reveal" data-tilt>
+            <div class="feature-icon blue"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 2v4m8-4v4M3 9h18"/></svg></div>
+            <span>定时任务</span><h3>让流程准时发生</h3><p>支持一次、每天、每周与固定间隔执行。</p>
+            <div class="schedule-orbit" aria-hidden="true"><span>09:30</span><i></i></div>
+          </article>
+
+          <article class="feature-card feature-wide reveal" data-tilt>
+            <div class="feature-icon green"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 3v4m8-4v4M8 12h8M8 16h5"/></svg></div>
+            <div><span>目标窗口绑定</span><h3>窗口移动，坐标依然准确</h3><p>按进程、窗口类名或标题定位目标，并自动在屏幕坐标与窗口客户区坐标之间转换。</p></div>
+            <div class="window-target-demo" aria-hidden="true"><div class="target-box"><i></i><span>目标窗口</span></div><div class="crosshair"></div></div>
+          </article>
+
+          <article class="feature-card reveal" data-tilt>
+            <div class="feature-icon orange"><svg viewBox="0 0 24 24"><path d="M12 3 4 7v5c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V7Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+            <span>可靠执行</span><h3>预检、重试与失败截图</h3><p>在执行前发现风险，并为每个动作设置独立的失败处理方式。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section workflow" id="workflow">
+      <div class="container workflow-grid">
+        <div class="workflow-copy reveal">
+          <div class="eyebrow">工作方式</div>
+          <h2>三步，把重复操作变成自动流程。</h2>
+          <p>你可以从录制开始，也可以直接在编辑器中创建动作。所有预设都保存在本地。</p>
+          <div class="workflow-tabs" role="tablist" aria-label="工作流程步骤">
+            <button class="workflow-tab active" type="button" role="tab" aria-selected="true" data-step="0"><b>01</b><span><strong>录制</strong><small>捕捉鼠标和键盘操作</small></span></button>
+            <button class="workflow-tab" type="button" role="tab" aria-selected="false" data-step="1"><b>02</b><span><strong>编排</strong><small>调整动作、循环和策略</small></span></button>
+            <button class="workflow-tab" type="button" role="tab" aria-selected="false" data-step="2"><b>03</b><span><strong>执行</strong><small>立即运行或定时触发</small></span></button>
+          </div>
+        </div>
+
+        <div class="workflow-stage reveal" data-workflow-stage>
+          <div class="stage-glow"></div>
+          <div class="stage-card active" data-stage="0">
+            <div class="stage-top"><span class="record-dot"></span><strong>正在录制</strong><small>00:18</small></div>
+            <div class="record-screen">
+              <div class="browser-bar"><i></i><i></i><i></i><span></span></div>
+              <div class="record-content"><div class="fake-field"></div><div class="fake-field short"></div><div class="fake-button"></div></div>
+              <div class="record-path"><i></i><i></i><i></i><i></i></div>
+              <div class="record-pointer"><svg viewBox="0 0 32 32"><path d="M4 3 26 16l-9 2 5 9-5 3-5-9-6 7Z"/></svg></div>
+            </div>
+            <div class="stage-footer"><span>已捕捉 12 个动作</span><button type="button" tabindex="-1">停止录制</button></div>
+          </div>
+          <div class="stage-card" data-stage="1">
+            <div class="editor-preview">
+              <div class="editor-row"><b>01</b><span>等待窗口</span><small>Chrome</small></div>
+              <div class="editor-group"><div class="editor-row"><b>02</b><span>循环分组</span><small>3 次</small></div><div class="editor-row nested"><b>03</b><span>鼠标点击</span><small>824, 462</small></div><div class="editor-row nested"><b>04</b><span>文本输入</span><small>已配置</small></div></div>
+              <div class="editor-row"><b>05</b><span>延时</span><small>1500 ms</small></div>
+            </div>
+          </div>
+          <div class="stage-card" data-stage="2">
+            <div class="run-preview">
+              <div class="run-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50"/><circle class="run-progress" cx="60" cy="60" r="50"/></svg><strong>68%</strong></div>
+              <h3>流程正在执行</h3><p>当前动作：文本输入</p>
+              <div class="run-controls"><button type="button" tabindex="-1">暂停</button><button type="button" tabindex="-1">单步</button><button type="button" tabindex="-1">停止</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section privacy-section">
+      <div class="container privacy-card reveal">
+        <div class="privacy-orb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 4 7v5c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V7Z"/><path d="M9 12h6M12 9v6"/></svg></div>
+        <div><div class="eyebrow">本地优先</div><h2>你的自动化流程，留在你的电脑。</h2><p>Actorym 无需账号、无需云端同步。预设、配置、日志与失败截图均保存在本地目录中。</p></div>
+        <div class="privacy-list"><span><i></i>无需登录</span><span><i></i>无需上传预设</span><span><i></i>支持便携模式</span></div>
+      </div>
+    </section>
+
+    <section class="section download-section" id="download">
+      <div class="container">
+        <div class="download-panel reveal">
+          <div class="download-backdrop" aria-hidden="true"></div>
+          <div class="download-heading">
+            <div class="eyebrow">下载 Actorym</div>
+            <h2>选择适合你的版本。</h2>
+            <p><span data-version>v1.0.0</span> · <span data-platform>Windows 10 / 11 · x64</span> · 绿色免安装</p>
+          </div>
+
+          <div class="download-grid">
+            <article class="download-card recommended">
+              <span class="recommend-badge">推荐</span>
+              <div class="download-icon"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg></div>
+              <div><span>普通版</span><h3>更快启动</h3><p>多文件绿色版，解压后直接运行，适合大多数用户。</p></div>
+              <a class="button button-primary download-button" data-download="standard" href="https://your-custom-https-link.example/actorym-standard" target="_blank" rel="noopener noreferrer">
+                下载普通版
+                <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 21h14"/></svg>
+              </a>
+            </article>
+
+            <article class="download-card">
+              <div class="download-icon"><svg viewBox="0 0 24 24"><path d="M7 3h8l4 4v14H7zM15 3v5h5"/></svg></div>
+              <div><span>单文件版</span><h3>更便于携带</h3><p>所有组件合并为单个程序，首次启动可能多等待 1–3 秒。</p></div>
+              <a class="button button-ghost download-button" data-download="singleFile" href="https://your-custom-https-link.example/actorym-singlefile" target="_blank" rel="noopener noreferrer">
+                下载单文件版
+                <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 21h14"/></svg>
+              </a>
+            </article>
+          </div>
+
+          <div class="download-note">
+            <span><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>内置 .NET 运行时</span>
+            <span><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>无需安装</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section faq" id="faq">
+      <div class="container faq-grid">
+        <div class="section-heading reveal"><div class="eyebrow">常见问题</div><h2>下载前，你可能想知道。</h2></div>
+        <div class="accordion reveal">
+          <details open><summary>Actorym 需要安装吗？<span></span></summary><p>不需要。下载 ZIP 后解压，直接运行 Actorym.exe 即可。便携目录可写时，数据会保存在程序旁的 data 文件夹中。</p></details>
+          <details><summary>普通版和单文件版有什么区别？<span></span></summary><p>功能完全相同。普通版包含多个运行文件，启动更快；单文件版更便于复制和携带，但首次启动可能需要额外的解压时间。</p></details>
+          <details><summary>为什么操作管理员窗口时可能失败？<span></span></summary><p>Windows 会阻止低权限程序向高权限窗口注入输入。Actorym 检测到这种情况时会提示你以管理员身份重新启动。</p></details>
+          <details><summary>预设文件是什么格式？<span></span></summary><p>预设使用 .atym 扩展名，内部为带版本信息的 JSON 数据，可用于导入、导出和备份自动化流程。</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand"><a class="brand" href="#top"><img src="./assets/app-icon.png" alt="" width="38" height="38"><span class="brand-copy"><strong>Actorym</strong><small>轻序</small></span></a><p>让重复操作顺流而行。</p></div>
+      <div class="footer-links"><div><strong>产品</strong><a href="#features">功能</a><a href="#download">下载</a><a href="#faq">常见问题</a></div><div><strong>作者</strong><a href="https://qzym.top" target="_blank" rel="noopener">轻舟逸梦</a><a href="https://qzym.top" target="_blank" rel="noopener">qzym.top</a></div></div>
+    </div>
+    <div class="container footer-bottom"><span>© <span data-year></span> 轻舟逸梦</span><span>Designed for Windows</span></div>
+  </footer>
+
+  <div class="toast" role="status" aria-live="polite" data-toast><span></span><p></p></div>
+</body>
+</html>

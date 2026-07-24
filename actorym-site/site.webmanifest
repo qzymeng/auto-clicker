@@ -1,0 +1,13 @@
+{
+  "name": "Actorym 轻序",
+  "short_name": "Actorym",
+  "description": "Windows 桌面自动化工具",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#07101f",
+  "theme_color": "#101c32",
+  "icons": [
+    {"src":"/assets/app-icon.png","sizes":"256x256","type":"image/png"},
+    {"src":"/assets/app-icon.ico","sizes":"any","type":"image/x-icon"}
+  ]
+}
