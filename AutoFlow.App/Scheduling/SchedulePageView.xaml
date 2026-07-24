@@ -36,11 +36,11 @@
                         Command="{Binding NewCommand}"
                         Style="{StaticResource PrimaryButtonStyle}">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Margin="0,0,6,0"
-                                   VerticalAlignment="Center"
-                                   FontFamily="Segoe Fluent Icons"
-                                   FontSize="14"
-                                   Text="&#xE710;" />
+                        <Path Margin="0,0,6,0"
+                              Style="{StaticResource FluentRegularIconStyle}"
+                              Width="14" Height="14"
+                              Data="{StaticResource Icon.Command.Add}"
+                              VerticalAlignment="Center" />
                         <TextBlock VerticalAlignment="Center"
                                    Text="{Binding NewButtonText}" />
                     </StackPanel>

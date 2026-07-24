@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:converters="clr-namespace:AutoFlow.App.Converters"
         xmlns:logs="clr-namespace:AutoFlow.App.Logs"
         xmlns:presets="clr-namespace:AutoFlow.App.Presets"
         xmlns:scheduling="clr-namespace:AutoFlow.App.Scheduling"
@@ -10,8 +11,8 @@
         mc:Ignorable="d"
         Title="Actorym 轻序"
         Icon="pack://application:,,,/Resources/app.ico"
-        Width="1480"
-        Height="860"
+        Width="1100"
+        Height="700"
         MinWidth="900"
         MinHeight="600"
         WindowStartupLocation="CenterScreen"
@@ -29,6 +30,7 @@
 
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+        <converters:ResourceKeyToGeometryConverter x:Key="ResourceKeyToGeometryConverter" />
     </Window.Resources>
 
     <Grid>
@@ -67,7 +69,8 @@
             <!-- Window Controls -->
             <StackPanel Grid.Column="2"
                         Orientation="Horizontal"
-                        VerticalAlignment="Stretch">
+                        VerticalAlignment="Stretch"
+                        Margin="0,6,6,0">
                 <Button x:Name="MinimizeButton"
                         Width="46"
                         Background="Transparent"
@@ -76,10 +79,9 @@
                         Click="OnMinimizeClick"
                         Style="{x:Null}"
                         WindowChrome.IsHitTestVisibleInChrome="True">
-                    <TextBlock Text="&#xE949;"
-                               FontFamily="Segoe Fluent Icons"
-                               FontSize="10"
-                               HorizontalAlignment="Center" />
+                    <Path Style="{StaticResource WindowControlIconStyle}"
+                          Data="{StaticResource Icon.WindowChrome.Minimize}"
+                          HorizontalAlignment="Center" />
                 </Button>
                 <Button x:Name="MaximizeButton"
                         Width="46"
@@ -89,11 +91,10 @@
                         Click="OnMaximizeClick"
                         Style="{x:Null}"
                         WindowChrome.IsHitTestVisibleInChrome="True">
-                    <TextBlock x:Name="MaximizeIcon"
-                               Text="&#xE739;"
-                               FontFamily="Segoe Fluent Icons"
-                               FontSize="10"
-                               HorizontalAlignment="Center" />
+                    <Path x:Name="MaximizeIcon"
+                          Style="{StaticResource WindowControlIconStyle}"
+                          Data="{StaticResource Icon.WindowChrome.Maximize}"
+                          HorizontalAlignment="Center" />
                 </Button>
                 <Button x:Name="CloseButton"
                         Width="46"
@@ -103,10 +104,9 @@
                         Click="OnCloseClick"
                         Style="{x:Null}"
                         WindowChrome.IsHitTestVisibleInChrome="True">
-                    <TextBlock Text="&#xE8BB;"
-                               FontFamily="Segoe Fluent Icons"
-                               FontSize="10"
-                               HorizontalAlignment="Center" />
+                    <Path Style="{StaticResource WindowControlIconStyle}"
+                          Data="{StaticResource Icon.WindowChrome.Close}"
+                          HorizontalAlignment="Center" />
                 </Button>
             </StackPanel>
         </Grid>
@@ -132,10 +132,10 @@
                             Margin="0,4,8,8"
                             Click="OnNavToggleClick"
                             ToolTip="折叠/展开导航栏">
-                        <TextBlock x:Name="NavToggleIcon"
-                                   Text="&#xE76B;"
-                                   FontFamily="Segoe Fluent Icons"
-                                   FontSize="14" />
+                        <Path x:Name="NavToggleIcon"
+                              Style="{StaticResource WindowControlIconStyle}"
+                              Width="14" Height="14"
+                              Data="{StaticResource Icon.Navigation.Collapse}" />
                     </Button>
 
                     <!-- Navigation List -->
@@ -153,12 +153,10 @@
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock VerticalAlignment="Center"
-                                               FontFamily="Segoe Fluent Icons"
-                                               FontSize="16"
-                                               Text="{Binding Glyph}"
-                                               Width="24"
-                                               TextAlignment="Center" />
+                                    <Path Style="{StaticResource FluentRegularIconStyle}"
+                                          Width="20" Height="20"
+                                          Data="{Binding GlyphGeometry, Converter={StaticResource ResourceKeyToGeometryConverter}}"
+                                          VerticalAlignment="Center" />
                                     <TextBlock VerticalAlignment="Center"
                                                FontSize="14"
                                                Margin="10,0,0,0"

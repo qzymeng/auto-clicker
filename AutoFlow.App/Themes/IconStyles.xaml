@@ -1,0 +1,55 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- ================================================================
+         Style A: Fluent Regular 线性图标 (24×24 画布)
+         适用：导航、命令按钮、动作编辑器
+         ================================================================ -->
+    <Style x:Key="FluentRegularIconStyle" TargetType="Path">
+        <Setter Property="Width" Value="20" />
+        <Setter Property="Height" Value="20" />
+        <Setter Property="Stretch" Value="Uniform" />
+        <Setter Property="Stroke" Value="{DynamicResource IconForegroundBrush}" />
+        <Setter Property="StrokeThickness" Value="1.5" />
+        <Setter Property="StrokeStartLineCap" Value="Round" />
+        <Setter Property="StrokeEndLineCap" Value="Round" />
+        <Setter Property="StrokeLineJoin" Value="Round" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+    </Style>
+
+    <!-- ================================================================
+         Style B: 像素对齐窗口控制 (10×10 画布)
+         适用：最小化/最大化/还原/关闭、折叠/展开箭头、下拉箭头
+         ================================================================ -->
+    <Style x:Key="WindowControlIconStyle" TargetType="Path">
+        <Setter Property="Width" Value="10" />
+        <Setter Property="Height" Value="10" />
+        <Setter Property="Stretch" Value="None" />
+        <Setter Property="Stroke" Value="{DynamicResource IconForegroundBrush}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeStartLineCap" Value="Square" />
+        <Setter Property="StrokeEndLineCap" Value="Square" />
+        <Setter Property="StrokeLineJoin" Value="Miter" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+    </Style>
+
+    <!-- 关闭按钮悬停样式（白字红底） -->
+    <Style x:Key="WindowCloseIconStyle" TargetType="Path"
+           BasedOn="{StaticResource WindowControlIconStyle}">
+        <Setter Property="Stroke" Value="{DynamicResource IconForegroundBrush}" />
+    </Style>
+
+    <!-- ================================================================
+         Style C: 填充状态图标 (24×24 画布)
+         适用：录制指示、执行状态、Checkbox 勾选
+         ================================================================ -->
+    <Style x:Key="FilledStateIconStyle" TargetType="Path">
+        <Setter Property="Width" Value="16" />
+        <Setter Property="Height" Value="16" />
+        <Setter Property="Stretch" Value="Uniform" />
+        <Setter Property="Fill" Value="{DynamicResource AccentIconBrush}" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+    </Style>
+
+</ResourceDictionary>

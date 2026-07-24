@@ -17,7 +17,7 @@ public sealed class ExecutionTargetWaitingTests
             availability,
             new FakeExecutionClock(),
             observer);
-        var states = new List<ExecutionState>();
+        var states = new System.Collections.Concurrent.ConcurrentBag<ExecutionState>();
         engine.SnapshotChanged += (_, snapshot) => states.Add(snapshot.State);
 
         var result = await engine.StartAsync(CreatePreset());

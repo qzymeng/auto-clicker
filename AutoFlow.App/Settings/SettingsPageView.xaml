@@ -278,10 +278,10 @@
                                            Text="官网" />
                                 <TextBlock Margin="0,3,0,0"
                                            FontSize="13">
-                                    <Hyperlink NavigateUri="https://qzym.top/autoflow"
+                                    <Hyperlink NavigateUri="https://qzym.top/actorym"
                                                RequestNavigate="OnHyperlinkNavigate"
                                                Foreground="{StaticResource AccentBrush}">
-                                        <Run Text="qzym.top/actorym" />
+                                        <Run Text="https://qzym.top/actorym" />
                                     </Hyperlink>
                                 </TextBlock>
                             </StackPanel>

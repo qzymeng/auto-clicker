@@ -6,6 +6,10 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Themes/FluentTheme.xaml" />
+                <ResourceDictionary Source="Themes/IconBrushes.xaml" />
+                <ResourceDictionary Source="Themes/IconGeometries.xaml" />
+                <ResourceDictionary Source="Themes/IconStyles.xaml" />
+                <ResourceDictionary Source="Themes/Illustrations.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>

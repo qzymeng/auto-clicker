@@ -28,19 +28,19 @@ public sealed class MainViewModel : ObservableObject
             new(
                 localizationService.GetString("PresetsTitle"),
                 localizationService.GetString("PresetsDescription"),
-                ""),
+                "Icon.Navigation.Presets"),
             new(
                 localizationService.GetString("SchedulesTitle"),
                 localizationService.GetString("SchedulesDescription"),
-                ""),
+                "Icon.Navigation.Schedules"),
             new(
                 localizationService.GetString("LogsTitle"),
                 localizationService.GetString("LogsDescription"),
-                ""),
+                "Icon.Navigation.Logs"),
             new(
                 localizationService.GetString("SettingsTitle"),
                 localizationService.GetString("SettingsDescription"),
-                "")
+                "Icon.Navigation.Settings")
         ];
 
         _selectedNavigationItem = NavigationItems[0];

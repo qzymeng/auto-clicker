@@ -37,11 +37,11 @@
                     <Button Command="{Binding CreateNewCommand}"
                             Style="{StaticResource PrimaryButtonStyle}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Margin="0,0,6,0"
-                                       VerticalAlignment="Center"
-                                       FontFamily="Segoe Fluent Icons"
-                                       FontSize="14"
-                                       Text="&#xE710;" />
+                            <Path Margin="0,0,6,0"
+                                  Style="{StaticResource FluentRegularIconStyle}"
+                                  Width="14" Height="14"
+                                  Data="{StaticResource Icon.Command.Add}"
+                                  VerticalAlignment="Center" />
                             <TextBlock VerticalAlignment="Center"
                                        Text="{Binding NewPresetButtonText}" />
                         </StackPanel>
@@ -50,11 +50,11 @@
                             Command="{Binding ImportCommand}"
                             Style="{StaticResource SecondaryButtonStyle}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Margin="0,0,6,0"
-                                       VerticalAlignment="Center"
-                                       FontFamily="Segoe Fluent Icons"
-                                       FontSize="14"
-                                       Text="&#xE8B5;" />
+                            <Path Margin="0,0,6,0"
+                                  Style="{StaticResource FluentRegularIconStyle}"
+                                  Width="14" Height="14"
+                                  Data="{StaticResource Icon.Command.Import}"
+                                  VerticalAlignment="Center" />
                             <TextBlock VerticalAlignment="Center"
                                        Text="{Binding ImportPresetButtonText}" />
                         </StackPanel>
@@ -220,20 +220,20 @@
                                             ToolTip="{Binding DataContext.RunPresetToolTip, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
                                             Command="{Binding DataContext.RunPresetCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
                                             CommandParameter="{Binding}">
-                                        <TextBlock FontFamily="Segoe Fluent Icons"
-                                                   Foreground="{StaticResource AccentBrush}"
-                                                   FontSize="14"
-                                                   Text="&#xE768;" />
+                                        <Path Style="{StaticResource FluentRegularIconStyle}"
+                                                   Width="14" Height="14"
+                                                   Stroke="{StaticResource AccentBrush}"
+                                                   Data="{StaticResource Icon.Execution.Start}" />
                                     </Button>
                                     <Button Width="30" Height="30"
                                             Margin="4,0,0,0"
                                             Style="{StaticResource DangerIconButtonStyle}"
                                             ToolTip="{Binding DataContext.DeletePresetToolTip, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
                                             Command="{Binding DeleteCommand}">
-                                        <TextBlock FontFamily="Segoe Fluent Icons"
-                                                   Foreground="{StaticResource DangerBrush}"
-                                                   FontSize="14"
-                                                   Text="&#xE74D;" />
+                                        <Path Style="{StaticResource FluentRegularIconStyle}"
+                                                   Width="14" Height="14"
+                                                   Stroke="{StaticResource DangerBrush}"
+                                                   Data="{StaticResource Icon.Command.Delete}" />
                                     </Button>
                                 </StackPanel>
                             </Grid>

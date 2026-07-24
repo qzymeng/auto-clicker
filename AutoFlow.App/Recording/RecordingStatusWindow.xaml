@@ -37,11 +37,11 @@
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <TextBlock VerticalAlignment="Center"
-                           FontFamily="Segoe Fluent Icons"
-                           FontSize="15"
-                           Foreground="#8A9099"
-                           Text="&#xE700;" />
+                <Path Style="{StaticResource FilledStateIconStyle}"
+                          Width="15" Height="15"
+                          Fill="#8A9099"
+                          Data="{StaticResource Icon.Recording.Start}"
+                          VerticalAlignment="Center" />
                 <Ellipse Grid.Column="1"
                          Width="10"
                          Height="10"

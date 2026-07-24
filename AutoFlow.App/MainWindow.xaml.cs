@@ -337,10 +337,11 @@ public partial class MainWindow : Window
     {
         if (MaximizeIcon is not null)
         {
-            // E923 = Restore icon, E739 = Maximize icon
-            MaximizeIcon.Text = WindowState == WindowState.Maximized
-                ? ""
-                : "";
+            // Icon.WindowChrome.Restore / Icon.WindowChrome.Maximize
+            var maximizeKey = WindowState == WindowState.Maximized
+                ? "Icon.WindowChrome.Restore"
+                : "Icon.WindowChrome.Maximize";
+            MaximizeIcon.Data = TryFindResource(maximizeKey) as System.Windows.Media.Geometry;
         }
     }
 
@@ -357,12 +358,12 @@ public partial class MainWindow : Window
         if (IsNavCollapsed)
         {
             NavigationColumn.Width = new GridLength(64);
-            NavToggleIcon.Text = ""; // ChevronRight
+            NavToggleIcon.Data = TryFindResource("Icon.Navigation.Expand") as System.Windows.Media.Geometry;
         }
         else
         {
             NavigationColumn.Width = new GridLength(220);
-            NavToggleIcon.Text = ""; // ChevronLeft
+            NavToggleIcon.Data = TryFindResource("Icon.Navigation.Collapse") as System.Windows.Media.Geometry;
         }
     }
 
@@ -399,6 +400,31 @@ public partial class MainWindow : Window
         if (ws.Height is > 0)
         {
             Height = ws.Height.Value;
+        }
+
+        // Ensure window fits within the current monitor's working area.
+        // This handles first launch (no saved state) and monitor changes.
+        try
+        {
+            var screen = System.Windows.Forms.Screen.FromPoint(
+                new System.Drawing.Point((int)Left + 100, (int)Top + 100));
+            var workArea = screen.WorkingArea;
+            var maxWidth = workArea.Width * 0.9;
+            var maxHeight = workArea.Height * 0.9;
+
+            if (Width > maxWidth)
+            {
+                Width = maxWidth;
+            }
+
+            if (Height > maxHeight)
+            {
+                Height = maxHeight;
+            }
+        }
+        catch
+        {
+            // Fallback: keep the XAML default size.
         }
 
         if (ws.IsMaximized)

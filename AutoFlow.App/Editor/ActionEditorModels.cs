@@ -20,6 +20,6 @@ public sealed record ActionPaletteItem(
     EditorActionKind Kind,
     string Label,
     string Description,
-    string Glyph);
+    string GlyphGeometryKey);
 
 public sealed record EditorOption<T>(T Value, string Label);

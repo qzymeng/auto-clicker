@@ -118,11 +118,11 @@ public sealed class ActionEditorViewModel : ObservableObject
 
         Palette =
         [
-            new(EditorActionKind.Mouse, Get("EditorTypeMouse"), Get("EditorPaletteMouseDescription"), "\uE962"),
-            new(EditorActionKind.Keyboard, Get("EditorTypeKeyboard"), Get("EditorPaletteKeyboardDescription"), "\uE765"),
-            new(EditorActionKind.TextInput, Get("EditorTypeTextInput"), Get("EditorPaletteTextDescription"), "\uE8D2"),
-            new(EditorActionKind.Delay, Get("EditorTypeDelay"), Get("EditorPaletteDelayDescription"), "\uE823"),
-            new(EditorActionKind.Group, Get("EditorTypeGroup"), Get("EditorPaletteGroupDescription"), "\uE8B7")
+            new(EditorActionKind.Mouse, Get("EditorTypeMouse"), Get("EditorPaletteMouseDescription"), "Icon.Action.MouseMove"),
+            new(EditorActionKind.Keyboard, Get("EditorTypeKeyboard"), Get("EditorPaletteKeyboardDescription"), "Icon.Action.KeyboardDown"),
+            new(EditorActionKind.TextInput, Get("EditorTypeTextInput"), Get("EditorPaletteTextDescription"), "Icon.Action.TextInput"),
+            new(EditorActionKind.Delay, Get("EditorTypeDelay"), Get("EditorPaletteDelayDescription"), "Icon.Action.Delay"),
+            new(EditorActionKind.Group, Get("EditorTypeGroup"), Get("EditorPaletteGroupDescription"), "Icon.Action.Group")
         ];
 
         MouseOperations = CreateOptions<MouseOperation>("EditorMouseOperation");
@@ -820,11 +820,11 @@ public sealed class ActionEditorViewModel : ObservableObject
 
         Palette =
         [
-            new(EditorActionKind.Mouse, Get("EditorTypeMouse"), Get("EditorPaletteMouseDescription"), ""),
-            new(EditorActionKind.Keyboard, Get("EditorTypeKeyboard"), Get("EditorPaletteKeyboardDescription"), ""),
-            new(EditorActionKind.TextInput, Get("EditorTypeTextInput"), Get("EditorPaletteTextDescription"), ""),
-            new(EditorActionKind.Delay, Get("EditorTypeDelay"), Get("EditorPaletteDelayDescription"), ""),
-            new(EditorActionKind.Group, Get("EditorTypeGroup"), Get("EditorPaletteGroupDescription"), "")
+            new(EditorActionKind.Mouse, Get("EditorTypeMouse"), Get("EditorPaletteMouseDescription"), "Icon.Action.MouseMove"),
+            new(EditorActionKind.Keyboard, Get("EditorTypeKeyboard"), Get("EditorPaletteKeyboardDescription"), "Icon.Action.KeyboardDown"),
+            new(EditorActionKind.TextInput, Get("EditorTypeTextInput"), Get("EditorPaletteTextDescription"), "Icon.Action.TextInput"),
+            new(EditorActionKind.Delay, Get("EditorTypeDelay"), Get("EditorPaletteDelayDescription"), "Icon.Action.Delay"),
+            new(EditorActionKind.Group, Get("EditorTypeGroup"), Get("EditorPaletteGroupDescription"), "Icon.Action.Group")
         ];
         MouseOperations = CreateOptions<MouseOperation>("EditorMouseOperation");
         MouseButtons = CreateOptions<AutomationMouseButton>("EditorMouseButton");

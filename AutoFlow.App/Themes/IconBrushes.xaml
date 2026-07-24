@@ -1,0 +1,28 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- ================================================================
+         图标颜色 Brush
+         用于线性图标(风格A)和窗口控制(风格B)的 Stroke
+         以及填充状态图标(风格C)的 Fill
+         注意：使用直接颜色值而非 StaticResource 引用，
+         因为此字典在 FluentTheme.xaml 之前加载。
+         ================================================================ -->
+
+    <!-- 常规图标前景（线性 + 窗口控制） -->
+    <SolidColorBrush x:Key="IconForegroundBrush" Color="#1B1B1F" />
+    <SolidColorBrush x:Key="IconForegroundSecondaryBrush" Color="#667085" />
+    <SolidColorBrush x:Key="IconForegroundDisabledBrush" Color="#661B1B1F" />
+
+    <!-- 强调图标 -->
+    <SolidColorBrush x:Key="AccentIconBrush" Color="#0F6CBD" />
+
+    <!-- 填充状态图标 -->
+    <SolidColorBrush x:Key="SuccessIconBrush" Color="#16A34A" />
+    <SolidColorBrush x:Key="WarningIconBrush" Color="#D97706" />
+    <SolidColorBrush x:Key="ErrorIconBrush" Color="#D13438" />
+    <SolidColorBrush x:Key="RecordingIconBrush" Color="#D13438" />
+    <SolidColorBrush x:Key="RunningIconBrush" Color="#0F6CBD" />
+    <SolidColorBrush x:Key="PausedIconBrush" Color="#D97706" />
+
+</ResourceDictionary>
