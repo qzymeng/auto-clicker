@@ -51,7 +51,7 @@ public sealed class ApplicationSessionMarkerTests
 
     private static string CreateDirectory()
     {
-        var path = Path.Combine(Path.GetTempPath(), $"autoflow-session-{Guid.NewGuid():N}");
+        var path = Path.Combine(Path.GetTempPath(), $"actorym-session-{Guid.NewGuid():N}");
         Directory.CreateDirectory(path);
         return path;
     }

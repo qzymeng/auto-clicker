@@ -1,4 +1,4 @@
-# AutoFlow
+# Actorym 轻序
 
 Windows 桌面自动化工具，支持录制和编辑鼠标、键盘操作，可定时执行预设任务。
 
@@ -7,7 +7,7 @@ Windows 桌面自动化工具，支持录制和编辑鼠标、键盘操作，可
 ### 预设管理
 
 - 创建、编辑、导入、导出、运行、删除自动化预设
-- 预设文件格式为 `.autoflow`（JSON），支持 schema 版本迁移（v1 → v5）
+- 预设文件格式为 `.atym`（JSON），支持 schema 版本迁移（v1 → v5）
 - 支持分类、排序（名称/创建时间/修改时间，升序/降序）、搜索筛选
 - 导入时自动检测冲突，可选择替换或创建副本
 - 未保存修改提醒，支持保存/放弃/取消三种选择
@@ -57,7 +57,7 @@ Windows 桌面自动化工具，支持录制和编辑鼠标、键盘操作，可
 
 - 可配置 0-10 秒倒计时
 - 浮动状态窗口显示录制时长和动作计数
-- 自动过滤注入事件和 AutoFlow 自身生成的事件
+- 自动过滤注入事件和 Actorym 轻序自身生成的事件
 - 窗口绑定录制：过滤目标窗口外的点击，自动转换坐标空间
 - 进程完整性检测：高权限进程阻挡输入注入时提示以管理员重启
 - 录制结束后报告丢失事件警告
@@ -194,7 +194,7 @@ Windows 桌面自动化工具，支持录制和编辑鼠标、键盘操作，可
 **存储模式**：
 
 - **便携模式** — 数据存储在程序所在目录的 `data` 文件夹
-- **本地用户模式** — 数据存储在 `%LOCALAPPDATA%\AutoFlow`
+- **本地用户模式** — 数据存储在 `%LOCALAPPDATA%\Actorym`
 
 自动检测：便携目录可写时使用便携模式，否则回退到本地用户模式。
 
@@ -210,7 +210,7 @@ data/
 ├── Config/
 │   ├── appsettings.json    # 应用配置
 │   └── schedules.json      # 定时任务
-├── Presets/                # .autoflow 预设文件
+├── Presets/                # .atym 预设文件
 ├── Logs/Executions/        # 执行日志（按预设/执行分组）
 └── Backups/
     ├── Manual/             # 手动备份
@@ -335,7 +335,14 @@ dotnet format AutoFlow.sln --verify-no-changes
 使用内置 PowerShell 脚本一键打包：
 
 ```powershell
+# 普通版（多文件，启动快）
 .\scripts\Publish-Release.ps1 -AllowDirty
+
+# 单文件版（单个 exe，首次启动略慢）
+.\scripts\Publish-Release.ps1 -AllowDirty -SingleFile
+
+# 同时打包两种版本
+.\scripts\Publish-Release.ps1 -AllowDirty -Both
 ```
 
 打包流程自动执行：
@@ -345,15 +352,27 @@ dotnet format AutoFlow.sln --verify-no-changes
 4. 运行测试
 5. 发布 self-contained 应用（win-x64）
 6. 复制使用说明
-7. 运行冒烟测试
+7. 运行冒烟测试（仅普通版）
 8. 生成 manifest.json 和 checksums.sha256
 9. 压缩为 zip 包
 
-输出目录：`artifacts/release/AutoFlow-1.0.0-win-x64.zip`
+输出目录：
+
+| 命令 | 输出文件 |
+|------|---------|
+| 默认 | `artifacts/release/Actorym-1.0.0-win-x64.zip` |
+| `-SingleFile` | `artifacts/release/Actorym-1.0.0-win-x64-singlefile.zip` |
+| `-Both` | 以上两个都生成 |
 
 参数说明：
-- `-AllowDirty` — 允许 Git 工作区有未提交的修改（正式发布时不使用）
-- 不加 `-AllowDirty` 时要求工作区干净
+
+| 参数 | 说明 |
+|------|------|
+| `-AllowDirty` | 允许 Git 工作区有未提交的修改（正式发布时不使用） |
+| `-SingleFile` | 打包为单文件版本，所有文件合并为一个 exe，首次启动多 1-3 秒解压 |
+| `-Both` | 同时打包普通版和单文件版 |
+| `-Version` | 指定版本号（默认 1.0.0） |
+| `-OutputRoot` | 指定输出目录（默认 artifacts/release） |
 
 ## 许可证
 

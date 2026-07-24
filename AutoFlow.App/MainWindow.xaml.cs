@@ -178,7 +178,7 @@ public partial class MainWindow : Window
                 "schedules.recovered",
                 $"定时任务配置损坏，已隔离原文件：{scheduleRepository.RecoveryBackupPath}");
             _trayIconService?.ShowNotification(
-                "AutoFlow 定时任务",
+                "Actorym 轻序 定时任务",
                 "定时任务配置损坏，原文件已备份并加载空列表。",
                 isError: true);
             if (!startMinimizedToTray)
@@ -218,7 +218,7 @@ public partial class MainWindow : Window
             windowCatalogService,
             new AutoFlow.Windows.Security.ProcessIntegrityService(),
             message => _trayIconService?.ShowNotification(
-                "AutoFlow 定时任务",
+                "Actorym 轻序 定时任务",
                 message,
                 isError: true));
         _scheduleEngine = new ScheduleEngine(scheduleRepository, scheduleRunner, logger);
@@ -295,7 +295,7 @@ public partial class MainWindow : Window
         catch (Exception exception)
         {
             _logger.Log(LogLevel.Error, "hotkeys.registration-failed", exception.Message, exception);
-            _trayIconService?.ShowNotification("AutoFlow 快捷键", exception.Message, isError: true);
+            _trayIconService?.ShowNotification("Actorym 轻序 快捷键", exception.Message, isError: true);
         }
     }
 

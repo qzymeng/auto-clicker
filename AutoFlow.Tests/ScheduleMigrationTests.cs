@@ -69,7 +69,7 @@ public sealed class ScheduleMigrationTests
 
     private static string CreateDirectory()
     {
-        var path = Path.Combine(Path.GetTempPath(), $"autoflow-schedule-migration-{Guid.NewGuid():N}");
+        var path = Path.Combine(Path.GetTempPath(), $"actorym-schedule-migration-{Guid.NewGuid():N}");
         Directory.CreateDirectory(path);
         return path;
     }

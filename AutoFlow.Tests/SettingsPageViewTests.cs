@@ -24,7 +24,7 @@ public sealed class SettingsPageViewTests
             {
                 var application = Application.Current ?? new Application();
                 // Merge the FluentTheme so all styles are available.
-                var themeUri = new Uri("pack://application:,,,/AutoFlow.App;component/Themes/FluentTheme.xaml", UriKind.Absolute);
+                var themeUri = new Uri("pack://application:,,,/Actorym;component/Themes/FluentTheme.xaml", UriKind.Absolute);
                 application.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = themeUri });
                 // Ensure BooleanToVisibilityConverter is registered under the key the XAML expects.
                 application.Resources["BoolToVis"] = new BooleanToVisibilityConverter();

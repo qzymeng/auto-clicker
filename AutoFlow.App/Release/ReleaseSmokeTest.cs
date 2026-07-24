@@ -41,7 +41,7 @@ internal static class ReleaseSmokeTest
         }
         catch (Exception exception)
         {
-            Trace.TraceError("AutoFlow Release 冒烟测试失败：{0}", exception);
+            Trace.TraceError("Actorym Release 冒烟测试失败：{0}", exception);
             return 1;
         }
     }

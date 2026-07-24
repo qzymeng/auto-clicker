@@ -1,14 +1,16 @@
-param(
+﻿param(
     [Parameter(Mandatory = $true)]
     [string]$PublishDirectory
 )
 
 $ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$OutputEncoding = [System.Text.Encoding]::UTF8
 $resolvedPublish = (Resolve-Path -LiteralPath $PublishDirectory).Path
 $forbiddenRoots = @('Config', 'Presets', 'Logs', 'Backups')
 
-if (-not (Test-Path -LiteralPath (Join-Path $resolvedPublish 'AutoFlow.App.exe'))) {
-    throw '发布目录缺少 AutoFlow.App.exe。'
+if (-not (Test-Path -LiteralPath (Join-Path $resolvedPublish 'Actorym.exe'))) {
+    throw '发布目录缺少 Actorym.exe。'
 }
 
 if (-not (Test-Path -LiteralPath (Join-Path $resolvedPublish 'coreclr.dll'))) {
@@ -32,7 +34,7 @@ foreach ($name in $forbiddenRoots) {
 $smokeRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("autoflow-release-smoke-" + [Guid]::NewGuid().ToString('N'))
 try {
     Copy-Item -LiteralPath $resolvedPublish -Destination $smokeRoot -Recurse
-    $process = Start-Process -FilePath (Join-Path $smokeRoot 'AutoFlow.App.exe') -ArgumentList '--release-smoke-test' -Wait -PassThru
+    $process = Start-Process -FilePath (Join-Path $smokeRoot 'Actorym.exe') -ArgumentList '--release-smoke-test' -Wait -PassThru
     if ($process.ExitCode -ne 0) {
         throw "Release 冒烟测试失败，退出码：$($process.ExitCode)"
     }

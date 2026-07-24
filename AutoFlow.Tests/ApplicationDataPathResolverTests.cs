@@ -10,7 +10,7 @@ public sealed class ApplicationDataPathResolverTests
     [TestInitialize]
     public void Initialize()
     {
-        _root = Path.Combine(Path.GetTempPath(), $"autoflow-paths-{Guid.NewGuid():N}");
+        _root = Path.Combine(Path.GetTempPath(), $"actorym-paths-{Guid.NewGuid():N}");
         Directory.CreateDirectory(_root);
     }
 
@@ -58,7 +58,7 @@ public sealed class ApplicationDataPathResolverTests
 
         Assert.AreEqual(ApplicationDataMode.LocalUser, result.Mode);
         Assert.AreEqual(
-            Path.Combine(Path.GetFullPath(localDirectory), "AutoFlow"),
+            Path.Combine(Path.GetFullPath(localDirectory), "Actorym"),
             result.RootDirectory);
         Assert.AreEqual(Path.Combine(result.LogsDirectory, "Executions"), result.ExecutionsDirectory);
     }
@@ -69,7 +69,7 @@ public sealed class ApplicationDataPathResolverTests
         var applicationDirectory = Path.Combine(_root, "AutoFlow");
         Directory.CreateDirectory(Path.Combine(applicationDirectory, "Presets"));
         File.WriteAllText(
-            Path.Combine(applicationDirectory, "Presets", "existing.autoflow"),
+            Path.Combine(applicationDirectory, "Presets", "existing.atym"),
             "{}");
 
         var result = ApplicationDataPathResolver.Resolve(

@@ -48,7 +48,7 @@ public sealed class NotifyIconTrayService : ITrayIconService
 
         _notifyIcon = new Forms.NotifyIcon
         {
-            Text = "AutoFlow",
+            Text = "Actorym 轻序",
             Icon = trayIcon,
             ContextMenuStrip = menu,
             Visible = true

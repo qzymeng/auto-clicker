@@ -59,7 +59,7 @@ public sealed class WpfPresetInteractionService : IPresetInteractionService
         {
             Title = Get("PresetImportDialogTitle"),
             Filter = Get("PresetFileDialogFilter"),
-            DefaultExt = ".autoflow",
+            DefaultExt = ".atym",
             CheckFileExists = true,
             Multiselect = false
         };
@@ -72,7 +72,7 @@ public sealed class WpfPresetInteractionService : IPresetInteractionService
         {
             Title = Get("PresetExportDialogTitle"),
             Filter = Get("PresetFileDialogFilter"),
-            DefaultExt = ".autoflow",
+            DefaultExt = ".atym",
             AddExtension = true,
             FileName = suggestedFileName,
             OverwritePrompt = true

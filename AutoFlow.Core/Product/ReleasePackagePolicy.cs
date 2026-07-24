@@ -10,9 +10,9 @@ public static class ReleasePackagePolicy
             .ToArray();
         var issues = new List<string>();
 
-        if (!files.Contains("AutoFlow.App.exe", StringComparer.OrdinalIgnoreCase))
+        if (!files.Contains("Actorym.exe", StringComparer.OrdinalIgnoreCase))
         {
-            issues.Add("发布包缺少 AutoFlow.App.exe。");
+            issues.Add("发布包缺少 Actorym.exe。");
         }
 
         if (!files.Contains("coreclr.dll", StringComparer.OrdinalIgnoreCase))

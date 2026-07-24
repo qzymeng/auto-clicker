@@ -67,7 +67,7 @@ public sealed class ConfigurationMigrationTests
 
     private static string CreateDirectory()
     {
-        var path = Path.Combine(Path.GetTempPath(), $"autoflow-config-migration-{Guid.NewGuid():N}");
+        var path = Path.Combine(Path.GetTempPath(), $"actorym-config-migration-{Guid.NewGuid():N}");
         Directory.CreateDirectory(path);
         return path;
     }

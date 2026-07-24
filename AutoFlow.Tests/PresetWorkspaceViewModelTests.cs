@@ -146,7 +146,7 @@ public sealed class PresetWorkspaceViewModelTests
         };
         var interaction = new FakePresetInteractionService
         {
-            ImportPath = "incoming.autoflow",
+            ImportPath = "incoming.atym",
             ConflictResolution = PresetImportConflictResolution.CreateCopy
         };
         var workspace = CreateWorkspace(repository, interaction);
@@ -164,7 +164,7 @@ public sealed class PresetWorkspaceViewModelTests
         var interaction = new FakePresetInteractionService
         {
             NewPresetInput = new NewPresetInput("导出预设", null),
-            ExportPath = "export.autoflow"
+            ExportPath = "export.atym"
         };
         var workspace = CreateWorkspace(repository, interaction);
         await workspace.CreateNewAsync();
@@ -173,7 +173,7 @@ public sealed class PresetWorkspaceViewModelTests
 
         Assert.AreEqual(1, repository.SaveCount);
         Assert.AreEqual(1, repository.ExportCount);
-        Assert.AreEqual("export.autoflow", repository.LastExportPath);
+        Assert.AreEqual("export.atym", repository.LastExportPath);
         Assert.IsFalse(workspace.Editor?.IsDirty);
     }
 

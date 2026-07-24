@@ -21,6 +21,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <!-- WPF owns process DPI awareness through app.manifest; WinForms is used only for NotifyIcon. -->
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
+    <AssemblyName>Actorym</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Resources\app.ico</ApplicationIcon>
   </PropertyGroup>

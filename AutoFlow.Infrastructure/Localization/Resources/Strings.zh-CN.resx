@@ -64,8 +64,8 @@
   <data name="SettingsPrecisionLow" xml:space="preserve"><value>低精度</value></data>
   <data name="SettingsRetentionDaysLabel" xml:space="preserve"><value>日志保留天数（1～3650）</value></data>
   <data name="SettingsMaximumScreenshotsLabel" xml:space="preserve"><value>每个预设最多失败截图（1～10000）</value></data>
-  <data name="SettingsStartupLabel" xml:space="preserve"><value>用户登录后启动 AutoFlow</value></data>
-  <data name="SettingsStartupDescription" xml:space="preserve"><value>用户登录后自动启动 AutoFlow，并在托盘中保持定时任务运行。</value></data>
+  <data name="SettingsStartupLabel" xml:space="preserve"><value>用户登录后启动 Actorym 轻序</value></data>
+  <data name="SettingsStartupDescription" xml:space="preserve"><value>用户登录后自动启动 Actorym 轻序，并在托盘中保持定时任务运行。</value></data>
   <data name="SettingsSaveButton" xml:space="preserve"><value>保存设置</value></data>
   <data name="SettingsSavedMessage" xml:space="preserve"><value>设置已保存。</value></data>
   <data name="SettingsInvalidRangeMessage" xml:space="preserve"><value>设置值超出允许范围，请检查后重试。</value></data>
@@ -74,7 +74,7 @@
   <data name="TrayResume" xml:space="preserve"><value>继续任务</value></data>
   <data name="TrayStop" xml:space="preserve"><value>停止任务</value></data>
   <data name="TrayExit" xml:space="preserve"><value>退出</value></data>
-  <data name="TrayNotificationTitle" xml:space="preserve"><value>AutoFlow 仍在运行</value></data>
+  <data name="TrayNotificationTitle" xml:space="preserve"><value>Actorym 轻序 仍在运行</value></data>
   <data name="TrayNotificationText" xml:space="preserve"><value>主窗口已隐藏到系统托盘，定时任务会继续运行。</value></data>
   <data name="FoundationReadyTitle" xml:space="preserve"><value>基础工程已就绪</value></data>
   <data name="FoundationReadyDescription" xml:space="preserve"><value>当前版本用于验证主窗口、浅色视觉基础和 MVVM 导航。具体功能将在手动验收后逐步开放。</value></data>
@@ -83,9 +83,9 @@
   <data name="ImportPresetButton" xml:space="preserve"><value>导入预设</value></data>
   <data name="PendingFeatureTooltip" xml:space="preserve"><value>将在后续功能切片中实现</value></data>
   <data name="TaskStatusIdle" xml:space="preserve"><value>当前任务：无任务运行</value></data>
-  <data name="StartupFailureTitle" xml:space="preserve"><value>AutoFlow 启动失败</value></data>
-  <data name="StartupFailureMessage" xml:space="preserve"><value>AutoFlow 初始化失败，无法读取或创建本地数据。请检查程序目录权限后重试。</value></data>
-  <data name="InputTestWindowTitle" xml:space="preserve"><value>AutoFlow 输入注入测试</value></data>
+  <data name="StartupFailureTitle" xml:space="preserve"><value>Actorym 轻序 启动失败</value></data>
+  <data name="StartupFailureMessage" xml:space="preserve"><value>Actorym 轻序 初始化失败，无法读取或创建本地数据。请检查程序目录权限后重试。</value></data>
+  <data name="InputTestWindowTitle" xml:space="preserve"><value>Actorym 轻序 输入注入测试</value></data>
   <data name="InputTestHeading" xml:space="preserve"><value>键鼠输入安全测试</value></data>
   <data name="InputTestWarning" xml:space="preserve"><value>此窗口会真实调用 Windows SendInput。测试只以本窗口中的按钮和文本框为目标；倒计时期间请勿移动或遮挡窗口。</value></data>
   <data name="MouseTestHeading" xml:space="preserve"><value>鼠标移动与左键测试</value></data>
@@ -105,7 +105,7 @@
   <data name="KeyboardTestIdle" xml:space="preserve"><value>尚未运行键盘测试。</value></data>
   <data name="KeyboardTestCompletedFormat" xml:space="preserve"><value>测试完成，文本框实际内容：{0}</value></data>
   <data name="KeyboardTestFailedFormat" xml:space="preserve"><value>失败：{0}</value></data>
-  <data name="ExecutionTestWindowTitle" xml:space="preserve"><value>AutoFlow 执行引擎测试</value></data>
+  <data name="ExecutionTestWindowTitle" xml:space="preserve"><value>Actorym 轻序 执行引擎测试</value></data>
   <data name="ExecutionTestHeading" xml:space="preserve"><value>执行引擎安全诊断</value></data>
   <data name="ExecutionTestWarning" xml:space="preserve"><value>此窗口会通过执行引擎真实注入鼠标和文本输入。所有目标都限制在本窗口；执行期间请勿移动、遮挡或最小化窗口。</value></data>
   <data name="ExecutionTestInstructions" xml:space="preserve"><value>“开始”会依次点击左侧目标、聚焦右侧文本框、输入中文文本并等待。“暂停启动”可配合“单步”逐个执行动作；暂停、继续和停止可在运行过程中使用。</value></data>
@@ -117,7 +117,7 @@
   <data name="ExecutionTestStopButton" xml:space="preserve"><value>停止</value></data>
   <data name="ExecutionTestMouseTargetButton" xml:space="preserve"><value>执行引擎点击目标</value></data>
   <data name="ExecutionTestTextTargetHeading" xml:space="preserve"><value>执行引擎文本目标</value></data>
-  <data name="ExecutionTestInjectedText" xml:space="preserve"><value>AutoFlow 执行测试&#xD;&#xA;通过</value></data>
+  <data name="ExecutionTestInjectedText" xml:space="preserve"><value>Actorym 轻序 执行测试&#xD;&#xA;通过</value></data>
   <data name="ExecutionTestExpectedTextFormat" xml:space="preserve"><value>预期文本：{0}</value></data>
   <data name="ExecutionTestClickCountFormat" xml:space="preserve"><value>目标收到点击：{0} 次</value></data>
   <data name="ExecutionTestStateFormat" xml:space="preserve"><value>当前状态：{0}</value></data>
@@ -165,8 +165,8 @@
   <data name="ExecutionInfiniteRiskTitle" xml:space="preserve"><value>确认无限循环风险</value></data>
   <data name="ExecutionInfiniteRiskMessage" xml:space="preserve"><value>无限循环分组之后存在不可到达动作。仍要开始执行吗？</value></data>
   <data name="TaskStatusExecutionFormat" xml:space="preserve"><value>当前任务：{0} · {1}</value></data>
-  <data name="ExecutionFloatingHeading" xml:space="preserve"><value>AutoFlow 正在执行</value></data>
-  <data name="EditorWindowTitle" xml:space="preserve"><value>AutoFlow 动作编辑器测试</value></data>
+  <data name="ExecutionFloatingHeading" xml:space="preserve"><value>Actorym 轻序 正在执行</value></data>
+  <data name="EditorWindowTitle" xml:space="preserve"><value>Actorym 轻序 动作编辑器测试</value></data>
   <data name="EditorHeading" xml:space="preserve"><value>动作编辑器</value></data>
   <data name="EditorDescription" xml:space="preserve"><value>在内存预设中添加、排序和修改动作。本测试窗口不会保存文件，也不会执行键鼠输入。</value></data>
   <data name="EditorPaletteHeading" xml:space="preserve"><value>添加动作</value></data>
@@ -284,7 +284,7 @@
   <data name="PresetImportButton" xml:space="preserve"><value>导入预设</value></data>
   <data name="PresetRunToolTip" xml:space="preserve"><value>运行</value></data>
   <data name="PresetLoadFailedMessage" xml:space="preserve"><value>无法加载预设。</value></data>
-  <data name="PresetLibraryEmpty" xml:space="preserve"><value>还没有预设。可以新建一个空白预设，或导入 .autoflow 文件。</value></data>
+  <data name="PresetLibraryEmpty" xml:space="preserve"><value>还没有预设。可以新建一个空白预设，或导入 .atym 文件。</value></data>
   <data name="PresetLibraryEmptyTitle" xml:space="preserve"><value>创建第一个预设</value></data>
   <data name="PresetNoDescription" xml:space="preserve"><value>暂无说明</value></data>
   <data name="PresetUpdatedFormat" xml:space="preserve"><value>最近修改 {0:g}</value></data>
@@ -313,16 +313,16 @@
   <data name="PresetUnsavedDialogMessageFormat" xml:space="preserve"><value>预设“{0}”存在未保存的修改。要保存后继续吗？</value></data>
   <data name="PresetSaveAndContinueButton" xml:space="preserve"><value>保存并继续</value></data>
   <data name="PresetDiscardButton" xml:space="preserve"><value>不保存</value></data>
-  <data name="PresetImportDialogTitle" xml:space="preserve"><value>导入 AutoFlow 预设</value></data>
-  <data name="PresetExportDialogTitle" xml:space="preserve"><value>导出 AutoFlow 预设</value></data>
-  <data name="PresetFileDialogFilter" xml:space="preserve"><value>AutoFlow 预设 (*.autoflow)|*.autoflow</value></data>
+  <data name="PresetImportDialogTitle" xml:space="preserve"><value>导入 Actorym 轻序 预设</value></data>
+  <data name="PresetExportDialogTitle" xml:space="preserve"><value>导出 Actorym 轻序 预设</value></data>
+  <data name="PresetFileDialogFilter" xml:space="preserve"><value>Actorym 轻序 预设 (*.atym)|*.atym</value></data>
   <data name="PresetImportConflictTitle" xml:space="preserve"><value>预设已存在</value></data>
   <data name="PresetImportConflictMessageFormat" xml:space="preserve"><value>本地已存在与“{0}”ID 相同的预设。请选择处理方式。</value></data>
   <data name="PresetReplaceButton" xml:space="preserve"><value>替换现有</value></data>
   <data name="PresetImportCopyButton" xml:space="preserve"><value>作为副本导入</value></data>
   <data name="PresetErrorTitle" xml:space="preserve"><value>预设操作失败</value></data>
-  <data name="PresetInformationTitle" xml:space="preserve"><value>AutoFlow</value></data>
-  <data name="RecordingTestWindowTitle" xml:space="preserve"><value>AutoFlow 录制诊断</value></data>
+  <data name="PresetInformationTitle" xml:space="preserve"><value>Actorym 轻序</value></data>
+  <data name="RecordingTestWindowTitle" xml:space="preserve"><value>Actorym 轻序 录制诊断</value></data>
   <data name="RecordingTestHeading" xml:space="preserve"><value>全局键鼠录制诊断</value></data>
   <data name="RecordingTestWarning" xml:space="preserve"><value>仅在你点击开始后安装全局 Hook。录制期间请切换到其他窗口完成操作，按 Ctrl + Alt + F12 可随时停止；结果只保存在内存中。</value></data>
   <data name="RecordingTestModeLabel" xml:space="preserve"><value>录制模式</value></data>
@@ -338,7 +338,7 @@
   <data name="RecordingTestResultFormat" xml:space="preserve"><value>{0}. {1} · 前置等待 {2} ms</value></data>
   <data name="RecordingTestFailedStatusFormat" xml:space="preserve"><value>录制失败：{0}</value></data>
   <data name="RecordingPermissionBoundaryTitle" xml:space="preserve"><value>需要管理员权限</value></data>
-  <data name="RecordingPermissionBoundaryMessageFormat" xml:space="preserve"><value>目标程序“{0}”以更高权限运行，Windows 不允许当前 AutoFlow 捕获它的输入。录制已安全停止。是否以管理员身份重新启动 AutoFlow？</value></data>
+  <data name="RecordingPermissionBoundaryMessageFormat" xml:space="preserve"><value>目标程序“{0}”以更高权限运行，Windows 不允许当前 Actorym 轻序 捕获它的输入。录制已安全停止。是否以管理员身份重新启动 Actorym 轻序？</value></data>
   <data name="RecordingStartButton" xml:space="preserve"><value>录制</value></data>
   <data name="RecordingOptionsWindowTitle" xml:space="preserve"><value>录制选项</value></data>
   <data name="RecordingOptionsHeading" xml:space="preserve"><value>准备录制键鼠操作</value></data>
@@ -350,7 +350,7 @@
   <data name="RecordingStatusStopButton" xml:space="preserve"><value>停止录制</value></data>
   <data name="RecordingStatusElapsedFormat" xml:space="preserve"><value>已录制 {0:00}:{1:00}:{2:00}</value></data>
   <data name="RecordingStatusEventCountFormat" xml:space="preserve"><value>已生成 {0} 个动作</value></data>
-  <data name="RecordingMessageTitle" xml:space="preserve"><value>AutoFlow 录制</value></data>
+  <data name="RecordingMessageTitle" xml:space="preserve"><value>Actorym 轻序 录制</value></data>
   <data name="RecordingFailedFormat" xml:space="preserve"><value>录制失败：{0}</value></data>
   <data name="RecordingEmptyMessage" xml:space="preserve"><value>本次没有录制到可转换的动作，预设未发生修改。</value></data>
   <data name="RecordingDroppedWarningFormat" xml:space="preserve"><value>录制期间丢弃了 {0} 个原始事件，已追加 {1} 个动作。请检查结果是否完整。</value></data>
@@ -394,15 +394,15 @@
   <data name="CoordinatePickerNoWindow" xml:space="preserve"><value>当前位置未识别到可选窗口</value></data>
   <data name="CoordinatePickerTargetRegionFormat" xml:space="preserve"><value>绿色区域为目标窗口客户区：{0}</value></data>
   <data name="CoordinatePickerOutsideTargetFormat" xml:space="preserve"><value>当前位置不在目标窗口客户区：{0}</value></data>
-  <data name="SettingsAboutSectionTitle" xml:space="preserve"><value>关于 AutoFlow</value></data>
+  <data name="SettingsAboutSectionTitle" xml:space="preserve"><value>关于 Actorym 轻序</value></data>
   <data name="SettingsCopyDiagnostics" xml:space="preserve"><value>复制诊断信息</value></data>
   <data name="SettingsOpenDataDirectory" xml:space="preserve"><value>打开数据目录</value></data>
   <data name="SettingsCreateBackup" xml:space="preserve"><value>创建数据备份</value></data>
   <data name="SettingsDiagnosticsCopied" xml:space="preserve"><value>诊断信息已复制。</value></data>
   <data name="PreviousCrashTitle" xml:space="preserve"><value>检测到上次异常退出</value></data>
-  <data name="PreviousCrashMessage" xml:space="preserve"><value>AutoFlow 上次未正常退出。为避免重复输入，本次不会自动恢复或补跑任务。你可以在“设置 → 关于 AutoFlow”中复制诊断信息或打开日志目录。</value></data>
+  <data name="PreviousCrashMessage" xml:space="preserve"><value>Actorym 轻序 上次未正常退出。为避免重复输入，本次不会自动恢复或补跑任务。你可以在“设置 → 关于 Actorym 轻序”中复制诊断信息或打开日志目录。</value></data>
   <data name="ReadOnlyPortableDataTitle" xml:space="preserve"><value>检测到只读便携数据</value></data>
-  <data name="ReadOnlyPortableDataMessage" xml:space="preserve"><value>程序目录中的现有数据当前不可写：{0}。本次统一使用本机用户数据目录：{1}。AutoFlow 不会自动移动或删除原数据，请先保留备份后再人工复制。</value></data>
+  <data name="ReadOnlyPortableDataMessage" xml:space="preserve"><value>程序目录中的现有数据当前不可写：{0}。本次统一使用本机用户数据目录：{1}。Actorym 轻序 不会自动移动或删除原数据，请先保留备份后再人工复制。</value></data>
   <data name="ConfigurationRecoveredTitle" xml:space="preserve"><value>应用配置已恢复</value></data>
   <data name="ConfigurationRecoveredMessage" xml:space="preserve"><value>应用配置无法读取，已保留原文件并恢复默认设置。备份位置：{0}</value></data>
 </root>

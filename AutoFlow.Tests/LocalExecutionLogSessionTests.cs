@@ -120,7 +120,7 @@ public sealed class LocalExecutionLogSessionTests
 
     private static string CreateTestDirectory()
     {
-        var path = Path.Combine(Path.GetTempPath(), $"autoflow-execution-log-{Guid.NewGuid():N}");
+        var path = Path.Combine(Path.GetTempPath(), $"actorym-execution-log-{Guid.NewGuid():N}");
         Directory.CreateDirectory(path);
         return path;
     }

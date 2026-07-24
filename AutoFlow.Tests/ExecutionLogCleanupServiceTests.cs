@@ -40,7 +40,7 @@ public sealed class ExecutionLogCleanupServiceTests
     [TestMethod]
     public void Clean_WhenRootDoesNotExist_ReturnsEmptyResult()
     {
-        var root = Path.Combine(Path.GetTempPath(), $"autoflow-clean-missing-{Guid.NewGuid():N}");
+        var root = Path.Combine(Path.GetTempPath(), $"actorym-clean-missing-{Guid.NewGuid():N}");
 
         var result = new ExecutionLogCleanupService().Clean(
             root,
@@ -75,7 +75,7 @@ public sealed class ExecutionLogCleanupServiceTests
 
     private static string CreateTestDirectory()
     {
-        var path = Path.Combine(Path.GetTempPath(), $"autoflow-clean-{Guid.NewGuid():N}");
+        var path = Path.Combine(Path.GetTempPath(), $"actorym-clean-{Guid.NewGuid():N}");
         Directory.CreateDirectory(path);
         return path;
     }

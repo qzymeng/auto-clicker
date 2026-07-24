@@ -29,7 +29,7 @@ public sealed class LocalFileLogger : IAutoFlowLogger
         _timeProvider = timeProvider ?? TimeProvider.System;
         Directory.CreateDirectory(logDirectory);
 
-        var sessionName = $"autoflow-{_timeProvider.GetUtcNow():yyyyMMdd-HHmmss-fff}-{Environment.ProcessId}-{Guid.NewGuid():N}";
+        var sessionName = $"actorym-{_timeProvider.GetUtcNow():yyyyMMdd-HHmmss-fff}-{Environment.ProcessId}-{Guid.NewGuid():N}";
         TextLogPath = Path.Combine(logDirectory, $"{sessionName}.log");
         StructuredLogPath = Path.Combine(logDirectory, $"{sessionName}.jsonl");
 

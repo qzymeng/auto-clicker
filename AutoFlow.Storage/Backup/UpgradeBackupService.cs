@@ -88,7 +88,7 @@ public sealed class UpgradeBackupService
             return false;
         }
 
-        return Directory.EnumerateFiles(paths.PresetsDirectory, "*.autoflow")
+        return Directory.EnumerateFiles(paths.PresetsDirectory, "*.atym")
             .Any(path => HasOlderSchema(path, PresetSchema.CurrentVersion));
     }
 

@@ -9,7 +9,7 @@ public sealed class ScreenshotEncodingTests
     [TestMethod]
     public void Save_WithBgraPixels_WritesPngFile()
     {
-        var directory = Path.Combine(Path.GetTempPath(), $"autoflow-png-{Guid.NewGuid():N}");
+        var directory = Path.Combine(Path.GetTempPath(), $"actorym-png-{Guid.NewGuid():N}");
         Directory.CreateDirectory(directory);
         var path = Path.Combine(directory, "failure.png");
 

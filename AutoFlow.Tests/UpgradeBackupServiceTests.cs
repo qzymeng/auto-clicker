@@ -9,7 +9,7 @@ public sealed class UpgradeBackupServiceTests
     [TestMethod]
     public void CreateIfNeeded_WhenLegacyDataExists_BacksUpBeforeMigrationAndKeepsThree()
     {
-        var directory = Path.Combine(Path.GetTempPath(), $"autoflow-upgrade-{Guid.NewGuid():N}");
+        var directory = Path.Combine(Path.GetTempPath(), $"actorym-upgrade-{Guid.NewGuid():N}");
         try
         {
             var paths = ApplicationDataPathResolver.Resolve(
@@ -19,14 +19,14 @@ public sealed class UpgradeBackupServiceTests
             Directory.CreateDirectory(paths.ConfigDirectory);
             Directory.CreateDirectory(paths.PresetsDirectory);
             File.WriteAllText(Path.Combine(paths.ConfigDirectory, "appsettings.json"), "{}");
-            File.WriteAllText(Path.Combine(paths.PresetsDirectory, "one.autoflow"), "{}");
+            File.WriteAllText(Path.Combine(paths.PresetsDirectory, "one.atym"), "{}");
 
             var service = new UpgradeBackupService();
             var first = service.CreateIfNeeded(paths, "0.11.0", "1.0.0");
 
             Assert.IsNotNull(first);
             Assert.IsTrue(File.Exists(Path.Combine(first, "Config", "appsettings.json")));
-            Assert.IsTrue(File.Exists(Path.Combine(first, "Presets", "one.autoflow")));
+            Assert.IsTrue(File.Exists(Path.Combine(first, "Presets", "one.atym")));
             Assert.IsTrue(File.Exists(Path.Combine(first, "manifest.json")));
 
             for (var index = 0; index < 4; index++)

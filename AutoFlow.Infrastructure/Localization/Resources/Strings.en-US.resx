@@ -111,10 +111,10 @@
   <data name="SettingsPrecisionLow" xml:space="preserve"><value>Low</value></data>
   <data name="SettingsRetentionDaysLabel" xml:space="preserve"><value>Log retention days (1-3650)</value></data>
   <data name="SettingsMaximumScreenshotsLabel" xml:space="preserve"><value>Max failure screenshots per preset (1-10000)</value></data>
-  <data name="SettingsStartupLabel" xml:space="preserve"><value>Start AutoFlow on user login</value></data>
+  <data name="SettingsStartupLabel" xml:space="preserve"><value>Start Actorym on user login</value></data>
   <data name="SettingsStartupDescription" xml:space="preserve"><value>Automatically start AutoFlow on user login and keep scheduled tasks running in the tray.</value></data>
   <data name="SettingsAdminStartupLabel" xml:space="preserve"><value>Run as Administrator</value></data>
-  <data name="SettingsAdminStartupDescription" xml:space="preserve"><value>Start AutoFlow with administrator privileges to control high-privilege target windows. Requires UAC confirmation.</value></data>
+  <data name="SettingsAdminStartupDescription" xml:space="preserve"><value>Start Actorym with administrator privileges to control high-privilege target windows. Requires UAC confirmation.</value></data>
   <data name="SettingsRestartPromptTitle" xml:space="preserve"><value>Restart Required</value></data>
   <data name="SettingsRestartPromptMessage" xml:space="preserve"><value>Some settings require a restart to take effect. Restart now?</value></data>
   <data name="SettingsRestartRequired" xml:space="preserve"><value>Restart required</value></data>
@@ -134,7 +134,7 @@
   <data name="TrayResume" xml:space="preserve"><value>Resume Task</value></data>
   <data name="TrayStop" xml:space="preserve"><value>Stop Task</value></data>
   <data name="TrayExit" xml:space="preserve"><value>Exit</value></data>
-  <data name="TrayNotificationTitle" xml:space="preserve"><value>AutoFlow is still running</value></data>
+  <data name="TrayNotificationTitle" xml:space="preserve"><value>Actorym is still running</value></data>
   <data name="TrayNotificationText" xml:space="preserve"><value>The main window has been hidden to the system tray. Scheduled tasks will continue to run.</value></data>
   <data name="FoundationReadyTitle" xml:space="preserve">
     <value>Foundation Ready</value>
@@ -259,7 +259,7 @@
   <data name="ExecutionInfiniteRiskTitle" xml:space="preserve"><value>Confirm Infinite Loop Risk</value></data>
   <data name="ExecutionInfiniteRiskMessage" xml:space="preserve"><value>There are unreachable actions after an infinite loop group. Start execution anyway?</value></data>
   <data name="TaskStatusExecutionFormat" xml:space="preserve"><value>Current task: {0} · {1}</value></data>
-  <data name="ExecutionFloatingHeading" xml:space="preserve"><value>AutoFlow is executing</value></data>
+  <data name="ExecutionFloatingHeading" xml:space="preserve"><value>Actorym is executing</value></data>
   <data name="EditorWindowTitle" xml:space="preserve"><value>AutoFlow Action Editor Test</value></data>
   <data name="EditorHeading" xml:space="preserve"><value>Action Editor</value></data>
   <data name="EditorDescription" xml:space="preserve"><value>Add, sort, and modify actions in an in-memory preset. This test window does not save files or execute keyboard/mouse input.</value></data>
@@ -378,7 +378,7 @@
   <data name="PresetImportButton" xml:space="preserve"><value>Import Preset</value></data>
   <data name="PresetRunToolTip" xml:space="preserve"><value>Run</value></data>
   <data name="PresetLoadFailedMessage" xml:space="preserve"><value>Unable to load preset.</value></data>
-  <data name="PresetLibraryEmpty" xml:space="preserve"><value>No presets yet. You can create a blank preset or import a .autoflow file.</value></data>
+  <data name="PresetLibraryEmpty" xml:space="preserve"><value>No presets yet. You can create a blank preset or import a .atym file.</value></data>
   <data name="PresetLibraryEmptyTitle" xml:space="preserve"><value>Create Your First Preset</value></data>
   <data name="PresetNoDescription" xml:space="preserve"><value>No description</value></data>
   <data name="PresetUpdatedFormat" xml:space="preserve"><value>Updated {0:g}</value></data>
@@ -407,15 +407,15 @@
   <data name="PresetUnsavedDialogMessageFormat" xml:space="preserve"><value>Preset "{0}" has unsaved changes. Save before continuing?</value></data>
   <data name="PresetSaveAndContinueButton" xml:space="preserve"><value>Save and Continue</value></data>
   <data name="PresetDiscardButton" xml:space="preserve"><value>Don't Save</value></data>
-  <data name="PresetImportDialogTitle" xml:space="preserve"><value>Import AutoFlow Preset</value></data>
-  <data name="PresetExportDialogTitle" xml:space="preserve"><value>Export AutoFlow Preset</value></data>
-  <data name="PresetFileDialogFilter" xml:space="preserve"><value>AutoFlow Preset (*.autoflow)|*.autoflow</value></data>
+  <data name="PresetImportDialogTitle" xml:space="preserve"><value>Import Actorym Preset</value></data>
+  <data name="PresetExportDialogTitle" xml:space="preserve"><value>Export Actorym Preset</value></data>
+  <data name="PresetFileDialogFilter" xml:space="preserve"><value>Actorym Preset (*.atym)|*.atym</value></data>
   <data name="PresetImportConflictTitle" xml:space="preserve"><value>Preset Already Exists</value></data>
   <data name="PresetImportConflictMessageFormat" xml:space="preserve"><value>A local preset with the same ID as "{0}" already exists. Please choose how to handle it.</value></data>
   <data name="PresetReplaceButton" xml:space="preserve"><value>Replace Existing</value></data>
   <data name="PresetImportCopyButton" xml:space="preserve"><value>Import as Copy</value></data>
   <data name="PresetErrorTitle" xml:space="preserve"><value>Preset Operation Failed</value></data>
-  <data name="PresetInformationTitle" xml:space="preserve"><value>AutoFlow</value></data>
+  <data name="PresetInformationTitle" xml:space="preserve"><value>Actorym 轻序</value></data>
   <data name="PresetDeleteConfirmTitle" xml:space="preserve"><value>Confirm Delete Preset</value></data>
   <data name="PresetDeleteConfirmMessageFormat" xml:space="preserve"><value>Are you sure you want to delete preset "{0}"? This action cannot be undone.</value></data>
   <data name="PresetDeletedStatus" xml:space="preserve"><value>Preset deleted.</value></data>
@@ -446,7 +446,7 @@
   <data name="RecordingTestResultFormat" xml:space="preserve"><value>{0}. {1} · Pre-wait {2} ms</value></data>
   <data name="RecordingTestFailedStatusFormat" xml:space="preserve"><value>Recording failed: {0}</value></data>
   <data name="RecordingPermissionBoundaryTitle" xml:space="preserve"><value>Administrator Privileges Required</value></data>
-  <data name="RecordingPermissionBoundaryMessageFormat" xml:space="preserve"><value>Target program "{0}" is running with higher privileges. Windows does not allow the current AutoFlow to capture its input. Recording has been safely stopped. Restart AutoFlow as administrator?</value></data>
+  <data name="RecordingPermissionBoundaryMessageFormat" xml:space="preserve"><value>Target program "{0}" is running with higher privileges. Windows does not allow the current Actorym to capture its input. Recording has been safely stopped. Restart Actorym as administrator?</value></data>
   <data name="RecordingStartButton" xml:space="preserve"><value>Record</value></data>
   <data name="RecordingOptionsWindowTitle" xml:space="preserve"><value>Recording Options</value></data>
   <data name="RecordingOptionsHeading" xml:space="preserve"><value>Prepare to Record Keyboard &amp; Mouse Operations</value></data>
@@ -502,7 +502,7 @@
   <data name="CoordinatePickerNoWindow" xml:space="preserve"><value>No selectable window at current position</value></data>
   <data name="CoordinatePickerTargetRegionFormat" xml:space="preserve"><value>Green area is target window client area: {0}</value></data>
   <data name="CoordinatePickerOutsideTargetFormat" xml:space="preserve"><value>Current position is outside target window client area: {0}</value></data>
-  <data name="SettingsAboutSectionTitle" xml:space="preserve"><value>About AutoFlow</value></data>
+  <data name="SettingsAboutSectionTitle" xml:space="preserve"><value>About Actorym</value></data>
   <data name="SettingsCopyDiagnostics" xml:space="preserve"><value>Copy Diagnostics</value></data>
   <data name="SettingsOpenDataDirectory" xml:space="preserve"><value>Open Data Directory</value></data>
   <data name="SettingsCreateBackup" xml:space="preserve"><value>Create Data Backup</value></data>
@@ -513,7 +513,7 @@
   <data name="SettingsAboutDataDirectory" xml:space="preserve"><value>Data Directory</value></data>
   <data name="SettingsAboutRuntime" xml:space="preserve"><value>Runtime</value></data>
   <data name="PreviousCrashTitle" xml:space="preserve"><value>Previous Abnormal Exit Detected</value></data>
-  <data name="PreviousCrashMessage" xml:space="preserve"><value>AutoFlow did not exit normally last time. To prevent duplicate input, it will not automatically recover or rerun tasks. You can copy diagnostics or open the log directory in "Settings → About AutoFlow".</value></data>
+  <data name="PreviousCrashMessage" xml:space="preserve"><value>Actorym did not exit normally last time. To prevent duplicate input, it will not automatically recover or rerun tasks. You can copy diagnostics or open the log directory in "Settings → About Actorym".</value></data>
   <data name="ReadOnlyPortableDataTitle" xml:space="preserve"><value>Read-Only Portable Data Detected</value></data>
   <data name="LogsTitle" xml:space="preserve"><value>Logs</value></data>
   <data name="LogsDescription" xml:space="preserve"><value>View task execution history.</value></data>

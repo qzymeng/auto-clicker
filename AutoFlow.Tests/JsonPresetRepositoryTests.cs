@@ -166,7 +166,7 @@ public sealed class JsonPresetRepositoryTests
             var source = JsonNode.Parse(
                 await File.ReadAllTextAsync(repository.GetPresetPath(preset.Id)))!;
             source["schemaVersion"] = 3;
-            var path = Path.Combine(directory, "schema-three.autoflow");
+            var path = Path.Combine(directory, "schema-three.atym");
             await File.WriteAllTextAsync(path, source.ToJsonString());
 
             var migrated = await repository.ReadExternalAsync(path);
@@ -222,7 +222,7 @@ public sealed class JsonPresetRepositoryTests
             source.AsObject().Remove("windowTarget");
             source.AsObject().Remove("displayEnvironment");
             RemovePropertyRecursively(source, "coordinateSpace");
-            var path = Path.Combine(directory, "schema-two.autoflow");
+            var path = Path.Combine(directory, "schema-two.atym");
             await File.WriteAllTextAsync(path, source.ToJsonString());
 
             var migrated = await repository.ReadExternalAsync(path);
@@ -253,7 +253,7 @@ public sealed class JsonPresetRepositoryTests
             var legacy = JsonNode.Parse(await File.ReadAllTextAsync(sourcePath))!;
             legacy["schemaVersion"] = 1;
             RemovePropertyRecursively(legacy, "originalDurationMs");
-            var legacyPath = Path.Combine(directory, "schema-one.autoflow");
+            var legacyPath = Path.Combine(directory, "schema-one.atym");
             await File.WriteAllTextAsync(legacyPath, legacy.ToJsonString());
 
             var migrated = await repository.ReadExternalAsync(legacyPath);
@@ -280,7 +280,7 @@ public sealed class JsonPresetRepositoryTests
             var repository = new JsonPresetRepository(directory, "1.0.0");
             var preset = CreateCompletePreset();
             await repository.SaveAsync(preset);
-            var damagedPath = Path.Combine(directory, "damaged.autoflow");
+            var damagedPath = Path.Combine(directory, "damaged.atym");
             await File.WriteAllTextAsync(damagedPath, "{ invalid json");
 
             var catalog = await repository.ListAsync();
@@ -304,7 +304,7 @@ public sealed class JsonPresetRepositoryTests
         try
         {
             var repository = new JsonPresetRepository(directory, "1.0.0");
-            var externalPath = Path.Combine(directory, "future.autoflow");
+            var externalPath = Path.Combine(directory, "future.atym");
             const string json = """
                 {
                   "schemaVersion": 99,
@@ -334,7 +334,7 @@ public sealed class JsonPresetRepositoryTests
 
         try
         {
-            var externalPath = Path.Combine(directory, "legacy.autoflow");
+            var externalPath = Path.Combine(directory, "legacy.atym");
             var id = Guid.NewGuid();
             await File.WriteAllTextAsync(
                 externalPath,
@@ -374,7 +374,7 @@ public sealed class JsonPresetRepositoryTests
 
         try
         {
-            var path = Path.Combine(directory, "legacy.autoflow");
+            var path = Path.Combine(directory, "legacy.atym");
             await File.WriteAllTextAsync(path, "{ \"schemaVersion\": 0 }");
             var repository = new JsonPresetRepository(directory, "1.0.0");
 
@@ -465,7 +465,7 @@ public sealed class JsonPresetRepositoryTests
             var repository = new JsonPresetRepository(directory, "1.0.0");
             var preset = CreateCompletePreset();
             await repository.SaveAsync(preset);
-            var exportPath = Path.Combine(exportDirectory, "我的预设.autoflow");
+            var exportPath = Path.Combine(exportDirectory, "我的预设.atym");
 
             await repository.ExportAsync(preset, exportPath);
             var exported = await repository.ReadExternalAsync(exportPath);

@@ -191,7 +191,7 @@ public sealed class JsonScheduleRepository : IScheduleRepository
     private static void EnsureDirectoryIsWritable(string directory)
     {
         Directory.CreateDirectory(directory);
-        var probe = Path.Combine(directory, $".autoflow-write-test-{Guid.NewGuid():N}.tmp");
+        var probe = Path.Combine(directory, $".atym-write-test-{Guid.NewGuid():N}.tmp");
         using (File.Create(probe))
         {
         }

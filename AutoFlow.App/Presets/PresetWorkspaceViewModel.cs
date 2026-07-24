@@ -983,7 +983,7 @@ public sealed class PresetWorkspaceViewModel : ObservableObject
         var safeName = new string(presetName
             .Select(character => invalidCharacters.Contains(character) ? '_' : character)
             .ToArray());
-        return $"{safeName}.autoflow";
+        return $"{safeName}.atym";
     }
 
     private string Get(string resourceKey)

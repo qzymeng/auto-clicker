@@ -17,7 +17,7 @@ public static class ApplicationDataPathResolver
         var portableRoot = Path.GetFullPath(applicationDirectory);
         var localRoot = Path.Combine(
             Path.GetFullPath(localApplicationDataDirectory),
-            "AutoFlow");
+            "Actorym");
         var writableProbe = canWrite ?? CanWriteDirectory;
 
         if (writableProbe(portableRoot))
@@ -50,7 +50,7 @@ public static class ApplicationDataPathResolver
             Directory.CreateDirectory(directory);
             var probePath = Path.Combine(
                 directory,
-                $".autoflow-write-test-{Guid.NewGuid():N}.tmp");
+                $".atym-write-test-{Guid.NewGuid():N}.tmp");
             using (File.Create(probePath))
             {
             }

@@ -259,6 +259,33 @@
                                            TextWrapping="Wrap" />
                             </StackPanel>
                         </Grid>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="140" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Foreground="{StaticResource SecondaryTextBrush}"
+                                           FontSize="12"
+                                           Text="作者" />
+                                <TextBlock Margin="0,3,0,0"
+                                           FontSize="13"
+                                           Text="轻舟逸梦" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Foreground="{StaticResource SecondaryTextBrush}"
+                                           FontSize="12"
+                                           Text="官网" />
+                                <TextBlock Margin="0,3,0,0"
+                                           FontSize="13">
+                                    <Hyperlink NavigateUri="https://qzym.top/autoflow"
+                                               RequestNavigate="OnHyperlinkNavigate"
+                                               Foreground="{StaticResource AccentBrush}">
+                                        <Run Text="qzym.top/actorym" />
+                                    </Hyperlink>
+                                </TextBlock>
+                            </StackPanel>
+                        </Grid>
                         <WrapPanel Margin="0,12,0,0">
                             <Button Margin="0,0,8,0"
                                     Command="{Binding CopyDiagnosticsCommand}"

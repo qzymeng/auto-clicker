@@ -92,7 +92,7 @@ public sealed class JsonPresetRepository : IPresetRepository
             throw new ArgumentException("预设 ID 不能为空。", nameof(presetId));
         }
 
-        return Path.Combine(PresetsDirectory, $"{presetId:N}.autoflow");
+        return Path.Combine(PresetsDirectory, $"{presetId:N}.atym");
     }
 
     public async Task<PresetCatalogResult> ListAsync(
@@ -101,7 +101,7 @@ public sealed class JsonPresetRepository : IPresetRepository
         var summaries = new List<PresetSummary>();
         var issues = new List<PresetCatalogIssue>();
 
-        foreach (var path in Directory.EnumerateFiles(PresetsDirectory, "*.autoflow"))
+        foreach (var path in Directory.EnumerateFiles(PresetsDirectory, "*.atym"))
         {
             cancellationToken.ThrowIfCancellationRequested();
 
@@ -175,10 +175,10 @@ public sealed class JsonPresetRepository : IPresetRepository
 
         if (!string.Equals(
                 Path.GetExtension(sourcePath),
-                ".autoflow",
+                ".atym",
                 StringComparison.OrdinalIgnoreCase))
         {
-            throw new PresetFileException("只能导入 .autoflow 预设文件。");
+            throw new PresetFileException("只能导入 .atym 预设文件。");
         }
 
         return ReadFileAsync(
@@ -236,10 +236,10 @@ public sealed class JsonPresetRepository : IPresetRepository
 
         if (!string.Equals(
                 Path.GetExtension(destinationPath),
-                ".autoflow",
+                ".atym",
                 StringComparison.OrdinalIgnoreCase))
         {
-            throw new PresetFileException("导出文件必须使用 .autoflow 扩展名。");
+            throw new PresetFileException("导出文件必须使用 .atym 扩展名。");
         }
 
         var document = PresetDocument.FromDomain(preset, _applicationVersion);
@@ -423,7 +423,7 @@ public sealed class JsonPresetRepository : IPresetRepository
     private static void EnsureDirectoryIsWritable(string directory)
     {
         Directory.CreateDirectory(directory);
-        var probePath = Path.Combine(directory, $".autoflow-write-test-{Guid.NewGuid():N}.tmp");
+        var probePath = Path.Combine(directory, $".atym-write-test-{Guid.NewGuid():N}.tmp");
 
         using (File.Create(probePath))
         {

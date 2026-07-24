@@ -10,7 +10,7 @@ public sealed class ReleasePackagePolicyTests
     {
         var files = new[]
         {
-            "AutoFlow.App.exe",
+            "Actorym.exe",
             "AutoFlow.App.dll",
             "coreclr.dll",
             "使用说明.txt"
@@ -26,7 +26,7 @@ public sealed class ReleasePackagePolicyTests
     {
         var files = new[]
         {
-            "AutoFlow.App.exe",
+            "Actorym.exe",
             "AutoFlow.Tests.dll",
             "AutoFlow.App.pdb",
             "Config/appsettings.json",

@@ -8,7 +8,7 @@
         xmlns:scheduling="clr-namespace:AutoFlow.App.Scheduling"
         xmlns:settings="clr-namespace:AutoFlow.App.Settings"
         mc:Ignorable="d"
-        Title="AutoFlow"
+        Title="Actorym 轻序"
         Icon="pack://application:,,,/Resources/app.ico"
         Width="1480"
         Height="860"
@@ -57,7 +57,7 @@
                 <Image Width="18" Height="18"
                        Source="pack://application:,,,/Resources/app.ico"
                        Margin="0,0,8,0" />
-                <TextBlock Text="AutoFlow"
+                <TextBlock Text="Actorym 轻序"
                            FontSize="13"
                            FontWeight="SemiBold"
                            VerticalAlignment="Center"
